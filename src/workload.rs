@@ -10,6 +10,7 @@ use std::{
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct RequestId(pub usize);
 
+#[derive(Clone)]
 pub struct Arrival {
     pub id: RequestId,
     pub request: TraceRequest,

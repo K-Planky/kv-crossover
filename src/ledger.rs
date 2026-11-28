@@ -21,6 +21,7 @@ struct Row {
     first_ns: Option<u64>,
     last_ns: Option<u64>,
     emitted: usize,
+    contested: bool,
 }
 impl Row {
     fn action(&self) -> Option<&'static str> {
@@ -43,16 +44,23 @@ impl Ledger {
         rate: NonZeroU64,
         profile: &Profile,
         kv_bytes_each: u64,
+        choose: impl FnMut(RequestId, &RouterView) -> Result<Option<(WorkerId, Action)>, String>,
+    ) -> Result<Self, String> {
+        Self::drain(Replay::new(arrivals, rate, profile, kv_bytes_each)?, choose)
+    }
+    pub fn drain(
+        mut replay: Replay<'_>,
         mut choose: impl FnMut(RequestId, &RouterView) -> Result<Option<(WorkerId, Action)>, String>,
     ) -> Result<Self, String> {
-        let mut replay = Replay::new(arrivals, rate, profile, kv_bytes_each)?;
         let mut rows = BTreeMap::new();
         while let Some(e) = replay.step()? {
             let now = replay.now_ns();
             match e {
                 Event::Arrival(id) => {
-                    let placement = choose(id, &replay.router_view(id)?)
-                        .map_err(|e| format!("request {}: {e}", id.0))?;
+                    let view = replay.router_view(id)?;
+                    let contested = view.contested_opportunity();
+                    let placement =
+                        choose(id, &view).map_err(|e| format!("request {}: {e}", id.0))?;
                     let status = if let Some((w, a)) = placement {
                         replay.place(w, id, a)?;
                         Status::Completed
@@ -69,6 +77,7 @@ impl Ledger {
                             first_ns: None,
                             last_ns: None,
                             emitted: 0,
+                            contested,
                         },
                     );
                 }
@@ -112,6 +121,7 @@ impl Ledger {
             "first_token_ns",
             "last_token_ns",
             "emitted_tokens",
+            "contested_opportunity",
         ])?;
         for (id, r) in &self.rows {
             let worker = r.placement.map(|(w, _)| match w {
@@ -127,6 +137,7 @@ impl Ledger {
                 r.first_ns,
                 r.last_ns,
                 r.emitted,
+                r.contested,
             ))?;
         }
         Ok(w.flush()?)
@@ -151,6 +162,7 @@ impl Ledger {
             .filter(|r| window.contains(&r.arrival_ns))
         {
             s.offered += 1;
+            s.contested += usize::from(r.contested);
             *s.action_counts
                 .entry(r.action().unwrap_or("none"))
                 .or_default() += 1;
@@ -180,6 +192,7 @@ impl Ledger {
 #[derive(Debug, Default)]
 pub struct Summary {
     pub offered: usize,
+    pub contested: usize,
     pub on_time: usize,
     pub ttft_misses: usize,
     pub tpot_misses: usize,

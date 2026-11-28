@@ -57,7 +57,7 @@ pub fn run(path: &Path) -> Result<(), String> {
         let path = dir.join(name);
         fs::write(&path, data).map_err(|e| format!("{}: {e}", path.display()))?;
     }
-    println!("Controlled crossover only: {} (CSV and SVG)", dir.display());
+    println!("Controlled crossover: {} (CSV and SVG)", dir.display());
     Ok(())
 }
 

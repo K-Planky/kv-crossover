@@ -106,6 +106,14 @@ pub fn earliest(scores: &[ActionScore]) -> Option<&ActionScore> {
     })
 }
 impl RouterView {
+    /// A feasible plan needs remote data while at least one active physical
+    /// batch is unrelated (not among the batches this arrival would join).
+    pub fn contested_opportunity(&self) -> bool {
+        self.workers
+            .iter()
+            .filter_map(|w| w.copy.as_ref())
+            .any(|plan| self.transfers.len() > plan.joined_remaining.len())
+    }
     fn blocks_ready_ns(&self, plan: &CopyPlan, forecast: CopyForecast) -> Result<u64, String> {
         let required = plan
             .joined_remaining

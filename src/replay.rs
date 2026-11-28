@@ -162,6 +162,24 @@ impl<'p> Replay<'p> {
         profile: &'p Profile,
         kv_bytes_each: u64,
     ) -> Result<Self, String> {
+        let timed = arrivals
+            .into_iter()
+            .map(|a| {
+                let at = a.request.arrival_ms.checked_mul(1_000_000).ok_or_else(|| {
+                    format!("request {}: timestamp exceeds nanosecond range", a.id.0)
+                })?;
+                Ok((at, a))
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        Self::at_times(timed, link_bytes_per_second, profile, kv_bytes_each)
+    }
+    /// Explicit replay nanoseconds; never round scaled gaps to whole milliseconds.
+    pub fn at_times(
+        arrivals: Vec<(u64, Arrival)>,
+        link_bytes_per_second: NonZeroU64,
+        profile: &'p Profile,
+        kv_bytes_each: u64,
+    ) -> Result<Self, String> {
         let mut replay = Self {
             now_ns: 0,
             events: BinaryHeap::new(),
@@ -176,7 +194,7 @@ impl<'p> Replay<'p> {
             pending: BTreeMap::new(),
         };
         let mut previous_id = None;
-        for Arrival { id, request } in arrivals {
+        for (at, Arrival { id, request }) in arrivals {
             if id.0 == 0 || previous_id.is_some_and(|last| last >= id) {
                 return Err(format!(
                     "request {}: expected increasing source line IDs",
@@ -184,10 +202,6 @@ impl<'p> Replay<'p> {
                 ));
             }
             previous_id = Some(id);
-            let at = request
-                .arrival_ms
-                .checked_mul(1_000_000)
-                .ok_or_else(|| format!("request {}: timestamp exceeds nanosecond range", id.0))?;
             replay.schedule(at, Tick::Publish(Event::Arrival(id)))?;
             replay.requests.insert(id, request);
         }

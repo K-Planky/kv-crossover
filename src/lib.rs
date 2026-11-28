@@ -10,7 +10,7 @@ use serde::Deserialize;
 
 pub const BLOCK_TOKENS: usize = 512;
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 pub struct TraceRequest {
     #[serde(rename = "timestamp")]
     pub arrival_ms: u64,

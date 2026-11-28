@@ -1,4 +1,5 @@
 mod audit;
+mod comparison;
 mod figure;
 
 use std::{fs, path::PathBuf, process::ExitCode};
@@ -16,7 +17,7 @@ struct Cli {
 enum Command {
     /// Match an arriving prompt against a resident prompt (two JSONL lines, resident first).
     Prefix { path: PathBuf },
-    /// Generate the controlled crossover map (no trace comparisons yet).
+    /// Generate the controlled crossover map and paired workload comparisons.
     Reproduce {
         #[arg(long)]
         config: PathBuf,
@@ -30,7 +31,10 @@ enum Command {
 
 fn run(cli: Cli) -> Result<(), String> {
     match cli.command {
-        Command::Reproduce { config } => figure::run(&config),
+        Command::Reproduce { config } => {
+            figure::run(&config)?;
+            comparison::run(&config)
+        }
         Command::Audit { config } => audit::run(&config),
         Command::Prefix { path } => prefix(path),
     }

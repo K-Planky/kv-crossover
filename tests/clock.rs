@@ -89,10 +89,10 @@ fn ledger_counts_arrivals_not_departures() {
     ledger.write_csv(&mut out).unwrap();
     let csv = String::from_utf8(out).unwrap();
     assert_eq!(csv.lines().count(), 6);
-    assert!(csv.contains("3,A,wait,completed,1000000000,1010770595,1010770595,1\n"));
-    assert!(csv.contains("4,,,rejected,1500000000,,,0\n"));
+    assert!(csv.contains("3,A,wait,completed,1000000000,1010770595,1010770595,1,false\n"));
+    assert!(csv.contains("4,,,rejected,1500000000,,,0,false\n"));
     // 64 MiB at 64 MiB/s, then three 10,770,595 ns decode steps.
-    assert!(csv.contains("5,B,transfer,completed,1999000000,3009770595,3031311785,3\n"));
+    assert!(csv.contains("5,B,transfer,completed,1999000000,3009770595,3031311785,3,false\n"));
     let window = 1_000_000_000..2_000_000_000;
     let s = ledger
         .summarize(window.clone(), 1_010_770_595, 10_770_594)
@@ -162,7 +162,7 @@ fn ledger_keeps_partial_tokens_but_never_credits_a_failed_response() {
     ledger.write_csv(&mut out).unwrap();
     let csv = String::from_utf8(out).unwrap();
     assert!(csv.contains("decode_capacity_failure"));
-    assert!(csv.ends_with(",1\n"));
+    assert!(csv.ends_with(",1,false\n"));
 }
 #[test]
 fn rejects_invalid_inputs_and_clock_overflow() {
@@ -370,6 +370,7 @@ fn two_placements_join_a_batch_while_destination_computes() {
                 if id == RequestId(3) {
                     let view = r.router_view(id).unwrap();
                     assert_eq!(view.transfers.len(), 1);
+                    assert!(!view.contested_opportunity()); // joining is not independent
                     assert_eq!(view.transfers[0].remaining_bytes, bytes / 2);
                     for forecast in [
                         kv_crossover::router::CopyForecast::Nominal,

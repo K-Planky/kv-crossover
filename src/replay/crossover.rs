@@ -95,6 +95,7 @@ mod tests {
         {
             let observed = trial(a_ms, b_busy, rate, contested, B, TRANSFER, |r, id| {
                 let view = r.router_view(id)?;
+                assert_eq!(view.contested_opportunity(), contested);
                 for forecast in [Nominal, ContentionAware] {
                     let scores = view.action_scores(r.profile, Some(forecast))?;
                     let slow = contested && forecast == ContentionAware;

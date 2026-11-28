@@ -23,7 +23,7 @@ attention measurements are insufficient, which arrivals qualify and how
 much potential prefix reuse is lost. The [profile guide](profiles/README.md)
 documents the predictor and how to regenerate its timing table.
 
-## Reproduce the measured crossover
+## Reproduce the crossover and trace comparisons
 
 ```sh
 cargo run --release --locked -- reproduce --config experiments/paper.toml
@@ -42,9 +42,8 @@ The map gives one winner per sampled point, not a continuous boundary.
 
 ## Frozen trace protocol (before comparing policies)
 
-`experiments/paper.toml` fixes the inputs for the later paired comparisons;
-`reproduce` currently generates only the controlled map. Its synthetic costs
-are not trace measurements. No trace pilot was used to set targets. For an
+`experiments/paper.toml` fixes the inputs for the paired comparisons. The
+controlled map’s synthetic costs are not trace measurements. No trace pilot was used to set targets. For an
 interactive paper assistant, allow one second to start and require at least
 10 tokens/s thereafter (mean gap ≤100 ms). These are design goals, not a
 claim about user preferences. At a given trace and load, call tracking the
@@ -61,6 +60,42 @@ tie order for every policy. Divide all times relative to warm-up start,
 including window boundaries, by the offered-load multiplier; use the scaled
 measurement duration for goodput. The first three spaced windows are fixed by
 source time, not selected for overlap or outcomes. No sampling or RNG seeds.
+
+## Paired workload results
+
+Open `target/paper/{conversation,toolagent}-goodput.svg`. Each panel uses the
+same axes within a workload: offered arrivals/s and on-time arrivals/s, both
+pooled by measurement duration. `pooled.csv` holds the plotted points.
+`windows.csv` gives per-window diagnostics; `deltas.csv` subtracts policy
+goodputs **within** each window. The companion `{trace}-{load}-{start}-{policy}.csv`
+ledgers include warm-up and follow-up. Times are relative to warm-up start in
+replay ns; `window_start_ms` in summary files is the unscaled source time.
+Run `python3 experiments/check_comparison.py` (3.11+) after reproduction to
+check arrival IDs/times against both source files and reconcile the figures’
+input data and differences against all 96 ledgers.
+
+**Aware minus nominal was zero on all 24 paired windows.** Enabling transfer
+itself had a different effect: these are nominal minus local goodputs, in
+requests/s, for the three windows in source order (rounded to three decimals).
+
+| Load | Conversation | Tool/agent |
+|---:|---|---|
+| 0.5× | 0, +0.033, +0.008 | 0, +0.017, +0.017 |
+| 1× | 0, +0.133, 0 | −0.017, −0.017, +0.083 |
+| 2× | −0.033, −0.033, 0 | 0, 0, 0 |
+| 4× | 0, 0, 0 | 0, 0, 0 |
+
+`contested_opportunity` is evaluated before choosing: at least one feasible
+remote plan would receive bytes while an active physical batch **not joined by
+that plan** is using the link. Count the arrival once, whether it waits, copies,
+recomputes or is rejected. Among all measured nominal arrivals, conversation
+had 0/274 at each load; tool/agent had 1/845 (0.12%) at each of 0.5× and 1×,
+then 0/845 at each higher load. At 0.5× the opportunity was request 1514,
+which waited rather than transferring. These are repeated cohorts under
+different loads, not independent samples. At the highest load all policies on
+both workloads missed every measured arrival’s combined target: equal goodput
+does not imply equal latency. The comparison ran on one i5-12500H under WSL2
+using the published profile, without a GPU.
 
 ## Counting on-time arrivals
 
