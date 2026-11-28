@@ -23,6 +23,45 @@ attention measurements are insufficient, which arrivals qualify and how
 much potential prefix reuse is lost. The [profile guide](profiles/README.md)
 documents the predictor and how to regenerate its timing table.
 
+## Reproduce the measured crossover
+
+```sh
+cargo run --release --locked -- reproduce --config experiments/paper.toml
+```
+
+Open `target/paper/crossover.svg`. Its companion CSV records all three observed
+TTFTs in nanoseconds, not router scores. Each cell replays the same arrival
+three times from fresh state: A holds the 12 shared blocks, B starts cold and
+free. The synthetic service table fixes tail processing plus first decode at
+10 ms and cold service at 100 ms. A fully cached background request on A
+supplies the indicated backlog (absent at zero). In the second panel a distinct
+768 MiB delivery shares the link from arrival and adds no compute work.
+At 12,800 MiB/s and 100 ms backlog, wait/copy/recompute take 110/70/100 ms
+idle and 110/130/100 ms contested. At 20 ms backlog waiting costs only 30 ms.
+The map gives one winner per sampled point, not a continuous boundary.
+
+## Frozen trace protocol (before comparing policies)
+
+`experiments/paper.toml` fixes the inputs for the later paired comparisons;
+`reproduce` currently generates only the controlled map. Its synthetic costs
+are not trace measurements. No trace pilot was used to set targets. For an
+interactive paper assistant, allow one second to start and require at least
+10 tokens/s thereafter (mean gap ≤100 ms). These are design goals, not a
+claim about user preferences. At a given trace and load, call tracking the
+link worthwhile if pooled aware minus nominal goodput is at least 0.1 on-time
+requests/s: at least one extra successful interaction per ten seconds on the
+same hardware. Pool by summed on-time counts over summed measurement seconds;
+also show every paired window difference, including ties and losses.
+
+Use the qualified positive-length 8,192-context subset and selected A100
+profile. Start each window independently from empty state, with 30 source
+seconds of preceding warm-up, then 60 measured seconds, then 30 seconds of
+follow-up and drain. Use the same original line IDs, source timestamps and
+tie order for every policy. Divide all times relative to warm-up start,
+including window boundaries, by the offered-load multiplier; use the scaled
+measurement duration for goodput. The first three spaced windows are fixed by
+source time, not selected for overlap or outcomes. No sampling or RNG seeds.
+
 ## Counting on-time arrivals
 
 `ledger::Ledger::run` drains the full supplied arrival stream. Give each policy

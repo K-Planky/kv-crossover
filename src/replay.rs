@@ -28,8 +28,7 @@ impl WorkerId {
     }
 }
 pub use crate::kv::BlockId;
-#[cfg(test)]
-mod hand_tests;
+pub mod crossover;
 #[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub enum Phase {
     Prefill { id: RequestId, new_tokens: usize },

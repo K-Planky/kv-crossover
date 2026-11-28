@@ -23,14 +23,13 @@ pub struct Profile {
 impl Profile {
     /// Controlled oracle timings, not hardware measurements. 48 cold chunks
     /// add 90 ms; the three tail chunks plus one decode take 10 ms.
-    #[cfg(test)]
-    pub(crate) fn hand_oracle() -> Self {
+    pub(crate) fn hand_oracle(a_backlog_ms: u32) -> Self {
         let mut p = Self {
             prefill: [[2_000_000; 2]; CONTEXT / CHUNK],
             decode: [[4_000_000; CONTEXT / 64]; BATCH],
         };
         p.prefill[..6144 / CHUNK].fill([1_875_000; 2]);
-        for (context, ms) in [(512, 100), (1024, 20), (1536, 40)] {
+        for (context, ms) in [(512, u64::from(a_backlog_ms)), (1536, 40)] {
             p.decode[0][context / 64 - 1] = ms * 1_000_000;
         }
         p

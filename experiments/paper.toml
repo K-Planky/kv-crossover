@@ -4,6 +4,28 @@
 count = 2
 kv_bytes_each = 51539607552 # 48 GiB
 
+[crossover]
+# Synthetic hand profile only, not used for workload service times.
+output_dir = "../target/paper"
+backlog_ms = [0, 20, 40, 60, 80, 90, 100, 120]
+bandwidth_mib_s = [3200, 6400, 9600, 12800, 19200, 25600, 38400]
+
+# Frozen before comparing policies. See README for window and gain conventions.
+[protocol]
+subset = "positive input and output; input + output <= 8192 tokens"
+link_bytes_per_second = 13421772800 # 12.5 GiB/s
+prefill_chunk_tokens = 128
+decode_batch_cap = 8
+ttft_ms = 1000
+tpot_ms = 100
+useful_gain_requests_per_second = 0.1
+# Relative SOURCE times, half-open; scale every boundary with the arrivals.
+measurement_windows_ms = [[30000, 90000], [120000, 180000], [210000, 270000]]
+warmup_ms = 30000
+followup_ms = 30000
+offered_load_multipliers = [0.5, 1.0, 2.0, 4.0]
+seeds = [] # deterministic, no sampling
+
 [vidur_a100]
 repository = "https://github.com/microsoft/vidur"
 revision = "abae7f63aa857300f5cdc6f5e0d27860cd24721b"
