@@ -65,6 +65,106 @@ fn completions_are_visible_to_tied_arrivals() {
     );
 }
 #[test]
+fn ledger_counts_arrivals_not_departures() {
+    use kv_crossover::{ledger::Ledger, router::Action::*};
+    let p = profile();
+    let stream = vec![
+        row(1, 0, 512, 1),
+        row(3, 1000, 512, 1),
+        row(4, 1500, 512, 1),
+        row(5, 1999, 512, 3),
+        row(6, 2000, 512, 1),
+    ];
+    let ledger = Ledger::run(stream, nz(1 << 26), &p, BUDGET, |id, _| {
+        Ok(match id.0 {
+            1 => Some((A, Recompute)),
+            3 | 6 => Some((A, Wait)),
+            4 => None,
+            5 => Some((B, Transfer { prefix_blocks: 1 })),
+            _ => unreachable!(),
+        })
+    })
+    .unwrap();
+    let mut out = Vec::new();
+    ledger.write_csv(&mut out).unwrap();
+    let csv = String::from_utf8(out).unwrap();
+    assert_eq!(csv.lines().count(), 6);
+    assert!(csv.contains("3,A,wait,completed,1000000000,1010770595,1010770595,1\n"));
+    assert!(csv.contains("4,,,rejected,1500000000,,,0\n"));
+    // 64 MiB at 64 MiB/s, then three 10,770,595 ns decode steps.
+    assert!(csv.contains("5,B,transfer,completed,1999000000,3009770595,3031311785,3\n"));
+    let window = 1_000_000_000..2_000_000_000;
+    let s = ledger
+        .summarize(window.clone(), 1_010_770_595, 10_770_594)
+        .unwrap();
+    assert_eq!(
+        (
+            s.offered,
+            s.on_time,
+            s.incomplete,
+            s.ttft_misses,
+            s.tpot_misses
+        ),
+        (3, 1, 1, 1, 1)
+    );
+    assert_eq!(
+        (s.goodput_per_second, s.on_time_fraction),
+        (1., Some(1. / 3.))
+    );
+    assert_eq!(s.p95_ttft_ns, Some(1_010_770_595));
+    assert_eq!(
+        s.action_counts,
+        [("wait", 1), ("none", 1), ("transfer", 1)].into()
+    );
+    assert_eq!(s.run_delivered_bytes, 1 << 26);
+    assert_eq!(
+        ledger
+            .summarize(window, 1_010_770_595, 10_770_595)
+            .unwrap()
+            .on_time,
+        2
+    );
+    let empty = ledger.summarize(1..2, 0, 0).unwrap();
+    assert_eq!(
+        (
+            empty.on_time_fraction,
+            empty.p95_ttft_ns,
+            empty.goodput_per_second
+        ),
+        (None, None, 0.)
+    );
+    assert!(ledger.summarize(0..0, 0, 0).is_err());
+}
+#[test]
+fn ledger_keeps_partial_tokens_but_never_credits_a_failed_response() {
+    use kv_crossover::{ledger::Ledger, router::Action};
+    let ledger = Ledger::run(
+        vec![row(2, 0, 513, 3)],
+        nz(1),
+        &profile(),
+        514 * BYTES_PER_TOKEN,
+        |_, _| Ok(Some((A, Action::Recompute))),
+    )
+    .unwrap();
+    let s = ledger.summarize(0..1, u64::MAX, u64::MAX).unwrap();
+    assert_eq!(
+        (
+            s.offered,
+            s.on_time,
+            s.incomplete,
+            s.ttft_misses,
+            s.tpot_misses
+        ),
+        (1, 0, 1, 0, 0)
+    );
+    assert!(s.p95_ttft_ns.is_some());
+    let mut out = Vec::new();
+    ledger.write_csv(&mut out).unwrap();
+    let csv = String::from_utf8(out).unwrap();
+    assert!(csv.contains("decode_capacity_failure"));
+    assert!(csv.ends_with(",1\n"));
+}
+#[test]
 fn rejects_invalid_inputs_and_clock_overflow() {
     let p = profile();
     let new = |rows| Replay::new(rows, nz(1), &p, BUDGET);

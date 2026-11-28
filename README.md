@@ -23,6 +23,30 @@ attention measurements are insufficient, which arrivals qualify and how
 much potential prefix reuse is lost. The [profile guide](profiles/README.md)
 documents the predictor and how to regenerate its timing table.
 
+## Counting on-time arrivals
+
+`ledger::Ledger::run` drains the full supplied arrival stream. Give each policy
+identical inputs (including warm-up and follow-up); do not stop at the window
+end. `write_csv` records one row per original line ID, in source order. Times
+are absolute replay-clock nanoseconds. Empty worker/action means no placement;
+empty token timestamps mean no token emitted. One token has equal first and
+last times. Decode-capacity failures retain their partial output. Unexpected
+simulator errors abort the run rather than producing a partial result.
+
+`summarize(start_ns..end_ns, ttft_target_ns, tpot_target_ns)` selects arrivals
+in the half-open window, regardless of departure. TTFT is first minus arrival;
+no first token is a TTFT miss. TPOT is (last minus first) / (emitted minus one)
+when there is at least one gap; otherwise it is not scored. Target equality
+passes. Only completed responses passing both applicable targets count toward
+goodput (count / window seconds) and on-time fraction (count / offered arrivals).
+Incomplete, TTFT-miss and observed TPOT-miss counts may overlap. Nearest-rank
+p95 TTFT uses only arrivals emitting a token, including partial responses;
+no samples means no percentile. An empty cohort has zero goodput and no
+on-time fraction. Action counts, including `none`, sum to offered arrivals;
+divide by offered for shares. Delivered bytes count physical link traffic
+for the **whole drained run**, not bytes attributed to cohort members: one
+copy can serve multiple arrivals on opposite sides of a window boundary.
+
 ## Local router baselines
 
 At arrival, `Replay::router_view` snapshots both workers' complete resident

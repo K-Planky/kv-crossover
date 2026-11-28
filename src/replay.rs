@@ -305,6 +305,10 @@ impl<'p> Replay<'p> {
             mean_output_tokens,
         })
     }
+    pub(crate) fn reject_current(&mut self, id: RequestId) {
+        debug_assert_eq!(self.current_arrival, Some(id));
+        self.awaiting_placement.remove(&id);
+    }
     pub fn place(&mut self, worker: WorkerId, id: RequestId, action: Action) -> Result<(), String> {
         match action {
             Action::Transfer { prefix_blocks } => self.transfer(worker, id, prefix_blocks),
