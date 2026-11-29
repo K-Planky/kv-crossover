@@ -89,6 +89,15 @@ The original longest-prefix, serial policies tied in every measured block.
 `run-followup` emits the paired ledgers and nominal same-view diagnostics;
 it does not run the expanded trace matrix or write primary outputs.
 
+### Continuous trace policy matrix (held-out cohorts, 1×)
+
+The [trace matrix results and rebuild instructions](experiments/trace-matrix-results.md)
+cover all 16 continuous v1 runs and pair one factor at a time. Scheduler-aware
+compute gave the largest pooled gains, neither trace reached the predeclared
++0.1 on-time requests/s scale, and changing only the link forecast did not
+change outcomes. `run-trace-matrix` is separate from both the reset replication
+and primary reproduction.
+
 ### Controlled contention setup check (designed, A100 timing)
 
 ```sh

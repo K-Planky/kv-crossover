@@ -1,9 +1,19 @@
 //! Follow-up registration and its original-window-only verification gate.
+pub mod matrix;
 pub mod replication;
 
 use super::*;
-use kv_crossover::router::{CopyOpportunity, ForecastWinner};
+use kv_crossover::{
+    router::{CopyOpportunity, ForecastWinner},
+    workload::sha256_hex,
+};
 use std::io::{self, Write as _};
+
+const NS_PER_MS: u64 = 1_000_000;
+// S17 (3a35ede) froze these bytes before any held-out execution. This also
+// pins the baseline digest, without relying on the call-site config path.
+const REGISTRATION_SHA256: &str =
+    "e282f56e115927bb00eee1b0d4029aa54a002cc14eff0858a4caf4e0d8e6c466";
 
 #[derive(Deserialize)]
 struct Registration {
@@ -71,6 +81,49 @@ fn load(path: &Path, input: &str) -> Result<(TraceProtocol, Config, PathBuf), St
     registration.trace.verify(&c.protocol).map_err(err)?;
     let base_dir = baseline_path.parent().unwrap_or(Path::new(".")).to_owned();
     Ok((registration.trace, c, base_dir))
+}
+
+fn load_frozen(path: &Path) -> Result<(TraceProtocol, Config, PathBuf), String> {
+    let input = fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    if sha256_hex(&input) != REGISTRATION_SHA256 {
+        return Err(format!(
+            "{}: expected the unchanged S17 v1 registration (SHA-256 {REGISTRATION_SHA256})",
+            path.display()
+        ));
+    }
+    let (protocol, c, dir) = load(path, &input)?;
+    validate_protocol(&c)?;
+    Ok((protocol, c, dir))
+}
+
+#[derive(serde::Serialize)]
+struct Block {
+    reset_ms: u64,
+    measure_ms: [u64; 2],
+    feed_end_ms: u64,
+}
+
+fn blocks(t: &TraceProtocol) -> Vec<Block> {
+    // TraceProtocol::verify checked the block duration and complete span.
+    let span = t.warmup_ms + t.measure_ms + t.followup_ms;
+    (0..t.block_count)
+        .map(|i| {
+            let reset_ms = t.start_ms + i * span;
+            let start = reset_ms + t.warmup_ms;
+            Block {
+                reset_ms,
+                measure_ms: [start, start + t.measure_ms],
+                feed_end_ms: reset_ms + span,
+            }
+        })
+        .collect()
+}
+
+fn continuous_feed(rows: Vec<Arrival>) -> Result<Vec<(u64, Arrival)>, String> {
+    rows.into_iter()
+        .filter(|a| profile::supported(&a.request))
+        .map(|a| Ok((ticks(a.request.arrival_ms, NS_PER_MS)?, a)))
+        .collect()
 }
 
 fn load_source(file: &VerifiedFile, dir: &Path, end_ms: u64) -> Result<Vec<Arrival>, String> {

@@ -1,16 +1,7 @@
 //! Run the frozen serial/longest pair at original speed, independently through drain.
 use super::*;
-use kv_crossover::{
-    ledger::Outcome,
-    workload::{RequestId, sha256_hex},
-};
+use kv_crossover::{ledger::Outcome, workload::RequestId};
 use serde::Serialize;
-
-const NS_PER_MS: u64 = 1_000_000;
-// S17 (3a35ede) froze these bytes before any held-out execution. This also
-// pins the baseline digest, without relying on the call-site config path.
-const REGISTRATION_SHA256: &str =
-    "e282f56e115927bb00eee1b0d4029aa54a002cc14eff0858a4caf4e0d8e6c466";
 
 #[derive(Serialize)]
 struct Audit {
@@ -19,13 +10,6 @@ struct Audit {
     tpot_target_ns: u64,
     blocks: Vec<Block>,
     traces: Vec<TraceRuns>,
-}
-
-#[derive(Serialize)]
-struct Block {
-    reset_ms: u64,
-    measure_ms: [u64; 2],
-    feed_end_ms: u64,
 }
 
 #[derive(Serialize)]
@@ -51,33 +35,8 @@ struct Run {
     delivered_bytes: u128,
 }
 
-fn blocks(t: &TraceProtocol) -> Vec<Block> {
-    // TraceProtocol::verify checked the block duration and complete span.
-    let span = t.warmup_ms + t.measure_ms + t.followup_ms;
-    (0..t.block_count)
-        .map(|i| {
-            let reset_ms = t.start_ms + i * span;
-            let start = reset_ms + t.warmup_ms;
-            Block {
-                reset_ms,
-                measure_ms: [start, start + t.measure_ms],
-                feed_end_ms: reset_ms + span,
-            }
-        })
-        .collect()
-}
-
 pub fn run(path: &Path) -> Result<(), String> {
-    let input = fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let registration_sha256 = sha256_hex(&input);
-    if registration_sha256 != REGISTRATION_SHA256 {
-        return Err(format!(
-            "{}: expected the unchanged S17 v1 registration (SHA-256 {REGISTRATION_SHA256})",
-            path.display()
-        ));
-    }
-    let (protocol, c, dir) = load(path, &input)?;
-    validate_protocol(&c)?;
+    let (protocol, c, dir) = load_frozen(path)?;
     let profile = Profile::load(&c.vidur_a100, &dir)?;
     let blocks = blocks(&protocol);
     let mut traces = Vec::new();
@@ -94,13 +53,8 @@ pub fn run(path: &Path) -> Result<(), String> {
                     .map_err(|e| format!("{trace} reset block {}: {e}", i + 1))?,
             );
         }
-        let full = rows
-            .into_iter()
-            .filter(|a| profile::supported(&a.request))
-            .map(|a| Ok((ticks(a.request.arrival_ms, NS_PER_MS)?, a)))
-            .collect::<Result<_, String>>()?;
-        let continuous =
-            pair(&c, &profile, 0, full).map_err(|e| format!("{trace} continuous: {e}"))?;
+        let continuous = pair(&c, &profile, 0, continuous_feed(rows)?)
+            .map_err(|e| format!("{trace} continuous: {e}"))?;
         traces.push(TraceRuns {
             trace,
             reset,
@@ -108,7 +62,7 @@ pub fn run(path: &Path) -> Result<(), String> {
         });
     }
     let audit = Audit {
-        registration_sha256,
+        registration_sha256: REGISTRATION_SHA256.to_owned(),
         ttft_target_ns: ticks(c.protocol.ttft_ms, NS_PER_MS)?,
         tpot_target_ns: ticks(c.protocol.tpot_ms, NS_PER_MS)?,
         blocks,

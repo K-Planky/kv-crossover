@@ -41,6 +41,11 @@ enum Command {
         #[arg(long)]
         config: PathBuf,
     },
+    /// Run the registered continuous 1× trace policy matrix; emit audit JSON.
+    RunTraceMatrix {
+        #[arg(long)]
+        config: PathBuf,
+    },
     /// Verify the registered designed workload with fixed witness placements; emit JSON.
     CheckDesigned {
         #[arg(long)]
@@ -74,6 +79,7 @@ fn run(cli: Cli) -> Result<(), String> {
         Command::Reproduce { config } => reproduce(&config),
         Command::CheckFollowup { config } => comparison::followup::check(&config),
         Command::RunFollowup { config } => comparison::followup::replication::run(&config),
+        Command::RunTraceMatrix { config } => comparison::followup::matrix::run(&config),
         Command::CheckDesigned { config } => comparison::designed::check(&config),
         Command::RunDesigned { config } => comparison::designed::matrix::run(&config),
         Command::Inspect(args) => comparison::inspect::run(args),
