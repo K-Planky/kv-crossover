@@ -40,17 +40,26 @@ pub struct DecisionForecast {
     /// True only when another phase was needed and all scores were replaced.
     pub fell_back_to_serial: bool,
 }
+impl PlacementForecast {
+    fn rank_key(&self) -> (u64, bool, WorkerId, u64, bool, usize) {
+        rank(
+            self.predicted_ttft_ns,
+            self.worker,
+            self.action,
+            self.new_copy_bytes,
+            self.total_prefix_blocks,
+        )
+    }
+}
 impl DecisionForecast {
     pub fn winner(&self) -> Option<&PlacementForecast> {
-        self.scores.iter().min_by_key(|s| {
-            rank(
-                s.predicted_ttft_ns,
-                s.worker,
-                s.action,
-                s.new_copy_bytes,
-                s.total_prefix_blocks,
-            )
-        })
+        self.scores.iter().min_by_key(|s| s.rank_key())
+    }
+
+    /// Best first, using the same tie-breaks as the actual routing decision.
+    pub fn into_ranked(mut self) -> Vec<PlacementForecast> {
+        self.scores.sort_by_key(PlacementForecast::rank_key);
+        self.scores
     }
 }
 

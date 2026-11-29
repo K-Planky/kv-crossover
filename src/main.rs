@@ -46,6 +46,11 @@ enum Command {
         #[arg(long)]
         config: PathBuf,
     },
+    /// Force every feasible cut at each registered reset-sample arrival; emit audit JSON.
+    RunPlacementRegret {
+        #[arg(long)]
+        config: PathBuf,
+    },
     /// Verify the registered designed workload with fixed witness placements; emit JSON.
     CheckDesigned {
         #[arg(long)]
@@ -80,6 +85,7 @@ fn run(cli: Cli) -> Result<(), String> {
         Command::CheckFollowup { config } => comparison::followup::check(&config),
         Command::RunFollowup { config } => comparison::followup::replication::run(&config),
         Command::RunTraceMatrix { config } => comparison::followup::matrix::run(&config),
+        Command::RunPlacementRegret { config } => comparison::followup::regret::run(&config),
         Command::CheckDesigned { config } => comparison::designed::check(&config),
         Command::RunDesigned { config } => comparison::designed::matrix::run(&config),
         Command::Inspect(args) => comparison::inspect::run(args),

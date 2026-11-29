@@ -38,58 +38,61 @@ pub struct Args {
     force_cut: Option<usize>,
 }
 
-type Placement = (WorkerId, Action);
+pub(super) type Placement = (WorkerId, Action);
 type TimedEvent = (u64, Event);
 
-fn placement(score: &ActionScore) -> Placement {
+pub(super) fn placement(score: &ActionScore) -> Placement {
     (score.placement.worker, score.action)
 }
 
 #[derive(PartialEq, Eq)]
-struct Decision {
-    view: RouterView,
-    nominal: Vec<ActionScore>,
+pub(super) struct Decision {
+    pub(super) view: RouterView,
+    pub(super) nominal: Vec<ActionScore>,
     aware: Vec<ActionScore>,
-    reference: Option<Placement>,
+    pub(super) reference: Option<Placement>,
 }
 
-struct Run {
-    ledger: Ledger,
-    decision: Decision,
+pub(super) struct Run {
+    pub(super) id: RequestId,
+    pub(super) ledger: Ledger,
+    pub(super) decision: Decision,
     // Includes the focal Arrival event, but no effect of its placement.
     history: Vec<TimedEvent>,
     after: Vec<TimedEvent>,
 }
 
-struct Experiment<'a> {
-    window: ResetWindow,
-    profile: &'a Profile,
-    rate: NonZeroU64,
-    kv_bytes: u64,
-    policy: &'a str,
-    id: RequestId,
-    targets_ns: [u64; 2],
+pub(super) struct Experiment<'a> {
+    pub(super) window: ResetWindow,
+    pub(super) profile: &'a Profile,
+    pub(super) rate: NonZeroU64,
+    pub(super) kv_bytes: u64,
+    pub(super) policy: &'a str,
+    pub(super) targets_ns: [u64; 2],
 }
 
 impl Experiment<'_> {
-    fn replay(&self, force: Option<Placement>) -> Result<Run, String> {
+    /// Select at most one arrival from the same fresh views as the reference policy.
+    pub(super) fn replay(
+        &self,
+        mut select: impl FnMut(RequestId, &RouterView) -> bool,
+        force: Option<Placement>,
+    ) -> Result<Option<Run>, String> {
         let replay = Replay::at_times(
             self.window.arrivals.clone(),
             self.rate,
             self.profile,
             self.kv_bytes,
         )?;
-        let mut decision = None;
-        let mut history = Vec::new();
-        let mut after = Vec::new();
-        let mut saw_arrival = false;
+        let mut selected = None;
+        let mut events = Vec::new();
         // Fresh view only. The legacy menu still defines ledger diagnostics and
         // continuation; a forced cut is validated against Budgeted at this arrival only.
         let ledger = Ledger::drain_observed(
             replay,
             |id, view| {
                 let reference = choose(self.policy, view, self.profile)?;
-                if id != self.id {
+                if selected.is_some() || !select(id, view) {
                     return Ok(reference);
                 }
                 let score = |forecast| {
@@ -102,34 +105,40 @@ impl Experiment<'_> {
                 {
                     return Err(format!("infeasible forced placement {forced:?}"));
                 }
-                decision = Some(Decision {
-                    view: view.clone(),
-                    nominal,
-                    aware,
-                    reference,
-                });
+                selected = Some((
+                    id,
+                    Decision {
+                        view: view.clone(),
+                        nominal,
+                        aware,
+                        reference,
+                    },
+                ));
                 Ok(force.or(reference))
             },
-            |now, event| {
-                if saw_arrival {
-                    after.push((now, event.clone()));
-                } else {
-                    history.push((now, event.clone()));
-                    saw_arrival = *event == Event::Arrival(self.id);
-                }
-            },
+            |now, event| events.push((now, event.clone())),
         )?;
-        let decision = decision.ok_or_else(|| format!("request {} was not replayed", self.id.0))?;
-        Ok(Run {
+        let Some((id, decision)) = selected else {
+            return Ok(None);
+        };
+        let arrival_event = events
+            .iter()
+            .position(|(_, event)| *event == Event::Arrival(id))
+            .expect("observer sees every routed arrival");
+        let after = events.split_off(arrival_event + 1);
+        Ok(Some(Run {
+            id,
             ledger,
             decision,
-            history,
+            history: events,
             after,
-        })
+        }))
     }
 
-    fn force(&self, base: &Run, forced: Placement) -> Result<Run, String> {
-        let run = self.replay(Some(forced))?;
+    pub(super) fn force(&self, base: &Run, forced: Placement) -> Result<Run, String> {
+        let run = self
+            .replay(|id, _| id == base.id, Some(forced))?
+            .ok_or_else(|| format!("request {} was not replayed", base.id.0))?;
         if run.history != base.history || run.decision != base.decision {
             return Err(format!(
                 "{forced:?}: pre-decision events or observation differ"
@@ -143,7 +152,7 @@ impl Experiment<'_> {
                     "{forced:?}: forcing the reference changed the replay"
                 ));
             }
-        } else if difference != Some((at, self.id)) {
+        } else if difference != Some((at, base.id)) {
             return Err(format!(
                 "{forced:?}: first placement difference is {difference:?}"
             ));
@@ -151,7 +160,7 @@ impl Experiment<'_> {
         Ok(run)
     }
 
-    fn on_time_ids(&self, ledger: &Ledger) -> BTreeSet<usize> {
+    pub(super) fn on_time_ids(&self, ledger: &Ledger) -> BTreeSet<usize> {
         let [ttft, tpot] = self.targets_ns;
         ledger
             .measured_outcomes(self.window.measured_ns.clone())
@@ -159,7 +168,7 @@ impl Experiment<'_> {
             .collect()
     }
 
-    fn evaluate(&self, run: &Run, neighbors: &BTreeMap<usize, u64>) -> Evaluation {
+    pub(super) fn evaluate(&self, run: &Run, neighbors: &BTreeMap<usize, u64>) -> Evaluation {
         let mut tokens: BTreeMap<_, _> =
             neighbors.iter().map(|(&id, &ns)| (id, vec![ns])).collect();
         let mut receipts = BTreeMap::new();
@@ -178,7 +187,7 @@ impl Experiment<'_> {
                 _ => (),
             }
         }
-        let r = run.ledger.outcome(self.id).unwrap();
+        let r = run.ledger.outcome(run.id).unwrap();
         let [ttft, tpot] = self.targets_ns;
         Evaluation {
             observed_ttft_ns: r.ttft_ns(),
@@ -201,7 +210,7 @@ impl Experiment<'_> {
 // Identify neighbors for evaluation only. They emitted before the decision
 // and were not already done: on the reference continuation at least one later
 // token or capacity failure belongs to them. Keep their last pre-decision token.
-fn decoding_neighbors(base: &Run) -> BTreeMap<usize, u64> {
+pub(super) fn decoding_neighbors(base: &Run) -> BTreeMap<usize, u64> {
     let mut later = BTreeSet::new();
     for (_, event) in &base.after {
         match event {
@@ -231,11 +240,11 @@ struct Candidate<'a> {
 }
 
 #[derive(Serialize)]
-struct Evaluation {
+pub(super) struct Evaluation {
     outcome: Outcome,
-    observed_ttft_ns: Option<u64>,
+    pub(super) observed_ttft_ns: Option<u64>,
     on_time: bool,
-    run_delivered_bytes: u128,
+    pub(super) run_delivered_bytes: u128,
     neighbor_token_times_ns: BTreeMap<usize, Vec<u64>>,
     receipts_after_arrival: Vec<Receipt>,
 }
@@ -308,10 +317,11 @@ fn inspect(args: &Args) -> Result<serde_json::Value, String> {
         rate: p.link_bytes_per_second,
         kv_bytes: config.workers.kv_bytes_each,
         policy: &args.policy,
-        id,
         targets_ns: [ticks(p.ttft_ms, 1_000_000)?, ticks(p.tpot_ms, 1_000_000)?],
     };
-    let base = exp.replay(None)?;
+    let base = exp
+        .replay(|request, _| request == id, None)?
+        .ok_or_else(|| format!("request {} was not replayed", id.0))?;
     let d = &base.decision;
     let reference_index = d
         .reference

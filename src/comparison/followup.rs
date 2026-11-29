@@ -1,5 +1,6 @@
 //! Follow-up registration and its original-window-only verification gate.
 pub mod matrix;
+pub mod regret;
 pub mod replication;
 
 use super::*;
