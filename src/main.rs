@@ -36,6 +36,8 @@ enum Command {
         #[arg(long)]
         config: PathBuf,
     },
+    /// Force feasible placements at one measured arrival; emit branch data as JSON.
+    Inspect(comparison::inspect::Args),
     /// Measure or score the synthetic four-block fixture; emit CSV to stdout.
     PrefixOracle {
         /// Force a single cut (0–4); omit to run all five cuts from fresh state.
@@ -56,6 +58,7 @@ fn run(cli: Cli) -> Result<(), String> {
     match cli.command {
         Command::Reproduce { config } => reproduce(&config),
         Command::CheckFollowup { config } => comparison::followup::check(&config),
+        Command::Inspect(args) => comparison::inspect::run(args),
         Command::PrefixOracle { scores: true, .. } => log_prefix_scores(),
         Command::PrefixOracle { cut, scores: false } => run_prefix_oracle(cut),
         Command::Audit { config } => audit::run(&config),

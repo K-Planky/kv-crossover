@@ -2,6 +2,7 @@
 mod burst;
 mod controls;
 pub mod followup;
+pub mod inspect;
 use kv_crossover::{
     ledger::{Ledger, Summary},
     profile::{self, Profile},
@@ -154,7 +155,7 @@ fn diagnostics(s: &Summary) -> String {
     .join(",")
 }
 
-pub fn run(c: Config, dir: &Path, out: &Path) -> Result<(), String> {
+fn validate_protocol(c: &Config) -> Result<(), String> {
     let p = &c.protocol;
     if c.workers.count != 2
         || (p.prefill_chunk_tokens, p.decode_batch_cap) != (profile::CHUNK, profile::BATCH)
@@ -175,6 +176,12 @@ pub fn run(c: Config, dir: &Path, out: &Path) -> Result<(), String> {
                 .into(),
         );
     }
+    Ok(())
+}
+
+pub fn run(c: Config, dir: &Path, out: &Path) -> Result<(), String> {
+    validate_protocol(&c)?;
+    let p = &c.protocol;
     let profile = Profile::load(&c.vidur_a100, dir)?;
     let ttft = ticks(p.ttft_ms, 1_000_000)?;
     let tpot = ticks(p.tpot_ms, 1_000_000)?;

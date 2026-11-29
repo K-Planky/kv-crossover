@@ -7,14 +7,15 @@ use crate::{
 };
 use std::{collections::BTreeMap, io::Write, num::NonZeroU64, ops::Range};
 
-#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "snake_case")]
 enum Status {
     Completed,
     Rejected,
     DecodeCapacityFailure,
 }
-struct Row {
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
+pub struct Outcome {
     placement: Option<(WorkerId, Action)>,
     status: Status,
     arrival_ns: u64,
@@ -23,7 +24,24 @@ struct Row {
     emitted: usize,
     contested: bool,
 }
-impl Row {
+impl Outcome {
+    pub fn ttft_ns(&self) -> Option<u64> {
+        self.first_ns.map(|t| t - self.arrival_ns)
+    }
+
+    fn misses_tpot(&self, target_ns: u64) -> bool {
+        let gaps = self.emitted.saturating_sub(1);
+        gaps > 0
+            && u128::from(self.last_ns.unwrap() - self.first_ns.unwrap())
+                > u128::from(target_ns) * gaps as u128
+    }
+
+    pub fn on_time(&self, ttft_target_ns: u64, tpot_target_ns: u64) -> bool {
+        self.status == Status::Completed
+            && self.ttft_ns().is_some_and(|t| t <= ttft_target_ns)
+            && !self.misses_tpot(tpot_target_ns)
+    }
+
     fn action(&self) -> Option<&'static str> {
         self.placement.map(|(_, a)| match a {
             Action::Wait => "wait",
@@ -32,8 +50,9 @@ impl Row {
         })
     }
 }
+#[derive(Debug, PartialEq, Eq)]
 pub struct Ledger {
-    rows: BTreeMap<RequestId, Row>,
+    rows: BTreeMap<RequestId, Outcome>,
     delivered_bytes: u128,
 }
 impl Ledger {
@@ -92,7 +111,7 @@ impl Ledger {
                     };
                     rows.insert(
                         id,
-                        Row {
+                        Outcome {
                             placement,
                             status,
                             arrival_ns: now,
@@ -154,6 +173,25 @@ impl Ledger {
         Ok(first)
     }
 
+    pub fn outcome(&self, id: RequestId) -> Option<&Outcome> {
+        self.rows.get(&id)
+    }
+
+    pub fn delivered_bytes(&self) -> u128 {
+        self.delivered_bytes
+    }
+
+    pub fn measured_outcomes(
+        &self,
+        window: Range<u64>,
+    ) -> impl Iterator<Item = (RequestId, &Outcome)> {
+        self.rows.iter().filter_map(move |(&id, outcome)| {
+            window
+                .contains(&outcome.arrival_ns)
+                .then_some((id, outcome))
+        })
+    }
+
     pub fn write_csv(&self, out: impl Write) -> csv::Result<()> {
         let mut w = csv::Writer::from_writer(out);
         w.write_record([
@@ -200,27 +238,18 @@ impl Ledger {
             ..Default::default()
         };
         let mut ttfts = Vec::new();
-        for r in self
-            .rows
-            .values()
-            .filter(|r| window.contains(&r.arrival_ns))
-        {
+        for (_, r) in self.measured_outcomes(window.clone()) {
             s.offered += 1;
             s.contested += usize::from(r.contested);
             *s.action_counts
                 .entry(r.action().unwrap_or("none"))
                 .or_default() += 1;
-            let ttft = r.first_ns.map(|t| t - r.arrival_ns);
+            let ttft = r.ttft_ns();
             ttfts.extend(ttft);
-            let first_ok = ttft.is_some_and(|t| t <= ttft_target_ns);
-            let gaps = r.emitted.saturating_sub(1);
-            let slow = gaps > 0
-                && u128::from(r.last_ns.unwrap() - r.first_ns.unwrap())
-                    > u128::from(tpot_target_ns) * gaps as u128;
-            s.ttft_misses += usize::from(!first_ok);
-            s.tpot_misses += usize::from(slow);
+            s.ttft_misses += usize::from(ttft.is_none_or(|t| t > ttft_target_ns));
+            s.tpot_misses += usize::from(r.misses_tpot(tpot_target_ns));
             s.incomplete += usize::from(r.status != Status::Completed);
-            s.on_time += usize::from(r.status == Status::Completed && first_ok && !slow);
+            s.on_time += usize::from(r.on_time(ttft_target_ns, tpot_target_ns));
         }
         ttfts.sort_unstable();
         // Nearest rank ceil(0.95*n), expressed without a product that could overflow.
@@ -263,7 +292,7 @@ mod tests {
             .map(|(id, arrival_ns, worker, prefix_blocks)| {
                 (
                     id,
-                    Row {
+                    Outcome {
                         placement: Some((worker, Action::Transfer { prefix_blocks })),
                         status: Status::Completed,
                         arrival_ns,

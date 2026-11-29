@@ -240,6 +240,12 @@ one row per arrival, received block, finished prefill chunk (quantity in
 tokens), token emitted or capacity failure. Join by original line ID to
 the ordinary ledger for outcomes outside the crop.
 
+To compare placements without changing earlier decisions, follow the
+[1076 decision card](experiments/inspect-1076.md). Its `inspect` command reruns
+the nominal window from the same warm-up and forces a different legal placement
+at just one arrival. It emits replay-backed branch data separate from the
+primary runs, including the extra one-block copy to A.
+
 All 24 paired nominal and aware ledgers are identical, including actions,
 workers and token endpoints, not merely goodput. Neither contested arrival
 (1514 at 0.5×, 1076 here) changed the choice. The 70→130 ms estimate that

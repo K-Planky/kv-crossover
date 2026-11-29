@@ -6,7 +6,7 @@ use crate::{
 };
 use std::num::NonZeroU64;
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RouterView {
     pub input_tokens: usize,
     pub workers: [WorkerView; 2], // A, B
@@ -14,13 +14,13 @@ pub struct RouterView {
     pub(crate) link_rate: NonZeroU64,
     pub(crate) mean_output_tokens: usize,
 }
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TransferView {
     pub destination: WorkerId,
     pub blocks: Vec<BlockId>,
     pub remaining_bytes: u64,
 }
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WorkerView {
     pub cached_tokens: usize,
     pub can_admit_local: bool,
@@ -50,7 +50,7 @@ pub enum CopyMenu {
     Longest,
     Budgeted,
 }
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CopyPlan {
     /// Total target prefix, not the number of blocks to send.
     pub prefix_blocks: usize,
@@ -64,13 +64,13 @@ pub struct CopyPlan {
     /// order. Each dependency uses the whole batch's remaining bytes.
     pub joined_batches: Vec<usize>,
 }
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct JobView {
     pub input: usize,
     pub processed: usize,
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, serde::Serialize)]
 pub struct LocalScore {
     pub worker: WorkerId,
     pub queued_and_active: usize,
@@ -113,13 +113,14 @@ pub enum CopyForecast {
     Nominal,
     ContentionAware,
 }
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Action {
     Wait,
     Recompute,
     Transfer { prefix_blocks: usize },
 }
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, serde::Serialize)]
 pub struct ActionScore {
     pub action: Action,
     pub placement: LocalScore,

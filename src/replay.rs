@@ -14,7 +14,7 @@ use std::{
     num::NonZeroU64,
 };
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, serde::Serialize)]
 pub enum WorkerId {
     A,
     B,
