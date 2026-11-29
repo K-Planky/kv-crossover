@@ -97,6 +97,10 @@ both workloads missed every measured arrival’s combined target: equal goodput
 does not imply equal latency. The comparison ran on one i5-12500H under WSL2
 using the published profile, without a GPU.
 
+The [boundary report](experiments/boundary.md) compares these results with unique
+prefixes, ample bandwidth and stale telemetry, and derives the crossover's
+sensitivity to A100 compute costs.
+
 ## Two copies at the same tick, but no routing flip
 
 Open `target/paper/burst-nominal.svg`. This is a post-selected tool/agent

@@ -68,8 +68,10 @@ impl Ledger {
                 Event::Arrival(id) => {
                     let view = replay.router_view(id)?;
                     let contested = view.contested_opportunity();
-                    let placement =
-                        choose(id, &view).map_err(|e| format!("request {}: {e}", id.0))?;
+                    let sampled = replay.take_sampled_report(id);
+                    let placement = choose(id, sampled.as_ref().unwrap_or(&view))
+                        .map_err(|e| format!("request {}: {e}", id.0))?
+                        .filter(|&(w, a)| sampled.is_none() || view.offers(w, a));
                     let status = if let Some((w, a)) = placement {
                         replay.place(w, id, a)?;
                         Status::Completed

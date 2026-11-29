@@ -32,6 +32,13 @@ impl TraceRequest {
         Ok(request)
     }
 
+    /// Negative control: distinct root hashes prevent all cross-request prefix matches.
+    pub fn make_prefix_unique(&mut self, id: workload::RequestId) {
+        if let Some(root) = self.hash_ids.first_mut() {
+            *root = id.0 as u64;
+        }
+    }
+
     pub fn full_blocks(&self) -> impl Iterator<Item = &u64> {
         self.hash_ids.iter().take(self.input_length / BLOCK_TOKENS)
     }

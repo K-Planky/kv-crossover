@@ -1,5 +1,6 @@
 //! Pair on the offered stream, not on the requests that happened to finish.
 mod burst;
+mod controls;
 use kv_crossover::{
     ledger::{Ledger, Summary},
     profile::{self, Profile},
@@ -190,6 +191,16 @@ pub fn run(path: &Path) -> Result<(), String> {
                     .count();
                 offered += n;
                 duration += (window.end - window.start) as f64 / 1e9;
+                if load == 1.0 {
+                    controls::run(
+                        &arrivals,
+                        &profile,
+                        &out,
+                        &format!("{trace}-{load}-{start}"),
+                        p.link_bytes_per_second,
+                        c.workers.kv_bytes_each,
+                    )?;
+                }
                 let mut goodputs = [0.; 4];
                 let mut contested = 0;
                 for (i, policy) in POLICIES.iter().enumerate() {

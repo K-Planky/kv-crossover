@@ -65,6 +65,61 @@ fn completions_are_visible_to_tied_arrivals() {
     );
 }
 #[test]
+fn delayed_report_hides_active_copy_but_does_not_delay_delivery() {
+    use kv_crossover::{ledger::Ledger, router::Action::*};
+    let p = profile();
+    let run = |delay| {
+        let stream = [0, 200, 205, 280]
+            .into_iter()
+            .enumerate()
+            .map(|(i, ms)| (ms * 1_000_000, row(i + 1, ms, 512, 1)))
+            .collect();
+        let replay = Replay::with_report_delay(stream, nz(1 << 30), &p, BUDGET, delay).unwrap();
+        let mut received = Vec::new();
+        let ledger = Ledger::drain_observed(
+            replay,
+            |id, view| {
+                if id.0 == 3 {
+                    assert_eq!(view.transfers.len(), usize::from(delay == 0));
+                    assert_eq!(
+                        view.local_scores(&p)?[1].queued_and_active,
+                        usize::from(delay == 0)
+                    );
+                }
+                Ok(Some(if id.0 == 1 {
+                    (A, Recompute)
+                } else if view.workers[1].cached_tokens == 512 {
+                    (B, Wait)
+                } else {
+                    (B, Transfer { prefix_blocks: 1 })
+                }))
+            },
+            |at, event| {
+                if matches!(event, BlockReceived(B, _)) {
+                    received.push(at);
+                }
+            },
+        )
+        .unwrap();
+        assert_eq!(received, [262_500_000]); // one 64 MiB batch; request 3 joined it
+        let mut csv = Vec::new();
+        ledger.write_csv(&mut csv).unwrap();
+        String::from_utf8(csv).unwrap()
+    };
+    let fresh = run(0);
+    let delayed = run(100_000_000);
+    assert!(fresh.lines().take(4).eq(delayed.lines().take(4)));
+    assert!(
+        fresh
+            .lines()
+            .last()
+            .unwrap()
+            .starts_with("4,B,wait,completed,")
+    );
+    assert!(delayed.lines().last().unwrap().starts_with("4,,,rejected,"));
+}
+
+#[test]
 fn ledger_counts_arrivals_not_departures() {
     use kv_crossover::{ledger::Ledger, router::Action::*};
     let p = profile();

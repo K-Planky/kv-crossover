@@ -106,6 +106,17 @@ pub fn earliest(scores: &[ActionScore]) -> Option<&ActionScore> {
     })
 }
 impl RouterView {
+    /// Admission revalidates the advertised plan, never reroutes using fresh scores.
+    pub(crate) fn offers(&self, worker: WorkerId, action: Action) -> bool {
+        let w = &self.workers[worker as usize];
+        match action {
+            Action::Wait | Action::Recompute => w.can_admit_local,
+            Action::Transfer { prefix_blocks } => w
+                .copy
+                .as_ref()
+                .is_some_and(|p| p.prefix_blocks == prefix_blocks),
+        }
+    }
     /// A feasible plan needs remote data while at least one active physical
     /// batch is unrelated (not among the batches this arrival would join).
     pub fn contested_opportunity(&self) -> bool {

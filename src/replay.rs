@@ -43,6 +43,7 @@ pub enum Event {
 }
 #[derive(Debug, Eq, PartialEq, Ord, PartialOrd)]
 enum Tick {
+    SampleReport(RequestId),
     Publish(Event),
     Dispatch(WorkerId),
 }
@@ -148,6 +149,7 @@ pub struct Replay<'p> {
     requests: HashMap<RequestId, TraceRequest>,
     awaiting_placement: HashSet<RequestId>,
     current_arrival: Option<RequestId>,
+    sampled_reports: HashMap<RequestId, RouterView>,
     workers: [Worker; 2],
     profile: &'p Profile,
     link: Link<(WorkerId, Vec<BlockId>)>,
@@ -180,6 +182,16 @@ impl<'p> Replay<'p> {
         profile: &'p Profile,
         kv_bytes_each: u64,
     ) -> Result<Self, String> {
+        Self::with_report_delay(arrivals, link_bytes_per_second, profile, kv_bytes_each, 0)
+    }
+    /// Sample observable state at max(0, arrival-delay), without changing physical work.
+    pub fn with_report_delay(
+        arrivals: Vec<(u64, Arrival)>,
+        link_bytes_per_second: NonZeroU64,
+        profile: &'p Profile,
+        kv_bytes_each: u64,
+        delay_ns: u64,
+    ) -> Result<Self, String> {
         let mut replay = Self {
             now_ns: 0,
             events: BinaryHeap::new(),
@@ -187,6 +199,7 @@ impl<'p> Replay<'p> {
             requests: HashMap::new(),
             awaiting_placement: HashSet::new(),
             current_arrival: None,
+            sampled_reports: HashMap::new(),
             workers: std::array::from_fn(|_| Worker::new(kv_bytes_each)),
             profile,
             link: Link::new(link_bytes_per_second),
@@ -202,6 +215,9 @@ impl<'p> Replay<'p> {
                 ));
             }
             previous_id = Some(id);
+            if delay_ns > 0 {
+                replay.schedule(at.saturating_sub(delay_ns), Tick::SampleReport(id))?;
+            }
             replay.schedule(at, Tick::Publish(Event::Arrival(id)))?;
             replay.requests.insert(id, request);
         }
@@ -209,8 +225,9 @@ impl<'p> Replay<'p> {
     }
     fn schedule(&mut self, at: u64, tick: Tick) -> Result<(), String> {
         let priority = match tick {
-            Tick::Dispatch(_) => 2,
-            Tick::Publish(Event::Arrival(_)) => 1,
+            Tick::Dispatch(_) => 3,
+            Tick::Publish(Event::Arrival(_)) => 2,
+            Tick::SampleReport(_) => 1,
             _ => 0,
         };
         let seq = self.sequence;
@@ -232,6 +249,12 @@ impl<'p> Replay<'p> {
                 id.0
             ));
         }
+        self.project_view(id)
+    }
+    pub(crate) fn take_sampled_report(&mut self, id: RequestId) -> Option<RouterView> {
+        self.sampled_reports.remove(&id)
+    }
+    fn project_view(&self, id: RequestId) -> Result<RouterView, String> {
         let r = &self.requests[&id];
         if !(1..profile::CONTEXT).contains(&r.input_length) {
             return Err(format!("request {}: unsupported prompt length", id.0));
@@ -487,6 +510,9 @@ impl<'p> Replay<'p> {
             };
             self.now_ns = at;
             match tick {
+                Tick::SampleReport(id) => {
+                    self.sampled_reports.insert(id, self.project_view(id)?);
+                }
                 Tick::Dispatch(worker) => {
                     let w = &mut self.workers[worker as usize];
                     if let Some((phase, ns)) = w.next_phase(self.profile)? {
