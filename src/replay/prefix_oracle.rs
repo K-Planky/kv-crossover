@@ -1,5 +1,6 @@
-//! Four-block hand fixture: force the cut, then measure physical replay events.
+//! Four-block hand fixture: score one snapshot or force a cut and measure it.
 use super::*;
+use crate::router::{ActionScore, CopyForecast, CopyMenu};
 use WorkerId::{A, B};
 
 pub const SHARED_BLOCKS: usize = 4;
@@ -21,11 +22,30 @@ pub struct MeasuredCut {
 /// Run one forced cut on B from fresh state (zero means recompute).
 pub fn measure(cut: usize) -> Result<MeasuredCut, String> {
     let profile = fixture_profile();
-    let mut replay = at_probe(&profile)?;
-    let arrival_ns = replay.now_ns();
+    let mut replay = at_probe(&profile, RATE)?;
     place_probe(&mut replay, cut)?;
+    observe_first_token(replay, B).map_err(|e| format!("four-block fixture cut {cut}: {e}"))
+}
+
+/// Score both menus on the same synthetic arrival snapshot, without placing the probe.
+pub fn score_menus(forecast: CopyForecast) -> Result<[(CopyMenu, Vec<ActionScore>); 2], String> {
+    let profile = fixture_profile();
+    let replay = at_probe(&profile, RATE)?;
+    let view = replay.router_view(PROBE)?;
+    let score = |menu| -> Result<_, String> {
+        Ok((
+            menu,
+            view.action_scores_with_menu(&profile, menu, Some(forecast))?,
+        ))
+    };
+    Ok([score(CopyMenu::Longest)?, score(CopyMenu::Budgeted)?])
+}
+
+fn observe_first_token(mut replay: Replay<'_>, worker: WorkerId) -> Result<MeasuredCut, String> {
+    let arrival_ns = replay.now_ns();
     while let Some(event) = replay.step()? {
-        if let Event::WorkDone(B, Phase::Decode(ids)) = event
+        if let Event::WorkDone(dst, Phase::Decode(ids)) = event
+            && dst == worker
             && ids.contains(&PROBE)
         {
             return Ok(MeasuredCut {
@@ -34,16 +54,14 @@ pub fn measure(cut: usize) -> Result<MeasuredCut, String> {
             });
         }
     }
-    Err(format!(
-        "four-block fixture cut {cut}: drained without a first token"
-    ))
+    Err("drained without a first token".into())
 }
 
 fn fixture_profile() -> Profile {
     Profile::prefix_oracle(SHARED_TOKENS, A_CONTEXT, B_CONTEXT)
 }
 
-fn at_probe(profile: &Profile) -> Result<Replay<'_>, String> {
+fn at_probe(profile: &Profile, rate: u64) -> Result<Replay<'_>, String> {
     let row = |id: RequestId, arrival_ms, input_length: usize| Arrival {
         id,
         request: TraceRequest {
@@ -65,7 +83,7 @@ fn at_probe(profile: &Profile) -> Result<Replay<'_>, String> {
         .zip([A, B, A])
         .map(|(row, worker)| (worker, BlockId::prompt(&row.request)))
         .collect::<Vec<_>>();
-    let mut replay = Replay::new(arrivals, NonZeroU64::new(RATE).unwrap(), profile, 48 << 30)?;
+    let mut replay = Replay::new(arrivals, NonZeroU64::new(rate).unwrap(), profile, 48 << 30)?;
     for (worker, blocks) in warm {
         for block in blocks {
             replay.receive_after(worker, block, NonZeroU64::MIN)?;
@@ -97,6 +115,7 @@ fn place_probe(replay: &mut Replay<'_>, cut: usize) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::router::earliest;
 
     const MS: u64 = 1_000_000;
 
@@ -110,9 +129,62 @@ mod tests {
     }
 
     #[test]
+    fn same_snapshot_scores_both_menus() {
+        for forecast in [CopyForecast::Nominal, CopyForecast::ContentionAware] {
+            let [(_, longest), (_, budgeted)] = score_menus(forecast).unwrap();
+            assert_eq!(longest.len(), 3);
+            assert_eq!(budgeted.len(), 6);
+            assert_eq!(earliest(&longest).unwrap().total_prefix_blocks, 4);
+            assert_eq!(earliest(&budgeted).unwrap().total_prefix_blocks, 2);
+            // The serial estimator counts all 41 ms, not the phase's 40 ms residual.
+            let b_scores = budgeted.iter().filter(|s| s.placement.worker == B);
+            for (cut, (s, ttft_ms)) in b_scores.zip([91, 81, 71, 80, 90]).enumerate() {
+                assert_eq!(s.total_prefix_blocks, cut);
+                assert_eq!(s.predicted_blocks_ready_ns, cut as u64 * 20 * MS);
+                assert_eq!(s.placement.predicted_ttft_ns, ttft_ms * MS);
+                assert_eq!(s.new_copy_bytes, (cut as u64 * 64) << 20);
+            }
+        }
+    }
+
+    #[test]
+    fn budgeted_winners_execute_at_both_endpoints_and_the_interior() {
+        let profile = fixture_profile();
+        for forecast in [CopyForecast::Nominal, CopyForecast::ContentionAware] {
+            for (rate, cut, predicted_ms, actual_ms) in [
+                (RATE / 8, 0, 91, 90),
+                (RATE, 2, 71, 70),
+                (RATE * 4, 4, 51, 50),
+            ] {
+                let mut replay = at_probe(&profile, rate).unwrap();
+                let view = replay.router_view(PROBE).unwrap();
+                let scores = view
+                    .action_scores_with_menu(&profile, CopyMenu::Budgeted, Some(forecast))
+                    .unwrap();
+                let winner = earliest(&scores).unwrap();
+                assert_eq!(winner.placement.worker, B);
+                assert_eq!(winner.total_prefix_blocks, cut);
+                assert_eq!(winner.placement.predicted_ttft_ns, predicted_ms * MS);
+                let expected_action = if cut == 0 {
+                    Action::Recompute
+                } else {
+                    Action::Transfer { prefix_blocks: cut }
+                };
+                assert_eq!(winner.action, expected_action);
+                replay
+                    .place(winner.placement.worker, PROBE, winner.action)
+                    .unwrap();
+                let actual = observe_first_token(replay, B).unwrap();
+                assert_eq!(actual.ttft_ns, actual_ms * MS);
+                assert_eq!(actual.delivered_bytes, (cut as u128 * 64) << 20);
+            }
+        }
+    }
+
+    #[test]
     fn tied_receipt_is_ready_before_dispatch() {
         let profile = fixture_profile();
-        let mut replay = at_probe(&profile).unwrap();
+        let mut replay = at_probe(&profile, RATE).unwrap();
         let blocks = BlockId::prompt(replay.request(PROBE).unwrap());
         assert_eq!(replay.now_ns(), 2 * MS);
         assert!(blocks.iter().all(|b| replay.is_resident(A, b)));
@@ -180,7 +252,7 @@ mod tests {
                 .contains("unsupported transfer prefix")
         );
         let profile = fixture_profile();
-        let mut replay = at_probe(&profile).unwrap();
+        let mut replay = at_probe(&profile, RATE).unwrap();
         let before = [A, B].map(|w| replay.used_kv_tokens(w));
         assert!(place_probe(&mut replay, 5).is_err());
         assert_eq!([A, B].map(|w| replay.used_kv_tokens(w)), before);

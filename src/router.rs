@@ -123,7 +123,12 @@ pub enum Action {
 pub struct ActionScore {
     pub action: Action,
     pub placement: LocalScore,
+    /// Complete blocks used at the destination, including those already resident.
+    pub total_prefix_blocks: usize,
     pub new_copy_bytes: u64,
+    pub joined_batch_count: usize,
+    /// Whole-batch remainders from the observation, not additional physical bytes.
+    pub joined_remaining_bytes: u128,
     pub predicted_blocks_ready_ns: u64,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -159,6 +164,9 @@ pub fn earliest(scores: &[ActionScore]) -> Option<&ActionScore> {
             s.placement.predicted_ttft_ns,
             s.new_copy_bytes != 0,
             s.placement.worker,
+            s.new_copy_bytes,
+            matches!(s.action, Action::Transfer { .. }),
+            s.total_prefix_blocks,
         )
     })
 }
@@ -255,11 +263,22 @@ impl RouterView {
         p: &Profile,
         forecast: Option<CopyForecast>,
     ) -> Result<Vec<ActionScore>, String> {
+        self.action_scores_with_menu(p, CopyMenu::Longest, forecast)
+    }
+
+    /// Score the selected menu from one snapshot using the serial compute estimate.
+    /// `None` disables copying for either menu.
+    pub fn action_scores_with_menu(
+        &self,
+        p: &Profile,
+        menu: CopyMenu,
+        forecast: Option<CopyForecast>,
+    ) -> Result<Vec<ActionScore>, String> {
         let mut scores = Vec::new();
         let longest = self.workers.iter().map(|w| w.cached_tokens).max().unwrap();
         for (worker, view) in [WorkerId::A, WorkerId::B].into_iter().zip(&self.workers) {
-            let copy = view.longest_copy();
-            if !view.can_admit_local && (forecast.is_none() || copy.is_none()) {
+            let copies = forecast.map_or(&[][..], |_| view.copy_plans(menu));
+            if !view.can_admit_local && copies.is_empty() {
                 continue;
             }
             let mut backlog = 0;
@@ -280,41 +299,52 @@ impl RouterView {
                     decode,
                 )?;
             }
-            let mut score = |action, cached, ready, new_copy_bytes| -> Result<(), String> {
-                let service = add_ns(
-                    prefill_ns(p, cached, self.input_tokens)?,
-                    p.decode_ns(&[self.input_tokens])?,
-                )?;
-                scores.push(ActionScore {
-                    action,
-                    new_copy_bytes,
-                    predicted_blocks_ready_ns: ready,
-                    placement: LocalScore {
-                        worker,
-                        queued_and_active: view.jobs.len(),
-                        predicted_backlog_ns: backlog,
-                        predicted_ttft_ns: add_ns(backlog.max(ready), service)?,
-                    },
-                });
-                Ok(())
-            };
+            let mut score =
+                |action, cached, ready, plan: Option<&CopyPlan>| -> Result<(), String> {
+                    let service = add_ns(
+                        prefill_ns(p, cached, self.input_tokens)?,
+                        p.decode_ns(&[self.input_tokens])?,
+                    )?;
+                    scores.push(ActionScore {
+                        action,
+                        total_prefix_blocks: cached / BLOCK_TOKENS,
+                        new_copy_bytes: plan.map_or(0, |p| p.new_bytes),
+                        joined_batch_count: plan.map_or(0, |p| p.joined_batches.len()),
+                        joined_remaining_bytes: plan.map_or(0, |p| {
+                            p.joined_batches
+                                .iter()
+                                .map(|&i| u128::from(self.transfers[i].remaining_bytes))
+                                .sum()
+                        }),
+                        predicted_blocks_ready_ns: ready,
+                        placement: LocalScore {
+                            worker,
+                            queued_and_active: view.jobs.len(),
+                            predicted_backlog_ns: backlog,
+                            predicted_ttft_ns: add_ns(backlog.max(ready), service)?,
+                        },
+                    });
+                    Ok(())
+                };
             if view.can_admit_local {
                 let action = if view.cached_tokens > 0 && view.cached_tokens == longest {
                     Action::Wait
                 } else {
                     Action::Recompute
                 };
-                score(action, view.cached_tokens, 0, 0)?;
+                score(action, view.cached_tokens, 0, None)?;
             }
-            if let (Some(f), Some(plan)) = (forecast, copy) {
-                score(
-                    Action::Transfer {
-                        prefix_blocks: plan.prefix_blocks,
-                    },
-                    plan.prefix_blocks * BLOCK_TOKENS,
-                    self.blocks_ready_ns(plan, f)?,
-                    plan.new_bytes,
-                )?;
+            if let Some(f) = forecast {
+                for plan in copies {
+                    score(
+                        Action::Transfer {
+                            prefix_blocks: plan.prefix_blocks,
+                        },
+                        plan.prefix_blocks * BLOCK_TOKENS,
+                        self.blocks_ready_ns(plan, f)?,
+                        Some(plan),
+                    )?;
+                }
             }
         }
         Ok(scores)
@@ -381,18 +411,7 @@ mod tests {
     }
 
     #[test]
-    fn ties_prefer_no_new_batch_then_worker_id() {
-        let score = |worker, bytes| ActionScore {
-            action: Action::Transfer { prefix_blocks: 1 },
-            predicted_blocks_ready_ns: 0,
-            new_copy_bytes: bytes,
-            placement: LocalScore {
-                worker,
-                queued_and_active: 0,
-                predicted_backlog_ns: 0,
-                predicted_ttft_ns: 100,
-            },
-        };
+    fn diagnostic_observes_a_contested_flip() {
         use WorkerId::*;
         let mut view = RouterView {
             input_tokens: 6472,
@@ -430,20 +449,41 @@ mod tests {
                 predicted_ttft_ns: 100_000_000,
             }
         );
+    }
 
-        assert_eq!(
-            earliest(&[score(A, 1), score(B, 0)])
-                .unwrap()
-                .placement
-                .worker,
-            B
-        );
-        assert_eq!(
-            earliest(&[score(B, 0), score(A, 0)])
-                .unwrap()
-                .placement
-                .worker,
-            A
-        );
+    #[test]
+    fn tie_keys_keep_worker_order_before_byte_count_and_cut() {
+        use WorkerId::{A, B};
+        let score = |worker, action, prefix, bytes| ActionScore {
+            action,
+            total_prefix_blocks: prefix,
+            predicted_blocks_ready_ns: 0,
+            new_copy_bytes: bytes,
+            joined_batch_count: 0,
+            joined_remaining_bytes: 0,
+            placement: LocalScore {
+                worker,
+                queued_and_active: 0,
+                predicted_backlog_ns: 0,
+                predicted_ttft_ns: 100,
+            },
+        };
+        let transfer =
+            |w, cut, bytes| score(w, Action::Transfer { prefix_blocks: cut }, cut, bytes);
+        let a1 = || transfer(A, 1, 64 << 20);
+        let a2 = || transfer(A, 2, 128 << 20);
+        let join = |w, cut| transfer(w, cut, 0);
+        let local = || score(A, Action::Wait, 1, 0);
+        // Deliberately pass the expected winner second to rule out iteration order.
+        for (loser, winner) in [
+            (a1(), join(B, 1)),               // no new batch before worker ID
+            (transfer(B, 1, 64 << 20), a2()), // worker ID before bytes or cut
+            (a2(), a1()),                     // fewer new bytes on this worker
+            (join(A, 2), local()),            // local before a tied join
+            (join(A, 3), join(A, 2)),         // increasing cut on a byte tie
+        ] {
+            let scores = [loser, winner];
+            assert_eq!(earliest(&scores), Some(&scores[1]));
+        }
     }
 }

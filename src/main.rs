@@ -9,7 +9,12 @@ use std::{
 };
 
 use clap::{Parser, Subcommand};
-use kv_crossover::{TraceRequest, replay::prefix_oracle, reusable_tokens};
+use kv_crossover::{
+    TraceRequest,
+    replay::{WorkerId, prefix_oracle},
+    reusable_tokens,
+    router::{Action, CopyForecast, CopyMenu, earliest},
+};
 
 #[derive(Parser)]
 struct Cli {
@@ -31,11 +36,14 @@ enum Command {
         #[arg(long)]
         config: PathBuf,
     },
-    /// Measure the synthetic four-block fixture; emit CSV to stdout.
+    /// Measure or score the synthetic four-block fixture; emit CSV to stdout.
     PrefixOracle {
         /// Force a single cut (0–4); omit to run all five cuts from fresh state.
         #[arg(long)]
         cut: Option<usize>,
+        /// Log predicted alternatives and choices for both menus and link forecasts.
+        #[arg(long, conflicts_with = "cut")]
+        scores: bool,
     },
     /// Verify both pinned workloads and summarize input plus output lengths.
     Audit {
@@ -48,7 +56,8 @@ fn run(cli: Cli) -> Result<(), String> {
     match cli.command {
         Command::Reproduce { config } => reproduce(&config),
         Command::CheckFollowup { config } => comparison::followup::check(&config),
-        Command::PrefixOracle { cut } => run_prefix_oracle(cut),
+        Command::PrefixOracle { scores: true, .. } => log_prefix_scores(),
+        Command::PrefixOracle { cut, scores: false } => run_prefix_oracle(cut),
         Command::Audit { config } => audit::run(&config),
         Command::Prefix { path } => prefix(path),
     }
@@ -64,6 +73,64 @@ fn run_prefix_oracle(cut: Option<usize>) -> Result<(), String> {
         println!("{k},{},{}", row.ttft_ns, row.delivered_bytes);
     }
     Ok(())
+}
+
+fn log_prefix_scores() -> Result<(), String> {
+    let nominal = prefix_oracle::score_menus(CopyForecast::Nominal)?;
+    let aware = prefix_oracle::score_menus(CopyForecast::ContentionAware)?;
+    let write = || -> csv::Result<()> {
+        let mut csv = csv::Writer::from_writer(std::io::stdout().lock());
+        csv.write_record([
+            "link_forecast",
+            "menu",
+            "worker",
+            "action",
+            "total_prefix_blocks",
+            "new_copy_bytes",
+            "joined_batch_count",
+            "joined_remaining_bytes",
+            "predicted_backlog_ns",
+            "predicted_blocks_ready_ns",
+            "predicted_ttft_ns",
+            "selected",
+        ])?;
+        for (forecast, menus) in [("nominal", nominal), ("aware", aware)] {
+            for (menu, scores) in menus {
+                let menu = match menu {
+                    CopyMenu::Longest => "longest",
+                    CopyMenu::Budgeted => "budgeted",
+                };
+                let winner = earliest(&scores);
+                for s in &scores {
+                    let worker = match s.placement.worker {
+                        WorkerId::A => "A",
+                        WorkerId::B => "B",
+                    };
+                    let action = match s.action {
+                        Action::Wait => "wait",
+                        Action::Recompute => "recompute",
+                        Action::Transfer { .. } => "transfer",
+                    };
+                    csv.serialize((
+                        forecast,
+                        menu,
+                        worker,
+                        action,
+                        s.total_prefix_blocks,
+                        s.new_copy_bytes,
+                        s.joined_batch_count,
+                        s.joined_remaining_bytes,
+                        s.placement.predicted_backlog_ns,
+                        s.predicted_blocks_ready_ns,
+                        s.placement.predicted_ttft_ns,
+                        winner == Some(s),
+                    ))?;
+                }
+            }
+        }
+        Ok(csv.flush()?)
+    };
+    write().map_err(|e| format!("writing four-block scores: {e}"))
 }
 
 fn entry_type(path: &Path) -> Result<Option<fs::FileType>, String> {

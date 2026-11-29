@@ -100,7 +100,28 @@ first decode add 6 ms and 4 ms. These costs are constructed, not A100 timings.
 The five forced cuts yield **90/80/70/80/90 ms** and `k × 64 MiB`. At two blocks
 the copy and B's background phase both finish at 42 ms on the event clock;
 both completions are applied before B dispatches the probe's first chunk.
-This is a hand check of the executor, not a router result or trace evidence.
+These forced measurements check the executor; they are not trace evidence.
+
+To compare the serial router's predicted alternatives on this fixture:
+
+```sh
+cargo run --release --locked -- prefix-oracle --scores
+```
+
+This separate CSV marks the selected row for each menu and link forecast. It
+logs the destination, total complete blocks used there (including resident
+blocks), new physical bytes, and the number and remaining bytes of distinct
+joined batches. Joined bytes are observed work already in flight, not new
+traffic. Predicted backlog, block readiness and TTFT are all durations in ns
+from the arrival. Both forecasts agree here because the link starts idle.
+The longest menu selects all four blocks on B (90 ms predicted); the budgeted
+menu selects two (71 ms predicted, 70 ms in the forced run). The serial
+backlog counts B's full 41 ms of decode work instead of the 40 ms still left.
+Scores use `max(backlog, block readiness) + suffix prefill + first decode`.
+Ties prefer no new batch, then worker A, then fewer new bytes, then a local
+action before transfer and a smaller total cut. A larger menu cannot increase
+the minimum **predicted** TTFT on the same snapshot; that does not guarantee
+better measured service.
 
 The replay library exposes the copy menu on each destination in `RouterView`.
 `CopyMenu::Budgeted` lists every feasible total cut beyond the resident prefix,
@@ -110,8 +131,8 @@ resident blocks to pin, space for the suffix and first token, and indices of
 whole joined batches in the same view's `transfers` list. A cut needing only
 one block of a batch still waits for that batch's full delivery. On a stale
 report, admission checks the same cut against the same menu on fresh state;
-it does not pick a replacement. The CLI routers still score only the original
-`Longest` menu; exposing shorter cuts does not change their decisions.
+it does not pick a replacement. The primary `reproduce` and `check-followup`
+commands still use the original `Longest` menu.
 
 ## Frozen trace protocol (before comparing policies)
 

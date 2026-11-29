@@ -1,6 +1,10 @@
 use super::*;
-use crate::{ledger::Ledger, router::CopyMenu};
+use crate::{
+    ledger::Ledger,
+    router::{CopyForecast, CopyMenu, earliest},
+};
 use WorkerId::{A, B};
+use proptest::prelude::*;
 
 const MS: u64 = 1_000_000;
 const BLOCK: usize = BLOCK_TOKENS;
@@ -133,6 +137,72 @@ fn menus_match_fresh_forced_cuts_with_fragments_and_multiple_batches() {
                 forced.delivered_bytes(),
                 u128::from(192 * MIB + plan.new_bytes)
             );
+        }
+    }
+}
+
+#[test]
+fn scored_cuts_distinguish_whole_joined_work_from_new_bytes() {
+    let profile = Profile::hand_oracle(100);
+    let (replay, id) = fragmented_with_batches(&profile);
+    let view = replay.router_view(id).unwrap();
+    for (forecast, first_ready_ms) in [
+        (CopyForecast::Nominal, 25),
+        (CopyForecast::ContentionAware, 40),
+    ] {
+        let scores = view
+            .action_scores_with_menu(&profile, CopyMenu::Budgeted, Some(forecast))
+            .unwrap();
+        for (cut, new_bytes, joins, joined_mib, ready_ms) in [
+            // Cut 2 needs only one block of the 80 MiB remaining batch. Aware
+            // includes the independent 48 MiB batch, but it isn't joined yet.
+            (2, 0, 1, 80, first_ready_ms),
+            (4, 0, 2, 128, 40),
+            (6, 64 * MIB, 2, 128, 60),
+        ] {
+            let s = scores
+                .iter()
+                .find(|s| {
+                    s.placement.worker == B && s.action == Action::Transfer { prefix_blocks: cut }
+                })
+                .unwrap();
+            assert_eq!(s.total_prefix_blocks, cut);
+            assert_eq!(s.new_copy_bytes, new_bytes);
+            assert_eq!(s.joined_batch_count, joins);
+            assert_eq!(s.joined_remaining_bytes, joined_mib * u128::from(MIB));
+            assert_eq!(s.predicted_blocks_ready_ns, ready_ms * MS);
+        }
+    }
+}
+
+proptest! {
+    #[test]
+    fn expanding_the_menu_keeps_legacy_scores_and_never_raises_the_minimum(
+        a_depth in 0..=15usize,
+        b_depth in 0..=15usize,
+        rate in (1u64 << 27)..=(1u64 << 36),
+        capacity in (15 * BLOCK as u64)..=(2 * profile::CONTEXT as u64),
+    ) {
+        let probe = arrival(1, 15 * BLOCK + 128);
+        let blocks = BlockId::prompt(&probe.request);
+        let profile = Profile::hand_oracle(100);
+        let mut replay = Replay::new(vec![probe], NonZeroU64::new(rate).unwrap(), &profile,
+            capacity * BYTES_PER_TOKEN).unwrap();
+        warm(&mut replay, A, &blocks[..a_depth]);
+        warm(&mut replay, B, &blocks[..b_depth]);
+        let id = until_arrival(&mut replay, 1);
+        let view = replay.router_view(id).unwrap();
+        for forecast in [Some(CopyForecast::Nominal), Some(CopyForecast::ContentionAware), None] {
+            let longest = view.action_scores(&profile, forecast).unwrap();
+            let budgeted = view.action_scores_with_menu(&profile, CopyMenu::Budgeted, forecast).unwrap();
+            prop_assert!(longest.iter().all(|s| budgeted.contains(s)));
+            if let Some(baseline) = earliest(&longest) {
+                prop_assert!(earliest(&budgeted).unwrap().placement.predicted_ttft_ns
+                    <= baseline.placement.predicted_ttft_ns);
+            }
+            if forecast.is_none() {
+                prop_assert_eq!(budgeted, longest);
+            }
         }
     }
 }
