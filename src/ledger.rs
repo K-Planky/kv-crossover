@@ -2,7 +2,7 @@
 use crate::{
     profile::Profile,
     replay::{Event, Phase, Replay, WorkerId},
-    router::{Action, RouterView},
+    router::{Action, CopyMenu, RouterView},
     workload::{Arrival, RequestId},
 };
 use std::{collections::BTreeMap, io::Write, num::NonZeroU64, ops::Range};
@@ -56,7 +56,18 @@ impl Ledger {
     }
     /// The observer sees executed events, never feeds state back into the scorer.
     pub fn drain_observed(
+        replay: Replay<'_>,
+        choose: impl FnMut(RequestId, &RouterView) -> Result<Option<(WorkerId, Action)>, String>,
+        observe: impl FnMut(u64, &Event),
+    ) -> Result<Self, String> {
+        Self::drain_observed_with_menu(replay, CopyMenu::Longest, choose, observe)
+    }
+
+    /// The chooser must use this menu. Revalidate a stale choice against the
+    /// same menu on fresh state, without scoring or picking a replacement.
+    pub fn drain_observed_with_menu(
         mut replay: Replay<'_>,
+        menu: CopyMenu,
         mut choose: impl FnMut(RequestId, &RouterView) -> Result<Option<(WorkerId, Action)>, String>,
         mut observe: impl FnMut(u64, &Event),
     ) -> Result<Self, String> {
@@ -67,11 +78,11 @@ impl Ledger {
             match e {
                 Event::Arrival(id) => {
                     let view = replay.router_view(id)?;
-                    let contested = view.contested_opportunity();
+                    let contested = view.contested_opportunity_for(menu);
                     let sampled = replay.take_sampled_report(id);
                     let placement = choose(id, sampled.as_ref().unwrap_or(&view))
                         .map_err(|e| format!("request {}: {e}", id.0))?
-                        .filter(|&(w, a)| sampled.is_none() || view.offers(w, a));
+                        .filter(|&(w, a)| sampled.is_none() || view.offers(menu, w, a));
                     let status = if let Some((w, a)) = placement {
                         replay.place(w, id, a)?;
                         Status::Completed

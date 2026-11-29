@@ -25,14 +25,44 @@ pub struct WorkerView {
     pub cached_tokens: usize,
     pub can_admit_local: bool,
     pub(crate) jobs: Vec<JobView>,
-    pub(crate) copy: Option<CopyPlan>,
+    pub(crate) feasible_cuts: Vec<CopyPlan>,
+    pub(crate) longest_copy_prefix: usize,
+}
+impl WorkerView {
+    /// Remote extensions only, in increasing order of total prefix blocks.
+    pub fn copy_plans(&self, menu: CopyMenu) -> &[CopyPlan] {
+        match menu {
+            CopyMenu::Longest => self.longest_copy().map_or(&[][..], std::slice::from_ref),
+            CopyMenu::Budgeted => &self.feasible_cuts,
+        }
+    }
+
+    fn longest_copy(&self) -> Option<&CopyPlan> {
+        // The legacy menu tries the longest available prefix, not the longest
+        // fitting prefix if those ever differ.
+        self.feasible_cuts
+            .last()
+            .filter(|plan| plan.prefix_blocks == self.longest_copy_prefix)
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CopyMenu {
+    Longest,
+    Budgeted,
 }
 #[derive(Debug, PartialEq, Eq)]
-pub(crate) struct CopyPlan {
+pub struct CopyPlan {
+    /// Total target prefix, not the number of blocks to send.
     pub prefix_blocks: usize,
+    /// Prefix blocks already resident to pin on the destination at admission.
+    pub resident_blocks: usize,
+    /// Private token slots to reserve at the destination, excluding copy reservations.
+    pub suffix_and_first_token_slots: u64,
+    /// Physical bytes from newly needed blocks, which are pinned at the source.
     pub new_bytes: u64,
-    // Each joined physical batch is counted once, even for multiple needed blocks.
-    pub joined_remaining: Vec<u64>,
+    /// Distinct indices into `RouterView::transfers`, in physical batch start
+    /// order. Each dependency uses the whole batch's remaining bytes.
+    pub joined_batches: Vec<usize>,
 }
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct JobView {
@@ -134,27 +164,29 @@ pub fn earliest(scores: &[ActionScore]) -> Option<&ActionScore> {
 }
 impl RouterView {
     /// Admission revalidates the advertised plan, never reroutes using fresh scores.
-    pub(crate) fn offers(&self, worker: WorkerId, action: Action) -> bool {
+    pub(crate) fn offers(&self, menu: CopyMenu, worker: WorkerId, action: Action) -> bool {
         let w = &self.workers[worker as usize];
         match action {
             Action::Wait | Action::Recompute => w.can_admit_local,
             Action::Transfer { prefix_blocks } => w
-                .copy
-                .as_ref()
-                .is_some_and(|p| p.prefix_blocks == prefix_blocks),
+                .copy_plans(menu)
+                .iter()
+                .any(|p| p.prefix_blocks == prefix_blocks),
         }
     }
-    /// A feasible plan needs remote data while at least one active physical
-    /// batch is unrelated (not among the batches this arrival would join).
+    /// A feasible longest-menu plan overlaps at least one active physical
+    /// batch it would not join.
     pub fn contested_opportunity(&self) -> bool {
-        self.workers.iter().any(|w| self.has_independent_batch(w))
+        self.contested_opportunity_for(CopyMenu::Longest)
     }
-    fn has_independent_batch(&self, worker: &WorkerView) -> bool {
-        // The plan counts distinct joined physical batches, a subset of transfers.
-        worker
-            .copy
-            .as_ref()
-            .is_some_and(|p| self.transfers.len() > p.joined_remaining.len())
+    pub(crate) fn contested_opportunity_for(&self, menu: CopyMenu) -> bool {
+        self.workers
+            .iter()
+            .flat_map(|w| w.copy_plans(menu))
+            .any(|p| self.has_independent_batch(p))
+    }
+    fn has_independent_batch(&self, plan: &CopyPlan) -> bool {
+        self.transfers.len() > plan.joined_batches.len()
     }
 
     /// Score both forecasts on this same longest-menu view without placing a job.
@@ -171,11 +203,13 @@ impl RouterView {
         // Forecast selection changes costs only, never candidate order or admission.
         let exposed = nominal.iter().zip(&aware).any(|(n, a)| {
             matches!(n.action, Action::Transfer { .. })
-                && self.has_independent_batch(&self.workers[n.placement.worker as usize])
+                && self.workers[n.placement.worker as usize]
+                    .longest_copy()
+                    .is_some_and(|p| self.has_independent_batch(p))
                 && n.placement.predicted_ttft_ns != a.placement.predicted_ttft_ns
         });
         Ok(CopyOpportunity {
-            remote_plan: self.workers.iter().any(|w| w.copy.is_some()),
+            remote_plan: self.workers.iter().any(|w| w.longest_copy().is_some()),
             contested: self.contested_opportunity(),
             exposed,
             nominal: winner(&nominal),
@@ -185,9 +219,9 @@ impl RouterView {
 
     fn blocks_ready_ns(&self, plan: &CopyPlan, forecast: CopyForecast) -> Result<u64, String> {
         let required = plan
-            .joined_remaining
+            .joined_batches
             .iter()
-            .copied()
+            .map(|&index| self.transfers[index].remaining_bytes)
             .chain([plan.new_bytes]);
         let bytes: u128 = match forecast {
             CopyForecast::Nominal => required.map(u128::from).sum(),
@@ -215,6 +249,7 @@ impl RouterView {
             .map(|s| s.placement)
             .collect())
     }
+    /// Score the original longest-only menu (or local actions only).
     pub fn action_scores(
         &self,
         p: &Profile,
@@ -223,7 +258,8 @@ impl RouterView {
         let mut scores = Vec::new();
         let longest = self.workers.iter().map(|w| w.cached_tokens).max().unwrap();
         for (worker, view) in [WorkerId::A, WorkerId::B].into_iter().zip(&self.workers) {
-            if !view.can_admit_local && (forecast.is_none() || view.copy.is_none()) {
+            let copy = view.longest_copy();
+            if !view.can_admit_local && (forecast.is_none() || copy.is_none()) {
                 continue;
             }
             let mut backlog = 0;
@@ -270,7 +306,7 @@ impl RouterView {
                 };
                 score(action, view.cached_tokens, 0, 0)?;
             }
-            if let (Some(f), Some(plan)) = (forecast, &view.copy) {
+            if let (Some(f), Some(plan)) = (forecast, copy) {
                 score(
                     Action::Transfer {
                         prefix_blocks: plan.prefix_blocks,
@@ -297,7 +333,8 @@ mod tests {
                 cached_tokens: 0,
                 can_admit_local: false,
                 jobs: vec![],
-                copy: None,
+                feasible_cuts: vec![],
+                longest_copy_prefix: 0,
             }),
             transfers: vec![TransferView {
                 destination: WorkerId::B,
@@ -313,10 +350,13 @@ mod tests {
         assert!(!rejected.remote_plan && !rejected.contested && !rejected.exposed);
         assert!(!rejected.winner_changed() && !rejected.funnel_flip());
 
-        view.workers[1].copy = Some(CopyPlan {
+        view.workers[1].longest_copy_prefix = 1;
+        view.workers[1].feasible_cuts.push(CopyPlan {
             prefix_blocks: 1,
+            resident_blocks: 0,
+            suffix_and_first_token_slots: 2,
             new_bytes: 0,
-            joined_remaining: vec![64 << 20],
+            joined_batches: vec![0],
         });
         let joined = view.copy_opportunity(&profile).unwrap();
         assert!(joined.remote_plan && !joined.contested && !joined.exposed);
@@ -360,7 +400,8 @@ mod tests {
                 cached_tokens: 0,
                 can_admit_local: true,
                 jobs: vec![],
-                copy: None,
+                feasible_cuts: vec![],
+                longest_copy_prefix: 0,
             }),
             transfers: vec![TransferView {
                 destination: A,
@@ -370,10 +411,13 @@ mod tests {
             link_rate: NonZeroU64::new(25 << 29).unwrap(),
             mean_output_tokens: 1,
         };
-        view.workers[1].copy = Some(CopyPlan {
+        view.workers[1].longest_copy_prefix = 12;
+        view.workers[1].feasible_cuts.push(CopyPlan {
             prefix_blocks: 12,
+            resident_blocks: 0,
+            suffix_and_first_token_slots: 329,
             new_bytes: 768 << 20,
-            joined_remaining: vec![],
+            joined_batches: vec![],
         });
         let opportunity = view.copy_opportunity(&Profile::hand_oracle(100)).unwrap();
         assert!(opportunity.funnel_flip());

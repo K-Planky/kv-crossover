@@ -102,6 +102,17 @@ the copy and B's background phase both finish at 42 ms on the event clock;
 both completions are applied before B dispatches the probe's first chunk.
 This is a hand check of the executor, not a router result or trace evidence.
 
+The replay library exposes the copy menu on each destination in `RouterView`.
+`CopyMenu::Budgeted` lists every feasible total cut beyond the resident prefix,
+in increasing order. It stops at the first block that is neither resident,
+joinable, nor available at the source. Each plan records new physical bytes,
+resident blocks to pin, space for the suffix and first token, and indices of
+whole joined batches in the same view's `transfers` list. A cut needing only
+one block of a batch still waits for that batch's full delivery. On a stale
+report, admission checks the same cut against the same menu on fresh state;
+it does not pick a replacement. The CLI routers still score only the original
+`Longest` menu; exposing shorter cuts does not change their decisions.
+
 ## Frozen trace protocol (before comparing policies)
 
 `experiments/paper.toml` fixes the inputs for the paired comparisons. The

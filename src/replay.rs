@@ -10,7 +10,7 @@ use crate::{
 };
 use std::{
     cmp::Reverse,
-    collections::{BTreeMap, BinaryHeap, HashMap, HashSet, VecDeque},
+    collections::{BTreeMap, BTreeSet, BinaryHeap, HashMap, HashSet, VecDeque},
     num::NonZeroU64,
 };
 
@@ -30,6 +30,8 @@ impl WorkerId {
 pub use crate::kv::BlockId;
 pub mod crossover;
 pub mod prefix_oracle;
+#[cfg(test)]
+mod prefix_plans_tests;
 #[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub enum Phase {
     Prefill { id: RequestId, new_tokens: usize },
@@ -296,36 +298,47 @@ impl<'p> Replay<'p> {
                 .collect();
             // Extend the resident prefix only across locally held, joinable or
             // remotely resident blocks. Unrelated synthetic arrivals cannot be joined.
-            let mut prefix = matched;
+            let mut longest_copy_prefix = matched;
+            let mut resident_blocks = matched;
             let mut new_blocks = 0;
-            let mut joined = std::collections::BTreeSet::new();
+            let mut joined = BTreeSet::new();
+            let mut feasible_cuts = Vec::new();
             for block in &blocks[matched..] {
-                if !w.cache.contains(block) {
-                    if let Some(i) = transfers
-                        .iter()
-                        .position(|t| t.destination == dst && t.blocks.contains(block))
-                    {
-                        joined.insert(i);
-                    } else if !w.cache.is_incoming(block) && self.is_resident(dst.other(), block) {
-                        new_blocks += 1;
-                    } else {
-                        break;
-                    }
+                if w.cache.contains(block) {
+                    resident_blocks += 1;
+                } else if let Some(i) = transfers
+                    .iter()
+                    .position(|t| t.destination == dst && t.blocks.contains(block))
+                {
+                    joined.insert(i);
+                } else if !w.cache.is_incoming(block) && self.is_resident(dst.other(), block) {
+                    new_blocks += 1;
+                } else {
+                    break;
                 }
-                prefix += 1;
+                longest_copy_prefix += 1;
+                let prefix_blocks = longest_copy_prefix;
+                let suffix_and_first_token_slots =
+                    (r.input_length - prefix_blocks * BLOCK_TOKENS + 1) as u64;
+                let new_slots = (new_blocks * BLOCK_TOKENS) as u64;
+                // A later cut may join an already reserved block and need
+                // fewer slots, so a capacity miss doesn't end the scan.
+                if w.cache.can_allocate(
+                    suffix_and_first_token_slots + new_slots,
+                    &blocks[..prefix_blocks],
+                ) {
+                    feasible_cuts.push(CopyPlan {
+                        prefix_blocks,
+                        resident_blocks,
+                        suffix_and_first_token_slots,
+                        new_bytes: new_slots * BYTES_PER_TOKEN,
+                        joined_batches: joined.iter().copied().collect(),
+                    });
+                }
             }
-            let slots = r.input_length + 1 - (prefix - new_blocks) * BLOCK_TOKENS;
-            let copy = (prefix > matched && w.cache.can_allocate(slots as u64, &blocks[..prefix]))
-                .then(|| CopyPlan {
-                    prefix_blocks: prefix,
-                    new_bytes: (new_blocks * BLOCK_TOKENS) as u64 * BYTES_PER_TOKEN,
-                    joined_remaining: joined
-                        .into_iter()
-                        .map(|i| transfers[i].remaining_bytes)
-                        .collect(),
-                });
             WorkerView {
-                copy,
+                feasible_cuts,
+                longest_copy_prefix,
                 cached_tokens,
                 can_admit_local,
                 jobs,
