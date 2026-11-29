@@ -229,14 +229,14 @@ pub struct ActionScore {
     pub joined_remaining_bytes: u128,
     pub predicted_blocks_ready_ns: u64,
 }
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
 pub struct ForecastWinner {
     pub worker: WorkerId,
     pub action: Action,
     pub predicted_ttft_ns: u64,
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, serde::Serialize)]
 pub struct CopyOpportunity {
     pub remote_plan: bool,
     pub contested: bool,

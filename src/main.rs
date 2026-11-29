@@ -36,6 +36,11 @@ enum Command {
         #[arg(long)]
         config: PathBuf,
     },
+    /// Run the registered held-out 1× reset and continuous replication; emit audit JSON.
+    RunFollowup {
+        #[arg(long)]
+        config: PathBuf,
+    },
     /// Verify the registered designed workload with fixed witness placements; emit JSON.
     CheckDesigned {
         #[arg(long)]
@@ -68,6 +73,7 @@ fn run(cli: Cli) -> Result<(), String> {
     match cli.command {
         Command::Reproduce { config } => reproduce(&config),
         Command::CheckFollowup { config } => comparison::followup::check(&config),
+        Command::RunFollowup { config } => comparison::followup::replication::run(&config),
         Command::CheckDesigned { config } => comparison::designed::check(&config),
         Command::RunDesigned { config } => comparison::designed::matrix::run(&config),
         Command::Inspect(args) => comparison::inspect::run(args),

@@ -81,6 +81,14 @@ replication and a separate prefix-budget experiment. Its `check-followup`
 command checks the opportunity diagnostic on the **original** windows only;
 it does not report later-window outcomes or change `reproduce`.
 
+### Later-window replication (held-out trace blocks, 1×)
+
+The [replication results and rebuild instructions](experiments/replication-results.md)
+cover 104 reset runs and four continuous runs on the qualified A100 subset.
+The original longest-prefix, serial policies tied in every measured block.
+`run-followup` emits the paired ledgers and nominal same-view diagnostics;
+it does not run the expanded trace matrix or write primary outputs.
+
 ### Controlled contention setup check (designed, A100 timing)
 
 ```sh

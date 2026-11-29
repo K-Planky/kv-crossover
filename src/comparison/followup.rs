@@ -1,4 +1,6 @@
-//! Preregistration gate: source bounds and old-window fixtures, no held-out execution.
+//! Follow-up registration and its original-window-only verification gate.
+pub mod replication;
+
 use super::*;
 use kv_crossover::router::{CopyOpportunity, ForecastWinner};
 use std::io::{self, Write as _};
@@ -55,23 +57,38 @@ impl TraceProtocol {
     }
 }
 
-pub fn check(path: &Path) -> Result<(), String> {
+fn load(path: &Path, input: &str) -> Result<(TraceProtocol, Config, PathBuf), String> {
     let err = |e: String| format!("{}: {e}", path.display());
-    let input = fs::read_to_string(path).map_err(|e| err(e.to_string()))?;
-    let registration: Registration = toml::from_str(&input).map_err(|e| err(e.to_string()))?;
+    let registration: Registration = toml::from_str(input).map_err(|e| err(e.to_string()))?;
     if registration.protocol_version != 1 {
-        return Err(err(
-            "check-followup supports protocol_version = 1 only".into()
-        ));
+        return Err(err("follow-up supports protocol_version = 1 only".into()));
     }
     let dir = path.parent().unwrap_or(Path::new("."));
-    let baseline = registration.baseline.read(dir)?;
-    let c: Config = toml::from_str(&baseline)
-        .map_err(|e| format!("{}: {e}", registration.baseline.path(dir).display()))?;
-    let p = &c.protocol;
-    registration.trace.verify(p).map_err(err)?;
     let baseline_path = registration.baseline.path(dir);
-    let base_dir = baseline_path.parent().unwrap_or(Path::new("."));
+    let baseline = registration.baseline.read(dir)?;
+    let c: Config =
+        toml::from_str(&baseline).map_err(|e| format!("{}: {e}", baseline_path.display()))?;
+    registration.trace.verify(&c.protocol).map_err(err)?;
+    let base_dir = baseline_path.parent().unwrap_or(Path::new(".")).to_owned();
+    Ok((registration.trace, c, base_dir))
+}
+
+fn load_source(file: &VerifiedFile, dir: &Path, end_ms: u64) -> Result<Vec<Arrival>, String> {
+    let rows = file.load_arrivals(dir)?;
+    if rows.last().unwrap().request.arrival_ms != end_ms {
+        return Err(format!(
+            "{}: last source tick disagrees with trace.end_ms",
+            file.path(dir).display()
+        ));
+    }
+    Ok(rows)
+}
+
+pub fn check(path: &Path) -> Result<(), String> {
+    let input = fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let (trace_protocol, c, base_dir) = load(path, &input)?;
+    let p = &c.protocol;
+    let base_dir = base_dir.as_path();
     let profile = Profile::load(&c.vidur_a100, base_dir)?;
     let mut data = String::from(
         "trace,load,window_start_ms,control,request_id,source_ms,measured,remote_plan,contested,exposed,funnel_flip,nominal_worker,nominal_action,nominal_prefix_blocks,nominal_predicted_ttft_ns,aware_worker,aware_action,aware_prefix_blocks,aware_predicted_ttft_ns\n",
@@ -81,13 +98,7 @@ pub fn check(path: &Path) -> Result<(), String> {
         ("conversation", &c.mooncake.conversation),
         ("toolagent", &c.mooncake.toolagent),
     ] {
-        let rows = file.load_arrivals(base_dir)?;
-        if rows.last().unwrap().request.arrival_ms != registration.trace.end_ms {
-            return Err(format!(
-                "{}: last source tick disagrees with trace.end_ms",
-                file.path(base_dir).display()
-            ));
-        }
+        let rows = load_source(file, base_dir, trace_protocol.end_ms)?;
         for &load in &p.offered_load_multipliers {
             let factor = scale(load)?;
             for &bounds @ [start, _] in &p.measurement_windows_ms {
@@ -133,7 +144,7 @@ pub fn check(path: &Path) -> Result<(), String> {
         .map_err(|e| format!("writing gate CSV: {e}"))?;
     eprintln!(
         "Verified source bounds ({} complete blocks per trace) and original-window fixtures only",
-        registration.trace.block_count
+        trace_protocol.block_count
     );
     Ok(())
 }
