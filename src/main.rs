@@ -2,7 +2,11 @@ mod audit;
 mod comparison;
 mod figure;
 
-use std::{fs, path::PathBuf, process::ExitCode};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    process::ExitCode,
+};
 
 use clap::{Parser, Subcommand};
 use kv_crossover::{TraceRequest, reusable_tokens};
@@ -31,13 +35,70 @@ enum Command {
 
 fn run(cli: Cli) -> Result<(), String> {
     match cli.command {
-        Command::Reproduce { config } => {
-            figure::run(&config)?;
-            comparison::run(&config)
-        }
+        Command::Reproduce { config } => reproduce(&config),
         Command::Audit { config } => audit::run(&config),
         Command::Prefix { path } => prefix(path),
     }
+}
+
+fn entry_type(path: &Path) -> Result<Option<fs::FileType>, String> {
+    match fs::symlink_metadata(path) {
+        Ok(m) => Ok(Some(m.file_type())),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(format!("{}: {e}", path.display())),
+    }
+}
+
+// A failed replay must not mix a fresh map with yesterday's ledgers.
+fn reproduce(path: &Path) -> Result<(), String> {
+    let input = fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let config: comparison::Config =
+        toml::from_str(&input).map_err(|e| format!("{}: {e}", path.display()))?;
+    let dir = path.parent().unwrap_or(Path::new("."));
+    let out = dir.join(&config.crossover.output_dir);
+    let name = out
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or("crossover.output_dir needs a directory name")?;
+    let pending = out.with_file_name(format!("{name}.pending"));
+    fs::create_dir_all(out.parent().unwrap()).map_err(|e| format!("{}: {e}", out.display()))?;
+    let prior = entry_type(&out)?;
+    if prior.is_some_and(|kind| !kind.is_dir() || !out.join("COMPLETE").is_file()) {
+        return Err(format!(
+            "move existing {} aside before reproducing; existing files unchanged",
+            out.display()
+        ));
+    }
+    fs::create_dir(&pending).map_err(|e| {
+        format!(
+            "{}: {e} (another run or interrupted attempt?)",
+            pending.display()
+        )
+    })?;
+    let generate = || {
+        figure::run(&config.crossover, &pending)?;
+        comparison::run(config, dir, &pending)?;
+        fs::write(pending.join("COMPLETE"), "kv-crossover reproduce\n").map_err(|e| e.to_string())
+    };
+    if let Err(e) = generate() {
+        fs::remove_dir_all(&pending)
+            .map_err(|cleanup| format!("{e}; cleaning {}: {cleanup}", pending.display()))?;
+        return Err(format!("{e}; no results published"));
+    }
+    if prior.is_some() {
+        for i in 1.. {
+            let previous = out.with_file_name(format!("{name}.previous-{i}"));
+            if entry_type(&previous)?.is_none() {
+                fs::rename(&out, &previous).map_err(|e| format!("{}: {e}", previous.display()))?;
+                println!("Prior complete results: {}", previous.display());
+                break;
+            }
+        }
+    }
+    fs::rename(&pending, &out)
+        .map_err(|e| format!("publishing {} to {}: {e}", pending.display(), out.display()))?;
+    println!("Complete results: {}", out.display());
+    Ok(())
 }
 
 fn prefix(path: PathBuf) -> Result<(), String> {

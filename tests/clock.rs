@@ -194,7 +194,7 @@ fn ledger_counts_arrivals_not_departures() {
 fn ledger_keeps_partial_tokens_but_never_credits_a_failed_response() {
     use kv_crossover::{ledger::Ledger, router::Action};
     let ledger = Ledger::run(
-        vec![row(2, 0, 513, 3)],
+        vec![row(2, 0, 513, 3), row(3, 1000, 32, 1)],
         nz(1),
         &profile(),
         514 * BYTES_PER_TOKEN,
@@ -216,8 +216,18 @@ fn ledger_keeps_partial_tokens_but_never_credits_a_failed_response() {
     let mut out = Vec::new();
     ledger.write_csv(&mut out).unwrap();
     let csv = String::from_utf8(out).unwrap();
-    assert!(csv.contains("decode_capacity_failure"));
-    assert!(csv.ends_with(",1,false\n"));
+    assert!(
+        csv.lines()
+            .any(|line| line.contains("decode_capacity_failure") && line.ends_with(",1,false"))
+    );
+    assert!(csv.lines().any(
+        |line| line.starts_with("3,A,recompute,completed,1000000000,")
+            && line.ends_with(",1,false")
+    ));
+    let both = ledger
+        .summarize(0..2_000_000_000, u64::MAX, u64::MAX)
+        .unwrap();
+    assert_eq!((both.offered, both.on_time, both.incomplete), (2, 1, 1));
 }
 #[test]
 fn rejects_invalid_inputs_and_clock_overflow() {

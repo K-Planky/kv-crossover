@@ -17,7 +17,7 @@ The matcher compares hashes in order until the first difference. Only full
 512-token blocks from both prompts qualify. Here 12 blocks match; the remaining
 328 of the arriving prompt’s 6,472 tokens need local processing.
 
-All four routers will use two identical single-A100 workers. The
+All four routers use two identical single-A100 workers. The
 [hardware qualification](profiles/qualification.md) explains why the H200
 attention measurements are insufficient, which arrivals qualify and how
 much potential prefix reuse is lost. The [profile guide](profiles/README.md)
@@ -25,9 +25,43 @@ documents the predictor and how to regenerate its timing table.
 
 ## Reproduce the crossover and trace comparisons
 
+Use a checkout with a native linker and rustup. Allow network access to install
+the pinned Rust toolchain and locked crates on first build (or cache them
+beforehand). The two FAST ’25 inputs in `data/mooncake/` and the A100 timing
+table in `profiles/a100.csv` are already here; no GPU, Vidur installation,
+trace download or Python packages are needed. Use Python 3.11+ for the checks.
+From the repository root:
+
 ```sh
 cargo run --release --locked -- reproduce --config experiments/paper.toml
 ```
+
+After the command reports **Complete results**, reconcile its output:
+```sh
+python3 experiments/check_comparison.py
+python3 experiments/check_burst.py
+python3 experiments/check_boundary.py
+```
+
+**Five-minute demo:** Start with the 12 matching blocks above. Show the idle
+and contested cells below in `crossover.svg`: the same bytes take twice as
+long with an independent copy. Next open the two goodput SVGs: the predicted
+advantage doesn't materialize on either cohort. Zoom in on 1076 in
+`burst-nominal.svg` to see why, then finish with the timestamp and stale-report
+limits below. On an i5-12500H the release replay takes about one second once
+built; allow extra time for the first compile and downloads.
+
+**Reruns and cleanup:** Replay writes a sibling `paper.pending/` first. Input
+failure leaves the previous published directory untouched; don't present that
+directory as the result of the failed attempt. On success the old complete set
+moves to the first unused `paper.previous-N/` and the new set becomes
+`target/paper/` with a `COMPLETE` marker. Use one writer per destination.
+Move unmarked older outputs aside first. After an interruption, stop any writer,
+inspect and move the pending directory aside, then rerun; a numbered backup
+may hold the last published run. To rehearse from scratch, save any results
+you want **outside** `target/`, then run `cargo clean` and reproduce again.
+With the default build directory this removes generated paper results and
+backups as well as compiled artifacts, not tracked inputs.
 
 Open `target/paper/crossover.svg`. Its companion CSV records all three observed
 TTFTs in nanoseconds, not router scores. Each cell replays the same arrival
@@ -108,6 +142,9 @@ burst (1×, window starting at source 120 s), not an estimate of how common
 contention is. Time zero on the plot is replay 89.999 s. Compare the same
 IDs on `burst-{shortest,local,aware}.svg`; simultaneous marks can coincide.
 
+Each released workload has 1,180 distinct timestamp ticks spaced 2,997–3,003
+ms apart. We preserve tied arrivals in file order. This is a burst in the
+released replay, not evidence of sub-millisecond production co-arrival.
 1061 and 1076 arrive at the same tick, in that order. Nominal sends two
 64 MiB blocks to B for 1061. For 1076, A already holds 6,144 of its 7,173
 prompt tokens; B has 7,168. Sending the two missing blocks to A leaves five
@@ -155,7 +192,10 @@ trace gain.
 identical inputs (including warm-up and follow-up); do not stop at the window
 end. `write_csv` records one row per original line ID, in source order. Times
 are absolute replay-clock nanoseconds. Empty worker/action means no placement;
-empty token timestamps mean no token emitted. One token has equal first and
+`action` records the router's accepted choice, not how many local tokens it
+actually reused under stale reports. Delaying queue, cache and link observations
+together cannot establish a link-only effect. Empty token timestamps mean no
+token emitted. One token has equal first and
 last times. Decode-capacity failures retain their partial output. Unexpected
 simulator errors abort the run rather than producing a partial result.
 

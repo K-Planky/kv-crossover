@@ -32,6 +32,9 @@ runs = 0
 for trace in ['conversation', 'toolagent']:
     with (ROOT / config['mooncake'][trace]['path']).open() as f:
         source = [(i, json.loads(line)) for i, line in enumerate(f, 1)]
+    ticks = sorted({r['timestamp'] for _, r in source})
+    gaps = [b - a for a, b in zip(ticks, ticks[1:])]
+    assert (len(ticks), min(gaps), max(gaps)) == (1180, 2997, 3003), trace
     for load in p['offered_load_multipliers']:
         load_key = f'{load:g}'
         total_ns = total_n = 0

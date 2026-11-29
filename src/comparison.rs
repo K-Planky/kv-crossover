@@ -19,21 +19,17 @@ use std::{
 };
 
 #[derive(Deserialize)]
-struct Config {
+pub struct Config {
     protocol: Protocol,
     workers: Workers,
     vidur_a100: VerifiedFile,
     mooncake: Traces,
-    crossover: Output,
+    pub crossover: crate::figure::Grid,
 }
 #[derive(Deserialize)]
 struct Traces {
     conversation: VerifiedFile,
     toolagent: VerifiedFile,
-}
-#[derive(Deserialize)]
-struct Output {
-    output_dir: PathBuf,
 }
 #[derive(Deserialize)]
 struct Workers {
@@ -122,11 +118,7 @@ fn diagnostics(s: &Summary) -> String {
     .join(",")
 }
 
-pub fn run(path: &Path) -> Result<(), String> {
-    let input = fs::read_to_string(path).map_err(|e| e.to_string())?;
-    let c: Config = toml::from_str(&input).map_err(|e| format!("{}: {e}", path.display()))?;
-    let dir = path.parent().unwrap_or(Path::new("."));
-    let out = dir.join(c.crossover.output_dir);
+pub fn run(c: Config, dir: &Path, out: &Path) -> Result<(), String> {
     let p = &c.protocol;
     if c.workers.count != 2
         || (p.prefill_chunk_tokens, p.decode_batch_cap) != (profile::CHUNK, profile::BATCH)
@@ -195,7 +187,7 @@ pub fn run(path: &Path) -> Result<(), String> {
                     controls::run(
                         &arrivals,
                         &profile,
-                        &out,
+                        out,
                         &format!("{trace}-{load}-{start}"),
                         p.link_bytes_per_second,
                         c.workers.kv_bytes_each,
@@ -211,7 +203,7 @@ pub fn run(path: &Path) -> Result<(), String> {
                         c.workers.kv_bytes_each,
                     )?;
                     let ledger = if trace == "toolagent" && start == 120_000 && load == 1. {
-                        burst::drain(replay, policy, &profile, &out, &arrivals)
+                        burst::drain(replay, policy, &profile, out, &arrivals)
                     } else {
                         Ledger::drain(replay, |_, view| choose(policy, view, &profile))
                     }
@@ -261,7 +253,7 @@ pub fn run(path: &Path) -> Result<(), String> {
                 writeln!(data.pooled, "{trace},{load},{policy},{x},{y}").unwrap();
             }
         }
-        plot(&out, trace, &curves)?;
+        plot(out, trace, &curves)?;
     }
     for (name, contents) in [
         ("windows.csv", data.windows),
@@ -270,7 +262,6 @@ pub fn run(path: &Path) -> Result<(), String> {
     ] {
         save(out.join(name), contents)?;
     }
-    println!("Paired workload comparisons: {}", out.display());
     Ok(())
 }
 

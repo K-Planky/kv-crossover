@@ -1,21 +1,12 @@
 use kv_crossover::replay::crossover::measure;
 use plotters::prelude::*;
 use serde::Deserialize;
-use std::{
-    fmt::Write,
-    fs,
-    num::NonZeroU64,
-    path::{Path, PathBuf},
-};
+use std::{fmt::Write, fs, num::NonZeroU64, path::Path};
 
 #[derive(Deserialize)]
-struct Config {
-    crossover: Grid,
-}
-#[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Grid {
-    output_dir: PathBuf,
+pub struct Grid {
+    pub output_dir: std::path::PathBuf,
     backlog_ms: Vec<u32>,
     bandwidth_mib_s: Vec<u32>,
 }
@@ -27,11 +18,7 @@ const COLORS: [RGBColor; 3] = [
     RGBColor(156, 221, 184),
 ];
 
-pub fn run(path: &Path) -> Result<(), String> {
-    let input = fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let grid = toml::from_str::<Config>(&input)
-        .map_err(|e| format!("{}: {e}", path.display()))?
-        .crossover;
+pub fn run(grid: &Grid, dir: &Path) -> Result<(), String> {
     for (key, axis) in [
         ("backlog_ms", &grid.backlog_ms),
         ("bandwidth_mib_s", &grid.bandwidth_mib_s),
@@ -43,21 +30,15 @@ pub fn run(path: &Path) -> Result<(), String> {
     if grid.bandwidth_mib_s[0] == 0 {
         return Err("crossover.bandwidth_mib_s must be positive".into());
     }
-    let dir = path
-        .parent()
-        .unwrap_or(Path::new("."))
-        .join(&grid.output_dir);
     let mut svg = String::new();
     let mut csv = String::from(
         "competing_copy,a_backlog_ms,bandwidth_mib_s,wait_ns,recompute_ns,transfer_ns,winner\n",
     );
-    render(&grid, &mut svg, &mut csv)?;
-    fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    render(grid, &mut svg, &mut csv)?;
     for (name, data) in [("crossover.csv", csv), ("crossover.svg", svg)] {
         let path = dir.join(name);
         fs::write(&path, data).map_err(|e| format!("{}: {e}", path.display()))?;
     }
-    println!("Controlled crossover: {} (CSV and SVG)", dir.display());
     Ok(())
 }
 
