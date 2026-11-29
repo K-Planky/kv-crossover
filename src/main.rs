@@ -9,7 +9,7 @@ use std::{
 };
 
 use clap::{Parser, Subcommand};
-use kv_crossover::{TraceRequest, reusable_tokens};
+use kv_crossover::{TraceRequest, replay::prefix_oracle, reusable_tokens};
 
 #[derive(Parser)]
 struct Cli {
@@ -31,6 +31,12 @@ enum Command {
         #[arg(long)]
         config: PathBuf,
     },
+    /// Measure the synthetic four-block fixture; emit CSV to stdout.
+    PrefixOracle {
+        /// Force a single cut (0–4); omit to run all five cuts from fresh state.
+        #[arg(long)]
+        cut: Option<usize>,
+    },
     /// Verify both pinned workloads and summarize input plus output lengths.
     Audit {
         #[arg(long)]
@@ -42,9 +48,22 @@ fn run(cli: Cli) -> Result<(), String> {
     match cli.command {
         Command::Reproduce { config } => reproduce(&config),
         Command::CheckFollowup { config } => comparison::followup::check(&config),
+        Command::PrefixOracle { cut } => run_prefix_oracle(cut),
         Command::Audit { config } => audit::run(&config),
         Command::Prefix { path } => prefix(path),
     }
+}
+
+fn run_prefix_oracle(cut: Option<usize>) -> Result<(), String> {
+    let cuts = cut.map_or(0..=prefix_oracle::SHARED_BLOCKS, |k| k..=k);
+    let rows = cuts
+        .map(|k| Ok((k, prefix_oracle::measure(k)?)))
+        .collect::<Result<Vec<_>, String>>()?;
+    println!("prefix_blocks,ttft_ns,delivered_bytes");
+    for (k, row) in rows {
+        println!("{k},{},{}", row.ttft_ns, row.delivered_bytes);
+    }
+    Ok(())
 }
 
 fn entry_type(path: &Path) -> Result<Option<fs::FileType>, String> {

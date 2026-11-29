@@ -29,6 +29,7 @@ impl WorkerId {
 }
 pub use crate::kv::BlockId;
 pub mod crossover;
+pub mod prefix_oracle;
 #[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub enum Phase {
     Prefill { id: RequestId, new_tokens: usize },

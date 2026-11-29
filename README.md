@@ -81,6 +81,27 @@ replication and a separate prefix-budget experiment. Its `check-followup`
 command checks the opportunity diagnostic on the **original** windows only;
 it does not report later-window outcomes or change `reproduce`.
 
+### Four-block hand fixture (synthetic)
+
+```sh
+cargo run --release --locked -- prefix-oracle
+```
+
+The CSV on stdout reports **observed** TTFT in ns and physical bytes delivered.
+Each row starts from fresh state and forces worker B to use exactly that many
+of the four complete blocks at A (0 means recompute). Add `--cut 2` for one
+row; `--cut 5` fails with a nonzero exit and no CSV.
+
+One cached background request starts decoding on each worker at 1 ms; their
+non-preemptible phases last 120 ms on A and 41 ms on B. The probe arrives at
+2 ms while both phases are running. The idle link takes 20 ms per 64 MiB block.
+Each untransferred block adds four 2.5 ms prefill chunks; a partial tail and
+first decode add 6 ms and 4 ms. These costs are constructed, not A100 timings.
+The five forced cuts yield **90/80/70/80/90 ms** and `k × 64 MiB`. At two blocks
+the copy and B's background phase both finish at 42 ms on the event clock;
+both completions are applied before B dispatches the probe's first chunk.
+This is a hand check of the executor, not a router result or trace evidence.
+
 ## Frozen trace protocol (before comparing policies)
 
 `experiments/paper.toml` fixes the inputs for the paired comparisons. The

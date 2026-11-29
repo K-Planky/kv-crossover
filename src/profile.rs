@@ -34,6 +34,19 @@ impl Profile {
         }
         p
     }
+    /// Synthetic costs for the four-block forced-copy fixture, not A100 timings.
+    pub(crate) fn prefix_oracle(shared_tokens: usize, a_context: usize, b_context: usize) -> Self {
+        let mut p = Self {
+            prefill: [[6_000_000; 2]; CONTEXT / CHUNK],
+            decode: [[4_000_000; CONTEXT / 64]; BATCH],
+        };
+        // Four 128-token chunks per 512-token block, at 2.5 ms each.
+        p.prefill[..shared_tokens / CHUNK].fill([2_500_000; 2]);
+        p.decode[0][a_context.div_ceil(64) - 1] = 120_000_000;
+        p.decode[0][b_context.div_ceil(64) - 1] = 41_000_000;
+        p
+    }
+
     pub fn load(file: &VerifiedFile, dir: &Path) -> Result<Self, String> {
         let input = file.read(dir)?;
         Self::parse(&input).map_err(|e| format!("{}: {e}", file.path(dir).display()))
