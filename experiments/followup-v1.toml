@@ -1,0 +1,38 @@
+# S17 preregistration. See followup-v1.md for the frozen recipe and contrasts.
+protocol_version = 1
+output_dir = "../target/followup-v1"
+
+[baseline]
+# The verified paper config pins both trace SHA-256 digests, the A100 table SHA-256,
+# their upstream revisions, worker/link settings, subset and service targets.
+revision = "ef2e7647cc253bdf386c8f8f20382a02de4d5f55"
+path = "paper.toml"
+sha256 = "3a1544d0e3c3b8e96e63fa2687e6849a7a1bf226448d7038722f7974308c3352"
+
+[trace]
+load_multiplier = 1.0
+start_ms = 300000
+end_ms = 3536999 # last source arrival in both files, not last qualified arrival
+block_count = 26
+warmup_ms = 30000
+measure_ms = 60000
+followup_ms = 30000
+replication_policies = ["nominal", "aware"]
+
+[matrix]
+menus = ["longest", "budgeted"]
+compute = ["serial", "scheduler-aware"]
+link = ["nominal", "aware"]
+projected_phases_per_arrival = 4096
+
+[designed]
+link_bytes_per_second = [536870912, 1073741824, 2147483648, 13421772800] # GiB/s: 0.5, 1, 2, 12.5
+traffic = ["no-injection", "independent", "joinable"]
+seeds = [11, 23, 47]
+family_orders = [[1, 2, 3], [2, 3, 1], [3, 1, 2]]
+measure_start_ms = 5000
+measure_stop_ms = 8000
+
+[intervention]
+reset_blocks_one_based = [1, 11, 21]
+minimum_feasible_placements = 2

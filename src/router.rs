@@ -96,6 +96,33 @@ pub struct ActionScore {
     pub new_copy_bytes: u64,
     pub predicted_blocks_ready_ns: u64,
 }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ForecastWinner {
+    pub worker: WorkerId,
+    pub action: Action,
+    pub predicted_ttft_ns: u64,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct CopyOpportunity {
+    pub remote_plan: bool,
+    pub contested: bool,
+    pub exposed: bool,
+    pub nominal: Option<ForecastWinner>,
+    pub aware: Option<ForecastWinner>,
+}
+impl CopyOpportunity {
+    /// Compare placements, not forecast times. Two rejections do not differ.
+    pub fn winner_changed(&self) -> bool {
+        let placement = |w: ForecastWinner| (w.worker, w.action);
+        self.nominal.map(placement) != self.aware.map(placement)
+    }
+
+    pub fn funnel_flip(&self) -> bool {
+        self.exposed && self.winner_changed()
+    }
+}
+
 pub fn earliest(scores: &[ActionScore]) -> Option<&ActionScore> {
     scores.iter().min_by_key(|s| {
         (
@@ -120,11 +147,42 @@ impl RouterView {
     /// A feasible plan needs remote data while at least one active physical
     /// batch is unrelated (not among the batches this arrival would join).
     pub fn contested_opportunity(&self) -> bool {
-        self.workers
-            .iter()
-            .filter_map(|w| w.copy.as_ref())
-            .any(|plan| self.transfers.len() > plan.joined_remaining.len())
+        self.workers.iter().any(|w| self.has_independent_batch(w))
     }
+    fn has_independent_batch(&self, worker: &WorkerView) -> bool {
+        // The plan counts distinct joined physical batches, a subset of transfers.
+        worker
+            .copy
+            .as_ref()
+            .is_some_and(|p| self.transfers.len() > p.joined_remaining.len())
+    }
+
+    /// Score both forecasts on this same longest-menu view without placing a job.
+    pub fn copy_opportunity(&self, profile: &Profile) -> Result<CopyOpportunity, String> {
+        let nominal = self.action_scores(profile, Some(CopyForecast::Nominal))?;
+        let aware = self.action_scores(profile, Some(CopyForecast::ContentionAware))?;
+        let winner = |scores: &[ActionScore]| {
+            earliest(scores).map(|s| ForecastWinner {
+                worker: s.placement.worker,
+                action: s.action,
+                predicted_ttft_ns: s.placement.predicted_ttft_ns,
+            })
+        };
+        // Forecast selection changes costs only, never candidate order or admission.
+        let exposed = nominal.iter().zip(&aware).any(|(n, a)| {
+            matches!(n.action, Action::Transfer { .. })
+                && self.has_independent_batch(&self.workers[n.placement.worker as usize])
+                && n.placement.predicted_ttft_ns != a.placement.predicted_ttft_ns
+        });
+        Ok(CopyOpportunity {
+            remote_plan: self.workers.iter().any(|w| w.copy.is_some()),
+            contested: self.contested_opportunity(),
+            exposed,
+            nominal: winner(&nominal),
+            aware: winner(&aware),
+        })
+    }
+
     fn blocks_ready_ns(&self, plan: &CopyPlan, forecast: CopyForecast) -> Result<u64, String> {
         let required = plan
             .joined_remaining
@@ -231,6 +289,58 @@ impl RouterView {
 mod tests {
     use super::*;
     #[test]
+    fn diagnostic_ignores_own_join_and_keeps_rejections() {
+        let block = BlockId(vec![1]);
+        let mut view = RouterView {
+            input_tokens: 513,
+            workers: std::array::from_fn(|_| WorkerView {
+                cached_tokens: 0,
+                can_admit_local: false,
+                jobs: vec![],
+                copy: None,
+            }),
+            transfers: vec![TransferView {
+                destination: WorkerId::B,
+                blocks: vec![block],
+                remaining_bytes: 64 << 20,
+            }],
+            link_rate: NonZeroU64::new(25 << 29).unwrap(),
+            mean_output_tokens: 1,
+        };
+        let profile = Profile::hand_oracle(100);
+        let rejected = view.copy_opportunity(&profile).unwrap();
+        assert_eq!((rejected.nominal, rejected.aware), (None, None));
+        assert!(!rejected.remote_plan && !rejected.contested && !rejected.exposed);
+        assert!(!rejected.winner_changed() && !rejected.funnel_flip());
+
+        view.workers[1].copy = Some(CopyPlan {
+            prefix_blocks: 1,
+            new_bytes: 0,
+            joined_remaining: vec![64 << 20],
+        });
+        let joined = view.copy_opportunity(&profile).unwrap();
+        assert!(joined.remote_plan && !joined.contested && !joined.exposed);
+        assert_eq!(
+            joined.nominal.unwrap().action,
+            Action::Transfer { prefix_blocks: 1 }
+        );
+        assert!(!joined.winner_changed() && !joined.funnel_flip());
+
+        view.transfers.push(TransferView {
+            destination: WorkerId::A,
+            blocks: vec![BlockId(vec![2])],
+            remaining_bytes: 64 << 20,
+        });
+        let delayed = view.copy_opportunity(&profile).unwrap();
+        assert!(delayed.contested && delayed.exposed);
+        assert_eq!(
+            delayed.aware.unwrap().predicted_ttft_ns - delayed.nominal.unwrap().predicted_ttft_ns,
+            5_000_000
+        );
+        assert!(!delayed.winner_changed() && !delayed.funnel_flip());
+    }
+
+    #[test]
     fn ties_prefer_no_new_batch_then_worker_id() {
         let score = |worker, bytes| ActionScore {
             action: Action::Transfer { prefix_blocks: 1 },
@@ -244,6 +354,39 @@ mod tests {
             },
         };
         use WorkerId::*;
+        let mut view = RouterView {
+            input_tokens: 6472,
+            workers: std::array::from_fn(|_| WorkerView {
+                cached_tokens: 0,
+                can_admit_local: true,
+                jobs: vec![],
+                copy: None,
+            }),
+            transfers: vec![TransferView {
+                destination: A,
+                blocks: vec![BlockId(vec![2])],
+                remaining_bytes: 384 << 20,
+            }],
+            link_rate: NonZeroU64::new(25 << 29).unwrap(),
+            mean_output_tokens: 1,
+        };
+        view.workers[1].copy = Some(CopyPlan {
+            prefix_blocks: 12,
+            new_bytes: 768 << 20,
+            joined_remaining: vec![],
+        });
+        let opportunity = view.copy_opportunity(&Profile::hand_oracle(100)).unwrap();
+        assert!(opportunity.funnel_flip());
+        assert_eq!(opportunity.nominal.unwrap().worker, B);
+        assert_eq!(
+            opportunity.aware.unwrap(),
+            ForecastWinner {
+                worker: A,
+                action: Action::Recompute,
+                predicted_ttft_ns: 100_000_000,
+            }
+        );
+
         assert_eq!(
             earliest(&[score(A, 1), score(B, 0)])
                 .unwrap()

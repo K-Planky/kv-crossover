@@ -26,6 +26,11 @@ enum Command {
         #[arg(long)]
         config: PathBuf,
     },
+    /// Verify the follow-up registration and emit opportunity rows on original-window fixtures only.
+    CheckFollowup {
+        #[arg(long)]
+        config: PathBuf,
+    },
     /// Verify both pinned workloads and summarize input plus output lengths.
     Audit {
         #[arg(long)]
@@ -36,6 +41,7 @@ enum Command {
 fn run(cli: Cli) -> Result<(), String> {
     match cli.command {
         Command::Reproduce { config } => reproduce(&config),
+        Command::CheckFollowup { config } => comparison::followup::check(&config),
         Command::Audit { config } => audit::run(&config),
         Command::Prefix { path } => prefix(path),
     }

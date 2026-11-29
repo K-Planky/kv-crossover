@@ -74,6 +74,13 @@ At 12,800 MiB/s and 100 ms backlog, wait/copy/recompute take 110/70/100 ms
 idle and 110/130/100 ms contested. At 20 ms backlog waiting costs only 30 ms.
 The map gives one winner per sampled point, not a continuous boundary.
 
+## Preregistered follow-up
+
+The [follow-up protocol v1](experiments/followup-v1.md) freezes a later-window
+replication and a separate prefix-budget experiment. Its `check-followup`
+command checks the opportunity diagnostic on the **original** windows only;
+it does not report later-window outcomes or change `reproduce`.
+
 ## Frozen trace protocol (before comparing policies)
 
 `experiments/paper.toml` fixes the inputs for the paired comparisons. The

@@ -121,6 +121,28 @@ impl Ledger {
             delivered_bytes: replay.delivered_bytes(),
         })
     }
+    /// Earliest executed placement difference (rejections included), across the
+    /// entire paired stream. Validate IDs and ticks even after finding a difference.
+    pub fn first_placement_difference(
+        &self,
+        other: &Self,
+    ) -> Result<Option<(u64, RequestId)>, String> {
+        if self.rows.len() != other.rows.len() {
+            return Err("paired ledgers have different arrival counts".into());
+        }
+        let mut first = None;
+        for ((id, a), (other_id, b)) in self.rows.iter().zip(&other.rows) {
+            if id != other_id || a.arrival_ns != b.arrival_ns {
+                return Err(format!("paired ledgers disagree at request {}", id.0));
+            }
+            if a.placement != b.placement {
+                let key = (a.arrival_ns, *id);
+                first = Some(first.map_or(key, |previous: (u64, RequestId)| previous.min(key)));
+            }
+        }
+        Ok(first)
+    }
+
     pub fn write_csv(&self, out: impl Write) -> csv::Result<()> {
         let mut w = csv::Writer::from_writer(out);
         w.write_record([
@@ -213,4 +235,49 @@ pub struct Summary {
     pub p95_ttft_ns: Option<u64>,
     pub action_counts: BTreeMap<&'static str, usize>,
     pub run_delivered_bytes: u128,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn first_difference_includes_warmup_and_transfer_cut() {
+        let make = |first_cut, second_tick, second_worker| Ledger {
+            rows: [
+                (RequestId(1), 10, WorkerId::A, first_cut),
+                (RequestId(2), second_tick, second_worker, 3),
+            ]
+            .into_iter()
+            .map(|(id, arrival_ns, worker, prefix_blocks)| {
+                (
+                    id,
+                    Row {
+                        placement: Some((worker, Action::Transfer { prefix_blocks })),
+                        status: Status::Completed,
+                        arrival_ns,
+                        first_ns: Some(arrival_ns + 1),
+                        last_ns: Some(arrival_ns + 1),
+                        emitted: 1,
+                        contested: false,
+                    },
+                )
+            })
+            .collect(),
+            delivered_bytes: 0,
+        };
+        // Tied warm-up arrivals keep file order. Merely changing the cut counts.
+        let nominal = make(1, 10, WorkerId::A);
+        let aware = make(2, 10, WorkerId::B);
+        assert_eq!(nominal.first_placement_difference(&nominal), Ok(None));
+        assert_eq!(
+            nominal.first_placement_difference(&aware),
+            Ok(Some((10, RequestId(1))))
+        );
+        assert!(
+            nominal
+                .first_placement_difference(&make(2, 11, WorkerId::B))
+                .is_err()
+        );
+    }
 }

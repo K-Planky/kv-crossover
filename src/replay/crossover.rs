@@ -95,7 +95,11 @@ mod tests {
         {
             let observed = trial(a_ms, b_busy, rate, contested, B, TRANSFER, |r, id| {
                 let view = r.router_view(id)?;
-                assert_eq!(view.contested_opportunity(), contested);
+                let opportunity = view.copy_opportunity(r.profile)?;
+                assert!(opportunity.remote_plan);
+                assert_eq!(opportunity.contested, contested);
+                assert_eq!(opportunity.exposed, contested);
+                assert_eq!(opportunity.funnel_flip(), contested);
                 for forecast in [Nominal, ContentionAware] {
                     let scores = view.action_scores(r.profile, Some(forecast))?;
                     let slow = contested && forecast == ContentionAware;
@@ -112,9 +116,15 @@ mod tests {
                     } else {
                         (TRANSFER, 70)
                     };
+                    let winner = if forecast == Nominal {
+                        opportunity.nominal
+                    } else {
+                        opportunity.aware
+                    };
+                    let winner = winner.unwrap();
                     assert_eq!(
-                        (best.action, best.placement.predicted_ttft_ns),
-                        (action, ms * MS)
+                        (winner.worker, winner.action, winner.predicted_ttft_ns),
+                        (best.placement.worker, action, ms * MS)
                     );
                 }
                 Ok(())

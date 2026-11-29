@@ -1,13 +1,14 @@
 //! Pair on the offered stream, not on the requests that happened to finish.
 mod burst;
 mod controls;
+pub mod followup;
 use kv_crossover::{
     ledger::{Ledger, Summary},
     profile::{self, Profile},
     replay::Replay,
     replay::WorkerId,
     router::{Action, CopyForecast, RouterView, earliest},
-    workload::VerifiedFile,
+    workload::{Arrival, VerifiedFile},
 };
 use plotters::prelude::*;
 use serde::Deserialize;
@@ -15,6 +16,7 @@ use std::{
     fmt::Write,
     fs,
     num::NonZeroU64,
+    ops::Range,
     path::{Path, PathBuf},
 };
 
@@ -71,6 +73,40 @@ fn scale(load: f64) -> Result<u64, String> {
         );
     }
     Ok(n as u64)
+}
+
+struct ResetWindow {
+    measured_ns: Range<u64>,
+    arrivals: Vec<(u64, Arrival)>,
+}
+
+fn reset_window(
+    p: &Protocol,
+    [start, end]: [u64; 2],
+    factor: u64,
+    rows: &[Arrival],
+) -> Result<ResetWindow, String> {
+    let origin = start
+        .checked_sub(p.warmup_ms)
+        .ok_or("measurement_windows_ms: insufficient warmup")?;
+    let stop = end
+        .checked_add(p.followup_ms)
+        .ok_or("followup_ms overflow")?;
+    if start >= end {
+        return Err("measurement_windows_ms: non-positive window".into());
+    }
+    let window = ticks(start - origin, factor)?..ticks(end - origin, factor)?;
+    let arrivals = rows
+        .iter()
+        .filter(|a| {
+            (origin..stop).contains(&a.request.arrival_ms) && profile::supported(&a.request)
+        })
+        .map(|a| Ok((ticks(a.request.arrival_ms - origin, factor)?, a.clone())))
+        .collect::<Result<_, String>>()?;
+    Ok(ResetWindow {
+        measured_ns: window,
+        arrivals,
+    })
 }
 
 fn choose(
@@ -158,25 +194,11 @@ pub fn run(c: Config, dir: &Path, out: &Path) -> Result<(), String> {
             let mut duration = 0f64;
             let mut offered = 0;
             let mut successes = [0; 4];
-            for &[start, end] in &p.measurement_windows_ms {
-                let origin = start
-                    .checked_sub(p.warmup_ms)
-                    .ok_or("measurement_windows_ms: insufficient warmup")?;
-                let stop = end
-                    .checked_add(p.followup_ms)
-                    .ok_or("followup_ms overflow")?;
-                if start >= end {
-                    return Err("measurement_windows_ms: non-positive window".into());
-                }
-                let window = ticks(start - origin, factor)?..ticks(end - origin, factor)?;
-                let arrivals: Vec<_> = rows
-                    .iter()
-                    .filter(|a| {
-                        (origin..stop).contains(&a.request.arrival_ms)
-                            && profile::supported(&a.request)
-                    })
-                    .map(|a| Ok((ticks(a.request.arrival_ms - origin, factor)?, a.clone())))
-                    .collect::<Result<_, String>>()?;
+            for &bounds @ [start, _] in &p.measurement_windows_ms {
+                let ResetWindow {
+                    measured_ns: window,
+                    arrivals,
+                } = reset_window(p, bounds, factor, &rows)?;
                 let n = arrivals
                     .iter()
                     .filter(|(at, _)| window.contains(at))
