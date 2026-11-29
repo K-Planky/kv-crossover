@@ -1,6 +1,7 @@
 //! Pair on the offered stream, not on the requests that happened to finish.
 mod burst;
 mod controls;
+pub mod designed;
 pub mod followup;
 pub mod inspect;
 use kv_crossover::{

@@ -33,8 +33,7 @@ fn trial(
     };
     let target = row(3, 6472, 3);
     let shared = BlockId::prompt(&target.request);
-    let bytes = (shared.len() * BLOCK_TOKENS) as u64 * BYTES_PER_TOKEN;
-    debug_assert_eq!(bytes, 768 << 20);
+    debug_assert_eq!(shared.len(), 12);
     let mut rows = Vec::new();
     let mut warm = vec![(A, shared)];
     // Fully cached background jobs consume a single decode phase of known length.
@@ -62,7 +61,11 @@ fn trial(
                     for b in &blocks {
                         r.workers[A as usize].cache.reserve(b)?;
                     }
-                    r.link.start(r.now_ns(), bytes, (A, blocks));
+                    r.start_copy(CopyBatch {
+                        destination: A,
+                        blocks,
+                        injected: true,
+                    });
                 }
                 inspect(&r, id)?;
                 r.place(worker, id, action)?;

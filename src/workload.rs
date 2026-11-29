@@ -6,6 +6,13 @@ use std::{
     path::{Path, PathBuf},
 };
 
+pub(crate) fn sha256_hex(bytes: impl AsRef<[u8]>) -> String {
+    Sha256::digest(bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
 /// One-based source line within a single workload, not an index into a filtered run.
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct RequestId(pub usize);
@@ -30,10 +37,7 @@ impl VerifiedFile {
     pub fn read(&self, config_dir: &Path) -> Result<String, String> {
         let path = self.path(config_dir);
         let bytes = fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-        let actual: String = Sha256::digest(&bytes)
-            .iter()
-            .map(|b| format!("{b:02x}"))
-            .collect();
+        let actual = sha256_hex(&bytes);
         if actual != self.sha256 {
             return Err(format!(
                 "{}: expected SHA-256 {}, got {actual}",

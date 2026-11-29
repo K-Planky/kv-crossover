@@ -32,6 +32,7 @@ impl WorkerId {
 }
 pub use crate::kv::BlockId;
 pub mod crossover;
+pub mod designed;
 pub mod prefix_oracle;
 #[cfg(test)]
 mod prefix_plans_tests;
@@ -56,6 +57,7 @@ enum Tick {
     Dispatch(WorkerId),
 }
 
+#[derive(Debug)]
 struct Job {
     id: RequestId,
     processed: usize,
@@ -78,6 +80,7 @@ struct PendingJob {
     blocks_left: usize,
     admission_order: u64,
 }
+#[derive(Debug)]
 struct Worker {
     prompts: VecDeque<Job>,
     responses: VecDeque<Job>,
@@ -165,6 +168,13 @@ impl Worker {
         failed
     }
 }
+#[derive(Clone)]
+struct CopyBatch {
+    destination: WorkerId,
+    blocks: Vec<BlockId>,
+    injected: bool,
+}
+
 pub struct Replay<'p> {
     now_ns: u64,
     events: BinaryHeap<Reverse<(u64, u8, u64, Tick)>>,
@@ -175,7 +185,8 @@ pub struct Replay<'p> {
     sampled_reports: HashMap<RequestId, RouterView>,
     workers: [Worker; 2],
     profile: &'p Profile,
-    link: Link<(WorkerId, Vec<BlockId>)>,
+    link: Link<CopyBatch>,
+    injected_delivered_bytes: u128,
     // One waiter list per physical block; one job may depend on several batches.
     waiters: BTreeMap<(WorkerId, BlockId), Vec<RequestId>>,
     pending: BTreeMap<RequestId, PendingJob>,
@@ -227,6 +238,7 @@ impl<'p> Replay<'p> {
             workers: std::array::from_fn(|_| Worker::new(kv_bytes_each)),
             profile,
             link: Link::new(link_bytes_per_second),
+            injected_delivered_bytes: 0,
             waiters: BTreeMap::new(),
             pending: BTreeMap::new(),
             next_pending_order: 0,
@@ -289,9 +301,9 @@ impl<'p> Replay<'p> {
             .link
             .observed(self.now_ns)
             .into_iter()
-            .map(|(remaining_bytes, (destination, blocks))| TransferView {
-                destination,
-                blocks,
+            .map(|(remaining_bytes, batch)| TransferView {
+                destination: batch.destination,
+                blocks: batch.blocks,
                 remaining_bytes,
             })
             .collect();
@@ -471,6 +483,9 @@ impl<'p> Replay<'p> {
     pub fn delivered_bytes(&self) -> u128 {
         self.link.delivered_bytes
     }
+    pub(crate) fn injected_delivered_bytes(&self) -> u128 {
+        self.injected_delivered_bytes
+    }
 
     /// Place a request using the first `prefix_blocks` complete blocks on `dst`.
     /// Join existing deliveries; batch only newly missing blocks into one copy.
@@ -547,9 +562,37 @@ impl<'p> Replay<'p> {
             for block in &new {
                 self.workers[src as usize].cache.pin(block, self.now_ns);
             }
-            let bytes = new.len() as u64 * BLOCK_TOKENS as u64 * BYTES_PER_TOKEN;
-            self.link.start(self.now_ns, bytes, (dst, new));
+            self.start_copy(CopyBatch {
+                destination: dst,
+                blocks: new,
+                injected: false,
+            });
         }
+        Ok(())
+    }
+    fn start_copy(&mut self, batch: CopyBatch) {
+        let bytes = batch.blocks.len() as u64 * BLOCK_TOKENS as u64 * BYTES_PER_TOKEN;
+        self.link.start(self.now_ns, bytes, batch);
+    }
+    /// A physical copy without an initiating job. Empty waiter entries let
+    /// later arrivals join and release the source pins even if nobody joins.
+    fn inject_copy(&mut self, dst: WorkerId, blocks: Vec<BlockId>) -> Result<(), String> {
+        let src = dst.other();
+        if blocks.iter().any(|b| !self.is_resident(src, b)) {
+            return Err(format!(
+                "injected copy to {dst:?}: source prefix not resident"
+            ));
+        }
+        self.workers[dst as usize].cache.reserve_batch(&blocks)?;
+        for block in &blocks {
+            self.workers[src as usize].cache.pin(block, self.now_ns);
+            self.waiters.insert((dst, block.clone()), Vec::new());
+        }
+        self.start_copy(CopyBatch {
+            destination: dst,
+            blocks,
+            injected: true,
+        });
         Ok(())
     }
     /// Synthetic cache-warming delivery for controlled initial states, not a physical copy.
@@ -576,11 +619,19 @@ impl<'p> Replay<'p> {
             if let Some(end) = self.link.next_finish()?
                 && self.events.peek().is_none_or(|e| end <= e.0.0)
             {
-                for (dst, blocks) in self.link.finish(end) {
-                    self.link.delivered_bytes +=
-                        blocks.len() as u128 * BLOCK_TOKENS as u128 * u128::from(BYTES_PER_TOKEN);
-                    for block in blocks {
-                        self.schedule(end, Tick::Publish(Event::BlockReceived(dst, block)))?;
+                for batch in self.link.finish(end) {
+                    let bytes = batch.blocks.len() as u128
+                        * BLOCK_TOKENS as u128
+                        * u128::from(BYTES_PER_TOKEN);
+                    self.link.delivered_bytes += bytes;
+                    if batch.injected {
+                        self.injected_delivered_bytes += bytes;
+                    }
+                    for block in batch.blocks {
+                        self.schedule(
+                            end,
+                            Tick::Publish(Event::BlockReceived(batch.destination, block)),
+                        )?;
                     }
                 }
             }

@@ -19,12 +19,13 @@ impl BlockId {
             .collect()
     }
 }
-#[derive(Default)]
+#[derive(Debug, Default)]
 struct Resident {
     pins: usize,
     last_use_ns: u64,
 }
 
+#[derive(Debug)]
 pub(crate) struct Cache {
     capacity: u64,
     used: u64,
@@ -32,6 +33,7 @@ pub(crate) struct Cache {
     incoming: BTreeSet<BlockId>,
 }
 /// Ownership of pinned complete blocks and private (or reserved) token slots.
+#[derive(Debug)]
 pub(crate) struct Lease {
     blocks: Vec<BlockId>,
     pinned: usize,
@@ -163,13 +165,26 @@ impl Cache {
         self.incoming.contains(k)
     }
     pub fn reserve(&mut self, k: &BlockId) -> Result<(), String> {
-        if k.0.is_empty() || self.contains(k) || self.incoming.contains(k) {
-            return Err(format!("invalid or duplicate incoming block {k:?}"));
+        self.reserve_batch(std::slice::from_ref(k))
+    }
+    /// Check the entire batch before charging slots or evicting cache entries.
+    pub fn reserve_batch(&mut self, blocks: &[BlockId]) -> Result<(), String> {
+        if blocks.is_empty() {
+            return Err("cannot reserve an empty copy batch".into());
         }
-        if !self.allocate(BLOCK, &[]) {
-            return Err(format!("insufficient KV for incoming block {k:?}"));
+        let mut unique = BTreeSet::new();
+        for k in blocks {
+            if k.0.is_empty() || self.contains(k) || self.is_incoming(k) || !unique.insert(k) {
+                return Err(format!("invalid or duplicate incoming block {k:?}"));
+            }
         }
-        self.incoming.insert(k.clone());
+        if !self.allocate(blocks.len() as u64 * BLOCK, &[]) {
+            return Err(format!(
+                "insufficient KV for {} incoming blocks",
+                blocks.len()
+            ));
+        }
+        self.incoming.extend(blocks.iter().cloned());
         Ok(())
     }
     pub fn receive(&mut self, k: &BlockId, now: u64) {

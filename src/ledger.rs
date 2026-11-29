@@ -85,17 +85,30 @@ impl Ledger {
     /// The chooser must use this menu. Revalidate a stale choice against the
     /// same menu on fresh state, without scoring or picking a replacement.
     pub fn drain_observed_with_menu(
+        replay: Replay<'_>,
+        menu: CopyMenu,
+        choose: impl FnMut(RequestId, &RouterView) -> Result<Option<(WorkerId, Action)>, String>,
+        observe: impl FnMut(u64, &Event),
+    ) -> Result<Self, String> {
+        Self::drain_prepared(replay, menu, |_, _| Ok(()), choose, observe).map(|(ledger, _)| ledger)
+    }
+
+    /// Execution-side preparation runs after arrival publication, before the
+    /// fresh router view. Return injected deliveries separately from the ledger total.
+    pub(crate) fn drain_prepared(
         mut replay: Replay<'_>,
         menu: CopyMenu,
+        mut prepare: impl FnMut(&mut Replay<'_>, RequestId) -> Result<(), String>,
         mut choose: impl FnMut(RequestId, &RouterView) -> Result<Option<(WorkerId, Action)>, String>,
         mut observe: impl FnMut(u64, &Event),
-    ) -> Result<Self, String> {
+    ) -> Result<(Self, u128), String> {
         let mut rows = BTreeMap::new();
         while let Some(e) = replay.step()? {
             let now = replay.now_ns();
             observe(now, &e);
             match e {
                 Event::Arrival(id) => {
+                    prepare(&mut replay, id).map_err(|e| format!("request {}: {e}", id.0))?;
                     let view = replay.router_view(id)?;
                     let contested = view.contested_opportunity_for(menu);
                     let sampled = replay.take_sampled_report(id);
@@ -146,10 +159,13 @@ impl Ledger {
                 ));
             }
         }
-        Ok(Self {
-            rows,
-            delivered_bytes: replay.delivered_bytes(),
-        })
+        Ok((
+            Self {
+                rows,
+                delivered_bytes: replay.delivered_bytes(),
+            },
+            replay.injected_delivered_bytes(),
+        ))
     }
     /// Earliest executed placement difference (rejections included), across the
     /// entire paired stream. Validate IDs and ticks even after finding a difference.

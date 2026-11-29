@@ -36,6 +36,11 @@ enum Command {
         #[arg(long)]
         config: PathBuf,
     },
+    /// Verify the registered designed workload with fixed witness placements; emit JSON.
+    CheckDesigned {
+        #[arg(long)]
+        config: PathBuf,
+    },
     /// Force feasible placements at one measured arrival; emit branch data as JSON.
     Inspect(comparison::inspect::Args),
     /// Measure or score the synthetic four-block fixture; emit CSV to stdout.
@@ -58,6 +63,7 @@ fn run(cli: Cli) -> Result<(), String> {
     match cli.command {
         Command::Reproduce { config } => reproduce(&config),
         Command::CheckFollowup { config } => comparison::followup::check(&config),
+        Command::CheckDesigned { config } => comparison::designed::check(&config),
         Command::Inspect(args) => comparison::inspect::run(args),
         Command::PrefixOracle { scores: true, .. } => log_prefix_scores(),
         Command::PrefixOracle { cut, scores: false } => run_prefix_oracle(cut),

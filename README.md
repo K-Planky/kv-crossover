@@ -81,6 +81,30 @@ replication and a separate prefix-budget experiment. Its `check-followup`
 command checks the opportunity diagnostic on the **original** windows only;
 it does not report later-window outcomes or change `reproduce`.
 
+### Controlled contention setup check (designed, A100 timing)
+
+```sh
+cargo run --release --locked -- check-designed --config experiments/followup-v1.toml
+```
+
+This checks the [registered workload](experiments/followup-v1.md#designed-workload-and-traffic-grid-s26s27)
+without reading either trace or comparing routing policies. It starts each of the
+36 setup checks empty, warms A by computing four distinct 12-block prefixes,
+and starts neighbor 7 on B before the probe at 5,000 ms. Only IDs 8–16 are
+measured, in a fixed three-second window. The JSON includes paired IDs/ticks and
+a pre-injection digest of both workers' cache and scheduler state (compare with
+the same build). Work drains even after the measurement window closes.
+
+For this check only, tied arrivals 8 and 9 both request B/12; other measured
+arrivals use local-only routing. On the 12.5 GiB/s link, both join the same
+injected delivery in the joinable arm (receipt at 5,060 ms, 768 MiB injected,
+zero routed). Without injection, ID 8 starts the same-sized delivery and ID 9
+joins it. The independent injection and the routed delivery instead finish
+together at 5,120 ms and each send 768 MiB. Joined remainders in the JSON are
+work already on the link, not new bytes, and can be seen by more than one
+waiter. Receipt times come from the event log. These are setup checks, not
+claims about the choices policies will make on this workload or on real traces.
+
 ### Four-block hand fixture (synthetic)
 
 ```sh
