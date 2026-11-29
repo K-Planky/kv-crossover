@@ -105,6 +105,15 @@ work already on the link, not new bytes, and can be seen by more than one
 waiter. Receipt times come from the event log. These are setup checks, not
 claims about the choices policies will make on this workload or on real traces.
 
+### Controlled policy atlas (designed, A100 timing)
+
+The [designed results and rebuild instructions](experiments/designed-results.md)
+cover all 288 v1 policy runs. The atlas pairs menu, compute forecast, and link
+forecast one factor at a time and shows chosen probe cuts, observed latency,
+deadline successes, neighbor token gaps, and physical bytes. `run-designed`
+uses only the designed workload and verified A100 profile; it does not run the
+later-window trace comparison or change primary outputs.
+
 ### Four-block hand fixture (synthetic)
 
 ```sh

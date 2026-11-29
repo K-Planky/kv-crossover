@@ -15,7 +15,8 @@ mod tests;
 
 pub const PROJECTED_PHASE_CAP: usize = 4_096;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum ComputeForecast {
     Serial,
     SchedulerAware,

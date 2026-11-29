@@ -1,4 +1,5 @@
-//! Execute the registered setup checks, not the policy matrix or any trace.
+//! Execute the registered synthetic workload without loading any trace.
+pub mod matrix;
 use super::*;
 use kv_crossover::{
     replay::{
@@ -6,7 +7,7 @@ use kv_crossover::{
         designed::{self, Cell, Decision, NEIGHBOR, PROBE, Traffic, Workload},
     },
     router::CopyMenu,
-    workload::RequestId,
+    workload::{RequestId, sha256_hex},
 };
 use serde::Serialize;
 use std::{
@@ -22,6 +23,7 @@ struct Registration {
     protocol_version: u32,
     baseline: VerifiedFile,
     designed: Grid,
+    matrix: Option<matrix::Factors>,
 }
 
 #[derive(Deserialize)]
@@ -65,13 +67,13 @@ struct Check {
     decisions: Vec<Decision>,
 }
 
-pub fn check(path: &Path) -> Result<(), String> {
+fn load(path: &Path) -> Result<(Registration, Config, Profile, String), String> {
     let err = |e: String| format!("{}: {e}", path.display());
     let input = fs::read_to_string(path).map_err(|e| err(e.to_string()))?;
     let reg: Registration = toml::from_str(&input).map_err(|e| err(e.to_string()))?;
     if reg.protocol_version != 1 {
         return Err(err(
-            "check-designed supports protocol_version = 1 only".into()
+            "designed commands support protocol_version = 1 only".into()
         ));
     }
     reg.designed.verify().map_err(err)?;
@@ -95,6 +97,11 @@ pub fn check(path: &Path) -> Result<(), String> {
             "designed: unexpected cold prefix prefill cost {saved_ns} ns"
         ));
     }
+    Ok((reg, c, p, sha256_hex(input)))
+}
+
+pub fn check(path: &Path) -> Result<(), String> {
+    let (reg, c, p, _) = load(path)?;
     let mut checks = Vec::new();
     for (seed, order) in reg
         .designed

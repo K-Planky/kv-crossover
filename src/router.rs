@@ -51,7 +51,8 @@ impl WorkerView {
             .filter(|plan| plan.prefix_blocks == self.longest_copy_prefix)
     }
 }
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum CopyMenu {
     Longest,
     Budgeted,
@@ -202,9 +203,11 @@ fn prefill_ns(p: &Profile, mut cached: usize, input: usize) -> Result<u64, Strin
     }
     Ok(ns)
 }
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum CopyForecast {
     Nominal,
+    #[serde(rename = "aware")]
     ContentionAware,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
