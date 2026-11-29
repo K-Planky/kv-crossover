@@ -5,7 +5,10 @@ use crate::{
     kv::{Cache, Lease},
     link::Link,
     profile::{self, Profile},
-    router::{Action, CopyPlan, JobView, RouterView, TransferView, WorkerView},
+    router::{
+        Action, CopyPlan, DecodeStepView, DispatchedPhase, JobView, PendingJobView, PhaseShape,
+        RouterView, ScheduleView, SchedulerTurn, TransferView, WorkerActivity, WorkerView,
+    },
     workload::{Arrival, RequestId},
 };
 use std::{
@@ -32,6 +35,8 @@ pub mod crossover;
 pub mod prefix_oracle;
 #[cfg(test)]
 mod prefix_plans_tests;
+#[cfg(test)]
+mod schedule_view_tests;
 #[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub enum Phase {
     Prefill { id: RequestId, new_tokens: usize },
@@ -58,12 +63,27 @@ struct Job {
     outputs_left: usize,
     lease: Lease,
 }
+impl Job {
+    fn observe(&self) -> JobView {
+        JobView {
+            id: self.id,
+            input_tokens: self.input,
+            processed_tokens: self.processed,
+        }
+    }
+}
+struct PendingJob {
+    job: Job,
+    destination: WorkerId,
+    blocks_left: usize,
+    admission_order: u64,
+}
 struct Worker {
     prompts: VecDeque<Job>,
     responses: VecDeque<Job>,
     cache: Cache,
-    busy_or_scheduled: bool,
-    prefill_turn: bool,
+    activity: WorkerActivity,
+    turn: SchedulerTurn,
     completed: u64,
     emitted_on_completion: u128,
 }
@@ -73,34 +93,34 @@ impl Worker {
             prompts: VecDeque::new(),
             responses: VecDeque::new(),
             cache: Cache::new(kv_bytes),
-            busy_or_scheduled: false,
-            prefill_turn: false,
+            activity: WorkerActivity::Idle,
+            turn: SchedulerTurn::Decode,
             completed: 0,
             emitted_on_completion: 0,
         }
     }
-    fn next_phase(&self, p: &Profile) -> Result<Option<(Phase, u64)>, String> {
-        if (self.prefill_turn || self.responses.is_empty())
+    fn next_phase(&self) -> Option<PhaseShape> {
+        if (self.turn == SchedulerTurn::Prefill || self.responses.is_empty())
             && let Some(j) = self.prompts.front()
         {
-            let new_tokens = (j.input - j.processed).min(profile::CHUNK);
-            return Ok(Some((
-                Phase::Prefill {
-                    id: j.id,
-                    new_tokens,
-                },
-                p.prefill_ns(j.processed, new_tokens)?,
-            )));
+            return Some(PhaseShape::Prefill {
+                id: j.id,
+                cached_tokens: j.processed,
+                new_tokens: (j.input - j.processed).min(profile::CHUNK),
+            });
         }
-        let batch = self.responses.iter().take(profile::BATCH);
-        if batch.len() == 0 {
-            return Ok(None);
-        }
-        let contexts: Vec<_> = batch.clone().map(|j| j.processed).collect();
-        Ok(Some((
-            Phase::Decode(batch.map(|j| j.id).collect()),
-            p.decode_ns(&contexts)?,
-        )))
+        (!self.responses.is_empty()).then(|| {
+            PhaseShape::Decode(
+                self.responses
+                    .iter()
+                    .take(profile::BATCH)
+                    .map(|j| DecodeStepView {
+                        id: j.id,
+                        context_tokens: j.processed,
+                    })
+                    .collect(),
+            )
+        })
     }
     fn finish(&mut self, phase: &Phase, now: u64) -> Vec<RequestId> {
         let mut failed = Vec::new();
@@ -113,7 +133,7 @@ impl Worker {
                 if j.processed == j.input {
                     self.responses.push_back(self.prompts.pop_front().unwrap());
                 }
-                self.prefill_turn = false;
+                self.turn = SchedulerTurn::Decode;
             }
             Phase::Decode(ids) => {
                 let mut continuing = Vec::new();
@@ -139,7 +159,7 @@ impl Worker {
                         self.cache.release(j.lease, now);
                     }
                 }
-                self.prefill_turn = true;
+                self.turn = SchedulerTurn::Prefill;
             }
         }
         failed
@@ -158,7 +178,8 @@ pub struct Replay<'p> {
     link: Link<(WorkerId, Vec<BlockId>)>,
     // One waiter list per physical block; one job may depend on several batches.
     waiters: BTreeMap<(WorkerId, BlockId), Vec<RequestId>>,
-    pending: BTreeMap<RequestId, (Job, WorkerId, usize)>,
+    pending: BTreeMap<RequestId, PendingJob>,
+    next_pending_order: u64,
 }
 impl<'p> Replay<'p> {
     pub fn new(
@@ -208,6 +229,7 @@ impl<'p> Replay<'p> {
             link: Link::new(link_bytes_per_second),
             waiters: BTreeMap::new(),
             pending: BTreeMap::new(),
+            next_pending_order: 0,
         };
         let mut previous_id = None;
         for (at, Arrival { id, request }) in arrivals {
@@ -273,7 +295,8 @@ impl<'p> Replay<'p> {
                 remaining_bytes,
             })
             .collect();
-        let workers = [WorkerId::A, WorkerId::B].map(|dst| {
+        let [pending_a, pending_b] = self.observe_pending(&transfers)?;
+        let workers = [(WorkerId::A, pending_a), (WorkerId::B, pending_b)].map(|(dst, pending)| {
             let w = &self.workers[dst as usize];
             let matched = blocks.iter().take_while(|b| w.cache.contains(b)).count();
             let cached_tokens = matched * BLOCK_TOKENS;
@@ -281,21 +304,13 @@ impl<'p> Replay<'p> {
                 (r.input_length - cached_tokens + 1) as u64,
                 &blocks[..matched],
             );
-            let pending = self
-                .pending
-                .values()
-                .filter(|(_, d, _)| *d == dst)
-                .map(|(j, _, _)| j);
-            let jobs = w
-                .prompts
-                .iter()
-                .chain(&w.responses)
-                .chain(pending)
-                .map(|j| JobView {
-                    input: j.input,
-                    processed: j.processed,
-                })
-                .collect();
+            let schedule = ScheduleView {
+                activity: w.activity.clone(),
+                turn: w.turn,
+                prefill: w.prompts.iter().map(Job::observe).collect(),
+                decode: w.responses.iter().map(Job::observe).collect(),
+                pending,
+            };
             // Extend the resident prefix only across locally held, joinable or
             // remotely resident blocks. Unrelated synthetic arrivals cannot be joined.
             let mut longest_copy_prefix = matched;
@@ -341,19 +356,56 @@ impl<'p> Replay<'p> {
                 longest_copy_prefix,
                 cached_tokens,
                 can_admit_local,
-                jobs,
+                schedule,
             }
         });
         let completed: u128 = self.workers.iter().map(|w| u128::from(w.completed)).sum();
         let tokens: u128 = self.workers.iter().map(|w| w.emitted_on_completion).sum();
         let mean_output_tokens = tokens.div_ceil(completed.max(1)).max(1) as usize;
         Ok(RouterView {
+            observed_at_ns: self.now_ns,
             link_rate: self.link.rate,
             input_tokens: r.input_length,
             workers,
             transfers,
             mean_output_tokens,
         })
+    }
+    fn observe_pending(
+        &self,
+        transfers: &[TransferView],
+    ) -> Result<[Vec<PendingJobView>; 2], String> {
+        // Observe after receipts at this tick. Each outstanding block a job
+        // waits for belongs to a physical batch still present in this view.
+        let mut required = HashMap::<RequestId, Vec<usize>>::new();
+        for (index, t) in transfers.iter().enumerate() {
+            for block in &t.blocks {
+                if let Some(waiters) = self.waiters.get(&(t.destination, block.clone())) {
+                    for &id in waiters {
+                        let batches = required.entry(id).or_default();
+                        if batches.last() != Some(&index) {
+                            batches.push(index);
+                        }
+                    }
+                }
+            }
+        }
+        let mut pending: Vec<_> = self.pending.values().collect();
+        pending.sort_unstable_by_key(|p| p.admission_order);
+        let mut ordered = [Vec::new(), Vec::new()];
+        for p in pending {
+            let required_batches = required.remove(&p.job.id).ok_or_else(|| {
+                format!(
+                    "request {}: pending job has no observed copy batch",
+                    p.job.id.0
+                )
+            })?;
+            ordered[p.destination as usize].push(PendingJobView {
+                job: p.job.observe(),
+                required_batches,
+            });
+        }
+        Ok(ordered)
     }
     pub(crate) fn reject_current(&mut self, id: RequestId) {
         debug_assert_eq!(self.current_arrival, Some(id));
@@ -410,9 +462,9 @@ impl<'p> Replay<'p> {
         Ok(())
     }
     fn wake(&mut self, worker: WorkerId) -> Result<(), String> {
-        if !self.workers[worker as usize].busy_or_scheduled {
+        if self.workers[worker as usize].activity == WorkerActivity::Idle {
             self.schedule(self.now_ns, Tick::Dispatch(worker))?;
-            self.workers[worker as usize].busy_or_scheduled = true;
+            self.workers[worker as usize].activity = WorkerActivity::DispatchScheduled;
         }
         Ok(())
     }
@@ -459,6 +511,10 @@ impl<'p> Replay<'p> {
             }
             new.push(block.clone());
         }
+        let admission_order = self.next_pending_order;
+        let next_pending_order = admission_order
+            .checked_add(u64::from(!missing.is_empty()))
+            .ok_or_else(|| format!("request {}: pending admission order overflow", id.0))?;
         let (processed, lease) = self.workers[dst as usize]
             .cache
             .admit_prefix(r, blocks, prefix_blocks, &new, self.now_ns)
@@ -474,7 +530,16 @@ impl<'p> Replay<'p> {
         if missing.is_empty() {
             return self.ready(dst, job);
         }
-        self.pending.insert(id, (job, dst, missing.len()));
+        self.next_pending_order = next_pending_order;
+        self.pending.insert(
+            id,
+            PendingJob {
+                job,
+                destination: dst,
+                blocks_left: missing.len(),
+                admission_order,
+            },
+        );
         for block in missing {
             self.waiters.entry((dst, block)).or_default().push(id);
         }
@@ -529,14 +594,30 @@ impl<'p> Replay<'p> {
                 }
                 Tick::Dispatch(worker) => {
                     let w = &mut self.workers[worker as usize];
-                    if let Some((phase, ns)) = w.next_phase(self.profile)? {
+                    debug_assert_eq!(w.activity, WorkerActivity::DispatchScheduled);
+                    if let Some(shape) = w.next_phase() {
+                        let ns = shape.duration_ns(self.profile)?;
+                        let phase = match &shape {
+                            PhaseShape::Prefill { id, new_tokens, .. } => Phase::Prefill {
+                                id: *id,
+                                new_tokens: *new_tokens,
+                            },
+                            PhaseShape::Decode(batch) => {
+                                Phase::Decode(batch.iter().map(|step| step.id).collect())
+                            }
+                        };
                         let end = at.checked_add(ns).ok_or_else(|| {
                             format!("worker {worker:?}: {phase:?} finish time overflow")
                         })?;
                         self.schedule(end, Tick::Publish(Event::WorkDone(worker, phase)))?;
+                        self.workers[worker as usize].activity =
+                            WorkerActivity::Running(DispatchedPhase {
+                                started_at_ns: at,
+                                shape,
+                            });
                     } else {
-                        w.busy_or_scheduled = false;
-                        w.prefill_turn = false;
+                        w.activity = WorkerActivity::Idle;
+                        w.turn = SchedulerTurn::Decode;
                     }
                 }
                 Tick::Publish(event) => {
@@ -544,7 +625,7 @@ impl<'p> Replay<'p> {
                         Event::WorkDone(worker, phase) => {
                             let w = &mut self.workers[*worker as usize];
                             let failed = w.finish(phase, at);
-                            w.busy_or_scheduled = false;
+                            w.activity = WorkerActivity::Idle;
                             for id in failed {
                                 self.schedule(
                                     at,
@@ -559,11 +640,11 @@ impl<'p> Replay<'p> {
                                 self.workers[worker.other() as usize].cache.unpin(block, at);
                                 for id in ids {
                                     self.workers[*worker as usize].cache.pin(block, at);
-                                    let (_, _, left) = self.pending.get_mut(&id).unwrap();
-                                    *left -= 1;
-                                    if *left == 0 {
-                                        let (job, _, _) = self.pending.remove(&id).unwrap();
-                                        self.ready(*worker, job)?;
+                                    let p = self.pending.get_mut(&id).unwrap();
+                                    p.blocks_left -= 1;
+                                    if p.blocks_left == 0 {
+                                        let p = self.pending.remove(&id).unwrap();
+                                        self.ready(*worker, p.job)?;
                                     }
                                 }
                             }

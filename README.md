@@ -134,6 +134,18 @@ report, admission checks the same cut against the same menu on fresh state;
 it does not pick a replacement. The primary `reproduce` and `check-followup`
 commands still use the original `Longest` menu.
 
+`RouterView` also exposes each worker's scheduler state at the observation tick
+(the sample time for a delayed report). Ready prompts are oldest first; the
+decode queue is in rotating batch order with each response's current context.
+Pending jobs are in admission order and refer to the whole observed batches
+they still need. A scheduled dispatch has not picked a phase yet: receipts and
+tied arrivals can change what it will run. A running phase records its start
+and fixed prefill chunk or decode batch shape. Its remaining service is the
+profile cost for that shape minus elapsed simulated time, not a scheduled
+completion from the event heap. The snapshot contains no recorded output
+lengths or future work. Serial scoring still uses the same completed-output
+history and full backlog estimate; this observation does not run a new policy.
+
 ## Frozen trace protocol (before comparing policies)
 
 `experiments/paper.toml` fixes the inputs for the paired comparisons. The

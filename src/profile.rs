@@ -120,17 +120,18 @@ mod tests {
     use super::*;
     #[test]
     fn oversized_profile_cost_rejects_router_score() {
-        use crate::router::{RouterView, WorkerView};
+        use crate::router::{RouterView, ScheduleView, WorkerView};
         let p = Profile {
             prefill: [[u64::MAX; 2]; CONTEXT / CHUNK],
             decode: [[1; CONTEXT / 64]; BATCH],
         };
         let view = RouterView {
+            observed_at_ns: 0,
             input_tokens: 1,
             workers: std::array::from_fn(|_| WorkerView {
                 cached_tokens: 0,
                 can_admit_local: true,
-                jobs: vec![],
+                schedule: ScheduleView::default(),
                 feasible_cuts: vec![],
                 longest_copy_prefix: 0,
             }),

@@ -3,11 +3,14 @@ use crate::BLOCK_TOKENS;
 use crate::{
     profile::{self, Profile},
     replay::{BlockId, WorkerId},
+    workload::RequestId,
 };
 use std::num::NonZeroU64;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RouterView {
+    /// Replay tick of this observation (the sample tick for a delayed report).
+    pub observed_at_ns: u64,
     pub input_tokens: usize,
     pub workers: [WorkerView; 2], // A, B
     pub transfers: Vec<TransferView>,
@@ -24,7 +27,7 @@ pub struct TransferView {
 pub struct WorkerView {
     pub cached_tokens: usize,
     pub can_admit_local: bool,
-    pub(crate) jobs: Vec<JobView>,
+    pub schedule: ScheduleView,
     pub(crate) feasible_cuts: Vec<CopyPlan>,
     pub(crate) longest_copy_prefix: usize,
 }
@@ -64,10 +67,98 @@ pub struct CopyPlan {
     /// order. Each dependency uses the whole batch's remaining bytes.
     pub joined_batches: Vec<usize>,
 }
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ScheduleView {
+    pub activity: WorkerActivity,
+    /// Phase to try first at dispatch, falling back to the other if empty.
+    /// If running, completion updates this preference before the next dispatch.
+    pub turn: SchedulerTurn,
+    /// Oldest ready first, including any chunk currently running.
+    pub prefill: Vec<JobView>,
+    /// Rotating batch order, including the running batch at the front.
+    pub decode: Vec<JobView>,
+    /// Blocked jobs in admission order, not yet in either ready queue.
+    pub pending: Vec<PendingJobView>,
+}
+impl ScheduleView {
+    fn jobs(&self) -> impl Iterator<Item = &JobView> {
+        self.prefill
+            .iter()
+            .chain(&self.decode)
+            .chain(self.pending.iter().map(|p| &p.job))
+    }
+}
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SchedulerTurn {
+    #[default]
+    Decode,
+    Prefill,
+}
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum WorkerActivity {
+    #[default]
+    Idle,
+    /// The scheduler will choose the phase at dispatch, after tied arrivals.
+    DispatchScheduled,
+    Running(DispatchedPhase),
+}
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) struct JobView {
-    pub input: usize,
-    pub processed: usize,
+pub struct DispatchedPhase {
+    pub started_at_ns: u64,
+    pub shape: PhaseShape,
+}
+impl DispatchedPhase {
+    /// Derive residual service at the observation from public timing and elapsed
+    /// time, not from a queued completion event.
+    pub fn remaining_ns(&self, observed_at_ns: u64, profile: &Profile) -> Result<u64, String> {
+        let elapsed = observed_at_ns
+            .checked_sub(self.started_at_ns)
+            .ok_or("phase starts after observation")?;
+        Ok(self.shape.duration_ns(profile)?.saturating_sub(elapsed))
+    }
+}
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PhaseShape {
+    Prefill {
+        id: RequestId,
+        cached_tokens: usize,
+        new_tokens: usize,
+    },
+    Decode(Vec<DecodeStepView>),
+}
+impl PhaseShape {
+    pub(crate) fn duration_ns(&self, profile: &Profile) -> Result<u64, String> {
+        match self {
+            Self::Prefill {
+                cached_tokens,
+                new_tokens,
+                ..
+            } => profile.prefill_ns(*cached_tokens, *new_tokens),
+            Self::Decode(batch) => {
+                profile.decode_ns(&batch.iter().map(|j| j.context_tokens).collect::<Vec<_>>())
+            }
+        }
+    }
+}
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DecodeStepView {
+    pub id: RequestId,
+    pub context_tokens: usize,
+}
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct JobView {
+    pub id: RequestId,
+    pub input_tokens: usize,
+    /// Cached/processed prompt tokens, plus any already emitted output tokens.
+    /// For a pending job, this includes the prefix reserved by its dependencies.
+    pub processed_tokens: usize,
+}
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PendingJobView {
+    pub job: JobView,
+    /// Distinct indices into this observation's `RouterView::transfers`, in
+    /// physical start order. All listed batches must be received before ready.
+    pub required_batches: Vec<usize>,
 }
 
 #[derive(Debug, PartialEq, Eq, serde::Serialize)]
@@ -251,6 +342,17 @@ impl RouterView {
             .div_ceil(u128::from(self.link_rate.get()));
         u64::try_from(ns).map_err(|_| "predicted copy duration overflow".into())
     }
+    /// Estimate unknown demand from completed jobs and this job's emitted
+    /// tokens only, bounded by its remaining context.
+    pub(crate) fn estimated_remaining_output_tokens(&self, job: &JobView) -> usize {
+        let emitted = job.processed_tokens.saturating_sub(job.input_tokens);
+        let context = job.processed_tokens.max(job.input_tokens);
+        self.mean_output_tokens
+            .saturating_sub(emitted)
+            .max(1)
+            .min(profile::CONTEXT - context)
+    }
+
     pub fn local_scores(&self, p: &Profile) -> Result<Vec<LocalScore>, String> {
         Ok(self
             .action_scores(p, None)?
@@ -282,21 +384,18 @@ impl RouterView {
             if !view.can_admit_local && copies.is_empty() {
                 continue;
             }
+            let mut queued_and_active = 0;
             let mut backlog = 0;
-            for j in &view.jobs {
-                let emitted = j.processed.saturating_sub(j.input);
-                let context = j.processed.max(j.input);
-                let remaining = self
-                    .mean_output_tokens
-                    .saturating_sub(emitted)
-                    .max(1)
-                    .min(profile::CONTEXT - context);
+            for j in view.schedule.jobs() {
+                queued_and_active += 1;
+                let context = j.processed_tokens.max(j.input_tokens);
+                let remaining = self.estimated_remaining_output_tokens(j);
                 let decode = p
                     .decode_ns(&[context])?
                     .checked_mul(remaining as u64)
                     .ok_or("predicted decode duration overflow")?;
                 backlog = add_ns(
-                    add_ns(backlog, prefill_ns(p, j.processed, j.input)?)?,
+                    add_ns(backlog, prefill_ns(p, j.processed_tokens, j.input_tokens)?)?,
                     decode,
                 )?;
             }
@@ -320,7 +419,7 @@ impl RouterView {
                         predicted_blocks_ready_ns: ready,
                         placement: LocalScore {
                             worker,
-                            queued_and_active: view.jobs.len(),
+                            queued_and_active,
                             predicted_backlog_ns: backlog,
                             predicted_ttft_ns: add_ns(backlog.max(ready), service)?,
                         },
@@ -359,11 +458,12 @@ mod tests {
     fn diagnostic_ignores_own_join_and_keeps_rejections() {
         let block = BlockId(vec![1]);
         let mut view = RouterView {
+            observed_at_ns: 0,
             input_tokens: 513,
             workers: std::array::from_fn(|_| WorkerView {
                 cached_tokens: 0,
                 can_admit_local: false,
-                jobs: vec![],
+                schedule: ScheduleView::default(),
                 feasible_cuts: vec![],
                 longest_copy_prefix: 0,
             }),
@@ -415,11 +515,12 @@ mod tests {
     fn diagnostic_observes_a_contested_flip() {
         use WorkerId::*;
         let mut view = RouterView {
+            observed_at_ns: 0,
             input_tokens: 6472,
             workers: std::array::from_fn(|_| WorkerView {
                 cached_tokens: 0,
                 can_admit_local: true,
-                jobs: vec![],
+                schedule: ScheduleView::default(),
                 feasible_cuts: vec![],
                 longest_copy_prefix: 0,
             }),
