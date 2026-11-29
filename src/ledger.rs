@@ -49,12 +49,21 @@ impl Ledger {
         Self::drain(Replay::new(arrivals, rate, profile, kv_bytes_each)?, choose)
     }
     pub fn drain(
+        replay: Replay<'_>,
+        choose: impl FnMut(RequestId, &RouterView) -> Result<Option<(WorkerId, Action)>, String>,
+    ) -> Result<Self, String> {
+        Self::drain_observed(replay, choose, |_, _| {})
+    }
+    /// The observer sees executed events, never feeds state back into the scorer.
+    pub fn drain_observed(
         mut replay: Replay<'_>,
         mut choose: impl FnMut(RequestId, &RouterView) -> Result<Option<(WorkerId, Action)>, String>,
+        mut observe: impl FnMut(u64, &Event),
     ) -> Result<Self, String> {
         let mut rows = BTreeMap::new();
         while let Some(e) = replay.step()? {
             let now = replay.now_ns();
+            observe(now, &e);
             match e {
                 Event::Arrival(id) => {
                     let view = replay.router_view(id)?;

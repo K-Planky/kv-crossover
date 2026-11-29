@@ -97,6 +97,54 @@ both workloads missed every measured arrival’s combined target: equal goodput
 does not imply equal latency. The comparison ran on one i5-12500H under WSL2
 using the published profile, without a GPU.
 
+## Two copies at the same tick, but no routing flip
+
+Open `target/paper/burst-nominal.svg`. This is a post-selected tool/agent
+burst (1×, window starting at source 120 s), not an estimate of how common
+contention is. Time zero on the plot is replay 89.999 s. Compare the same
+IDs on `burst-{shortest,local,aware}.svg`; simultaneous marks can coincide.
+
+1061 and 1076 arrive at the same tick, in that order. Nominal sends two
+64 MiB blocks to B for 1061. For 1076, A already holds 6,144 of its 7,173
+prompt tokens; B has 7,168. Sending the two missing blocks to A leaves five
+tokens of prefill. Both predictions see 128 MiB headed to B. Nominal says
+the blocks for A will be ready in 10 ms; aware says 20 ms. Both pairs of
+blocks actually arrive at +20 ms. **The queue hides the extra 10 ms**:
+A's estimated backlog is 20.749 s. On this one snapshot the predicted TTFT
+is 20.774 s for transfer, 20.925 s for recomputing the suffix on A and
+21.572 s for waiting on B. Both choose transfer. Actual TTFT is 4.466 s:
+the backlog estimate is not a reservation on the scheduler.
+
+| ID | Shortest queue | Local cache-aware | Nominal = aware |
+|---|---|---|---|
+| 935 (already decoding) | wait A, 482 / 34 | wait B, 484 / 29 | copy A, 990 / 30 |
+| 1061 | wait B, 3574 / 34 | recompute A, 3697 / 25 | copy B, 2194 / 27 |
+| 1076 | wait A, 2675 / 79 | wait B, 2781 / 65 | copy A, 4466 / 29 |
+
+Cells give actual TTFT / mean TPOT in ms, rounded. 935 meets both targets
+under all four policies; 1061 and 1076 miss TTFT but meet TPOT everywhere.
+On A in the nominal run, 935 emits at +21.0 and +82.1 ms. Two 128-token
+prefill chunks for 1039 finish between those emissions: the token gap includes
+other prompts' compute, not just decode. The local-only and shortest-queue
+runs already have different cache contents and queues before 1076; their
+latencies are **not** the isolated effect of changing a forecast.
+
+For each policy, `burst-*-scores.csv` scores all feasible three-action
+candidates twice before each tied arrival is placed. Winner means best under
+that forecast, not the executed baseline decision. Backlog, block readiness
+and TTFT are predicted durations from arrival in ns; prefix_blocks is the
+total prefix after a transfer, not newly sent blocks. `burst-*-events.csv`
+records actual clock times (ns) from −500 to +5,000 ms around the burst:
+one row per arrival, received block, finished prefill chunk (quantity in
+tokens), token emitted or capacity failure. Join by original line ID to
+the ordinary ledger for outcomes outside the crop.
+
+All 24 paired nominal and aware ledgers are identical, including actions,
+workers and token endpoints, not merely goodput. Neither contested arrival
+(1514 at 0.5×, 1076 here) changed the choice. The 70→130 ms estimate that
+*does* flip transfer to recompute is the synthetic crossover, not a measured
+trace gain.
+
 ## Counting on-time arrivals
 
 `ledger::Ledger::run` drains the full supplied arrival stream. Give each policy

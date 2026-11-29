@@ -1,4 +1,5 @@
 //! Pair on the offered stream, not on the requests that happened to finish.
+mod burst;
 use kv_crossover::{
     ledger::{Ledger, Summary},
     profile::{self, Profile},
@@ -198,8 +199,12 @@ pub fn run(path: &Path) -> Result<(), String> {
                         &profile,
                         c.workers.kv_bytes_each,
                     )?;
-                    let ledger = Ledger::drain(replay, |_, view| choose(policy, view, &profile))
-                        .map_err(|e| format!("{trace} load {load} window {start} {policy}: {e}"))?;
+                    let ledger = if trace == "toolagent" && start == 120_000 && load == 1. {
+                        burst::drain(replay, policy, &profile, &out, &arrivals)
+                    } else {
+                        Ledger::drain(replay, |_, view| choose(policy, view, &profile))
+                    }
+                    .map_err(|e| format!("{trace} load {load} window {start} {policy}: {e}"))?;
                     let s = ledger.summarize(window.clone(), ttft, tpot)?;
                     if s.offered != n {
                         return Err("ledger cohort differs from input".into());
