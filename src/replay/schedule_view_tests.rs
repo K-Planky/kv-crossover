@@ -1,5 +1,5 @@
 use super::*;
-use crate::router::{CopyForecast, CopyMenu, LocalPolicy, earliest};
+use crate::router::{ComputeForecast, CopyForecast, CopyMenu, LocalPolicy, earliest};
 use WorkerId::{A, B};
 
 const MS: u64 = 1_000_000;
@@ -263,7 +263,17 @@ fn pending_dependencies_and_choices_do_not_reveal_unemitted_outputs() {
                                     .unwrap();
                                 let winner =
                                     earliest(&scores).map(|s| (s.placement.worker, s.action));
-                                (scores, winner)
+                                let projected = view
+                                    .forecast_actions(
+                                        &p,
+                                        menu,
+                                        forecast,
+                                        ComputeForecast::SchedulerAware,
+                                    )
+                                    .unwrap();
+                                assert!(!projected.fell_back_to_serial);
+                                let projected_winner = projected.winner().cloned();
+                                (scores, winner, projected, projected_winner)
                             })
                         })
                         .collect();
@@ -309,4 +319,191 @@ fn delayed_report_uses_sample_tick_after_completion_before_dispatch() {
         }
     }
     panic!("missing probe");
+}
+
+#[test]
+fn projected_idle_lookup_matches_forced_decode_and_bounded_prefill() {
+    let p = Profile::hand_oracle(100);
+    for (input, expected_phases, expected_ttft_ns) in [(129, 6, 7_750_000), (512, 7, 100 * MS)] {
+        let mut r = Replay::at_times(vec![at(MS, 1, input, 1, 8)], RATE, &p, BUDGET).unwrap();
+        r.receive_after(B, BlockId(vec![8]), NonZeroU64::MIN)
+            .unwrap();
+        let id = RequestId(1);
+        assert!(matches!(
+            r.step().unwrap(),
+            Some(Event::BlockReceived(B, _))
+        ));
+        assert_eq!(r.step().unwrap(), Some(Event::Arrival(id)));
+        let view = r.router_view(id).unwrap();
+        let projected = view
+            .forecast_actions(
+                &p,
+                CopyMenu::Budgeted,
+                CopyForecast::ContentionAware,
+                ComputeForecast::SchedulerAware,
+            )
+            .unwrap();
+        assert!(!projected.fell_back_to_serial);
+        // 512: A cold = 4 chunks + decode; A copy and B warm = one decode each.
+        // 129: each cold action needs two chunks + decode.
+        assert_eq!(projected.projected_phases, expected_phases);
+        let b = projected.scores.iter().find(|s| s.worker == B).unwrap();
+        assert_eq!(b.predicted_ttft_ns, expected_ttft_ns);
+        r.place(B, id, b.action).unwrap();
+        let mut observed = None;
+        while let Some(event) = r.step().unwrap() {
+            if event == Event::WorkDone(B, Phase::Decode(vec![id])) {
+                observed = Some(r.now_ns() - MS);
+                break;
+            }
+        }
+        assert_eq!(observed, Some(expected_ttft_ns));
+    }
+}
+
+#[test]
+fn projected_receipt_and_rotating_batch_match_first_token_to_the_tick() {
+    let p = Profile::hand_oracle(100);
+    // The first 512-token singleton is non-preemptible at 20..120 ms.
+    // Seven fully cached neighbors queue behind it. A receipt posted inside
+    // the phase gets ahead of its survivor, but a tied receipt does not.
+    for (focal_ns, output, first_ns, neighbor_steps) in [
+        (30 * MS + 17, 3, 124 * MS, 1),
+        (110 * MS, 3, 128 * MS, 2),
+        (110 * MS, 1, 124 * MS, 1), // estimated completion frees the slot
+    ] {
+        let focal = RequestId(10);
+        let arrivals = [at(MS, 1, 1, output, 9), at(20 * MS, 2, 512, output, 8)]
+            .into_iter()
+            .chain((3..=9).map(|id| at(21 * MS, id, 512, output, 8)))
+            .chain([at(focal_ns, focal.0, 512, output, 7)])
+            .collect();
+        let mut r = Replay::at_times(arrivals, RATE, &p, BUDGET).unwrap();
+        r.receive_after(A, BlockId(vec![7]), NonZeroU64::MIN)
+            .unwrap();
+        r.receive_after(B, BlockId(vec![8]), NonZeroU64::MIN)
+            .unwrap();
+        let copy = Action::Transfer { prefix_blocks: 1 };
+        let mut receipt = None;
+        let mut expected = None;
+        let mut observed = None;
+        let mut long_steps = 0;
+        while let Some(event) = r.step().unwrap() {
+            match event {
+                Event::Arrival(RequestId(1)) => r.enqueue(A, RequestId(1)).unwrap(),
+                Event::Arrival(id) if id == focal => {
+                    let view = r.router_view(id).unwrap();
+                    assert_eq!(view.mean_output_tokens, output);
+                    let schedule = on_b(&view);
+                    assert!(matches!(schedule.activity, WorkerActivity::Running(_)));
+                    assert_eq!(schedule.decode.len(), profile::BATCH);
+                    let (menu, worker) = (CopyMenu::Budgeted, B);
+                    for link in [CopyForecast::Nominal, CopyForecast::ContentionAware] {
+                        let projected = view
+                            .forecast_actions(&p, menu, link, ComputeForecast::SchedulerAware)
+                            .unwrap();
+                        let serial = view
+                            .forecast_actions(&p, menu, link, ComputeForecast::Serial)
+                            .unwrap();
+                        assert!(!projected.fell_back_to_serial);
+                        let same_action = |s: &&crate::router::PlacementForecast| {
+                            s.worker == worker && s.action == copy
+                        };
+                        let bytes = BLOCK_TOKENS as u64 * BYTES_PER_TOKEN;
+                        let pred = projected.scores.iter().find(same_action).unwrap();
+                        assert_eq!(
+                            (pred.new_copy_bytes, pred.predicted_blocks_ready_ns),
+                            (bytes, 10 * MS)
+                        );
+                        assert_eq!(pred.predicted_ttft_ns, first_ns - focal_ns);
+                        assert_eq!(
+                            serial
+                                .scores
+                                .iter()
+                                .find(same_action)
+                                .unwrap()
+                                .predicted_ttft_ns,
+                            (8 * output as u64 + 1) * 100 * MS
+                        );
+                        expected = Some(focal_ns + pred.predicted_ttft_ns);
+                    }
+                    r.place(worker, id, copy).unwrap();
+                }
+                Event::Arrival(id) => r.enqueue(B, id).unwrap(),
+                Event::BlockReceived(B, BlockId(blocks)) if blocks == [7] => {
+                    assert!(receipt.replace(r.now_ns()).is_none());
+                }
+                Event::WorkDone(B, Phase::Decode(batch)) => {
+                    long_steps += usize::from(batch.contains(&RequestId(2)));
+                    if batch.contains(&focal) {
+                        assert_eq!(receipt, Some(focal_ns + 10 * MS));
+                        observed = Some(r.now_ns());
+                        assert_eq!(r.now_ns(), first_ns);
+                        assert_eq!(long_steps, neighbor_steps);
+                        break;
+                    }
+                }
+                _ => (),
+            }
+        }
+        assert_eq!(observed, Some(first_ns));
+        assert_eq!(observed, expected);
+    }
+}
+
+#[test]
+fn projected_rounds_run_oldest_ready_chunks_between_decodes() {
+    let p = Profile::hand_oracle(100);
+    let focal = RequestId(4);
+    let mut r = Replay::at_times(
+        vec![
+            at(MS, 1, 1, 3, 9),
+            at(20 * MS, 2, 512, 3, 8),
+            at(21 * MS, 3, 129, 3, 9),
+            at(30 * MS, focal.0, 1, 3, 7),
+        ],
+        RATE,
+        &p,
+        BUDGET,
+    )
+    .unwrap();
+    r.receive_after(B, BlockId(vec![8]), NonZeroU64::MIN)
+        .unwrap();
+    let mut predicted = None;
+    let mut observed = None;
+    while let Some(event) = r.step().unwrap() {
+        match event {
+            Event::Arrival(id @ RequestId(1)) => r.enqueue(A, id).unwrap(),
+            Event::Arrival(id) => {
+                if id == focal {
+                    let view = r.router_view(id).unwrap();
+                    assert_eq!(view.mean_output_tokens, 3);
+                    let scores = view
+                        .forecast_actions(
+                            &p,
+                            CopyMenu::Longest,
+                            CopyForecast::Nominal,
+                            ComputeForecast::SchedulerAware,
+                        )
+                        .unwrap();
+                    assert!(!scores.fell_back_to_serial);
+                    predicted = scores
+                        .scores
+                        .iter()
+                        .find(|s| s.worker == B)
+                        .map(|s| s.predicted_ttft_ns);
+                }
+                r.enqueue(B, id).unwrap();
+            }
+            Event::WorkDone(B, Phase::Decode(batch)) if batch.contains(&focal) => {
+                observed = Some(r.now_ns() - 30 * MS);
+                break;
+            }
+            _ => (),
+        }
+    }
+    // After the running 100 ms decode completes at 120 ms, three 1.875 ms
+    // chunks (two for job 3, one for 4) alternate with three 4 ms decodes.
+    assert_eq!(observed, Some(107_625_000));
+    assert_eq!(predicted, observed);
 }

@@ -7,6 +7,9 @@ use crate::{
 };
 use std::num::NonZeroU64;
 
+mod scheduler;
+pub use scheduler::{ComputeForecast, DecisionForecast, PROJECTED_PHASE_CAP, PlacementForecast};
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RouterView {
     /// Replay tick of this observation (the sample tick for a delayed report).
@@ -250,17 +253,44 @@ impl CopyOpportunity {
     }
 }
 
+fn rank(
+    ttft_ns: u64,
+    worker: WorkerId,
+    action: Action,
+    new_copy_bytes: u64,
+    total_prefix_blocks: usize,
+) -> (u64, bool, WorkerId, u64, bool, usize) {
+    (
+        ttft_ns,
+        new_copy_bytes != 0,
+        worker,
+        new_copy_bytes,
+        matches!(action, Action::Transfer { .. }),
+        total_prefix_blocks,
+    )
+}
+
 pub fn earliest(scores: &[ActionScore]) -> Option<&ActionScore> {
     scores.iter().min_by_key(|s| {
-        (
+        rank(
             s.placement.predicted_ttft_ns,
-            s.new_copy_bytes != 0,
             s.placement.worker,
+            s.action,
             s.new_copy_bytes,
-            matches!(s.action, Action::Transfer { .. }),
             s.total_prefix_blocks,
         )
     })
+}
+
+struct Candidate<'a> {
+    action: Action,
+    cached_tokens: usize,
+    copy: Option<&'a CopyPlan>,
+}
+impl Candidate<'_> {
+    fn new_bytes(&self) -> u64 {
+        self.copy.map_or(0, |plan| plan.new_bytes)
+    }
 }
 impl RouterView {
     /// Admission revalidates the advertised plan, never reroutes using fresh scores.
@@ -317,12 +347,48 @@ impl RouterView {
         })
     }
 
-    fn blocks_ready_ns(&self, plan: &CopyPlan, forecast: CopyForecast) -> Result<u64, String> {
-        let required = plan
-            .joined_batches
+    fn candidates(
+        &self,
+        worker: WorkerId,
+        menu: CopyMenu,
+        allow_copy: bool,
+    ) -> impl Iterator<Item = Candidate<'_>> {
+        let w = &self.workers[worker as usize];
+        let local = w.can_admit_local.then(|| Candidate {
+            action: if w.cached_tokens > 0
+                && self
+                    .workers
+                    .iter()
+                    .all(|other| other.cached_tokens <= w.cached_tokens)
+            {
+                Action::Wait
+            } else {
+                Action::Recompute
+            },
+            cached_tokens: w.cached_tokens,
+            copy: None,
+        });
+        let copies = if allow_copy { w.copy_plans(menu) } else { &[] };
+        local.into_iter().chain(copies.iter().map(|plan| Candidate {
+            action: Action::Transfer {
+                prefix_blocks: plan.prefix_blocks,
+            },
+            cached_tokens: plan.prefix_blocks * BLOCK_TOKENS,
+            copy: Some(plan),
+        }))
+    }
+
+    fn receipt_ns(
+        &self,
+        required_batches: &[usize],
+        proposed_bytes: u64,
+        needs_proposed: bool,
+        forecast: CopyForecast,
+    ) -> Result<u64, String> {
+        let required = required_batches
             .iter()
             .map(|&index| self.transfers[index].remaining_bytes)
-            .chain([plan.new_bytes]);
+            .chain([if needs_proposed { proposed_bytes } else { 0 }]);
         let bytes: u128 = match forecast {
             CopyForecast::Nominal => required.map(u128::from).sum(),
             CopyForecast::ContentionAware => {
@@ -333,7 +399,7 @@ impl RouterView {
                     .iter()
                     .map(|t| u128::from(last.min(t.remaining_bytes)))
                     .sum::<u128>()
-                    + u128::from(plan.new_bytes)
+                    + u128::from(last.min(proposed_bytes))
             }
         };
         let ns = bytes
@@ -378,10 +444,9 @@ impl RouterView {
         forecast: Option<CopyForecast>,
     ) -> Result<Vec<ActionScore>, String> {
         let mut scores = Vec::new();
-        let longest = self.workers.iter().map(|w| w.cached_tokens).max().unwrap();
         for (worker, view) in [WorkerId::A, WorkerId::B].into_iter().zip(&self.workers) {
-            let copies = forecast.map_or(&[][..], |_| view.copy_plans(menu));
-            if !view.can_admit_local && copies.is_empty() {
+            let mut candidates = self.candidates(worker, menu, forecast.is_some()).peekable();
+            if candidates.peek().is_none() {
                 continue;
             }
             let mut queued_and_active = 0;
@@ -399,52 +464,36 @@ impl RouterView {
                     decode,
                 )?;
             }
-            let mut score =
-                |action, cached, ready, plan: Option<&CopyPlan>| -> Result<(), String> {
-                    let service = add_ns(
-                        prefill_ns(p, cached, self.input_tokens)?,
-                        p.decode_ns(&[self.input_tokens])?,
-                    )?;
-                    scores.push(ActionScore {
-                        action,
-                        total_prefix_blocks: cached / BLOCK_TOKENS,
-                        new_copy_bytes: plan.map_or(0, |p| p.new_bytes),
-                        joined_batch_count: plan.map_or(0, |p| p.joined_batches.len()),
-                        joined_remaining_bytes: plan.map_or(0, |p| {
-                            p.joined_batches
-                                .iter()
-                                .map(|&i| u128::from(self.transfers[i].remaining_bytes))
-                                .sum()
-                        }),
-                        predicted_blocks_ready_ns: ready,
-                        placement: LocalScore {
-                            worker,
-                            queued_and_active,
-                            predicted_backlog_ns: backlog,
-                            predicted_ttft_ns: add_ns(backlog.max(ready), service)?,
-                        },
-                    });
-                    Ok(())
+            for candidate in candidates {
+                let ready = match (candidate.copy, forecast) {
+                    (Some(plan), Some(f)) => {
+                        self.receipt_ns(&plan.joined_batches, plan.new_bytes, true, f)?
+                    }
+                    _ => 0,
                 };
-            if view.can_admit_local {
-                let action = if view.cached_tokens > 0 && view.cached_tokens == longest {
-                    Action::Wait
-                } else {
-                    Action::Recompute
-                };
-                score(action, view.cached_tokens, 0, None)?;
-            }
-            if let Some(f) = forecast {
-                for plan in copies {
-                    score(
-                        Action::Transfer {
-                            prefix_blocks: plan.prefix_blocks,
-                        },
-                        plan.prefix_blocks * BLOCK_TOKENS,
-                        self.blocks_ready_ns(plan, f)?,
-                        Some(plan),
-                    )?;
-                }
+                let service = add_ns(
+                    prefill_ns(p, candidate.cached_tokens, self.input_tokens)?,
+                    p.decode_ns(&[self.input_tokens])?,
+                )?;
+                scores.push(ActionScore {
+                    action: candidate.action,
+                    total_prefix_blocks: candidate.cached_tokens / BLOCK_TOKENS,
+                    new_copy_bytes: candidate.new_bytes(),
+                    joined_batch_count: candidate.copy.map_or(0, |p| p.joined_batches.len()),
+                    joined_remaining_bytes: candidate.copy.map_or(0, |p| {
+                        p.joined_batches
+                            .iter()
+                            .map(|&i| u128::from(self.transfers[i].remaining_bytes))
+                            .sum()
+                    }),
+                    predicted_blocks_ready_ns: ready,
+                    placement: LocalScore {
+                        worker,
+                        queued_and_active,
+                        predicted_backlog_ns: backlog,
+                        predicted_ttft_ns: add_ns(backlog.max(ready), service)?,
+                    },
+                });
             }
         }
         Ok(scores)

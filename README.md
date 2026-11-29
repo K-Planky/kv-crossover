@@ -144,7 +144,32 @@ and fixed prefill chunk or decode batch shape. Its remaining service is the
 profile cost for that shape minus elapsed simulated time, not a scheduled
 completion from the event heap. The snapshot contains no recorded output
 lengths or future work. Serial scoring still uses the same completed-output
-history and full backlog estimate; this observation does not run a new policy.
+history and full backlog estimate.
+
+`RouterView::forecast_actions` can project each placement with
+`ComputeForecast::SchedulerAware` instead. Starting from that same snapshot,
+it accounts for a running phase's residual, then alternates bounded prefill
+chunks and rotating decode batches only until the proposed first token. Both
+compute forecasts use the same completed-output mean for unknown lengths. On
+an idle worker, pending jobs wake it at their forecast receipt times. During
+compute, earlier receipts join the queues without changing the running phase;
+receipts tied with completion are applied after the work and before dispatch.
+Tied receipts use batch start order then waiter admission order. Readiness is
+estimated from whole batches, so ordering within a physical batch can differ
+from the replay's per-block publication. The aware link estimate includes any
+new batch the proposed placement would start when forecasting the jobs already
+waiting. The nominal estimate charges only that job's required batches.
+
+The serializable decision records `projected_phases` and `fell_back_to_serial`.
+If any candidate needs a phase beyond the shared 4,096-phase budget, **all**
+placements are scored again using serial compute with the same menu, link
+forecast and ties. A run's fallback fraction counts flagged arrivals over
+arrivals scored with scheduler-aware compute. The new forecast does not change
+execution, predict future capacity failures or see future arrivals. The locked
+tests compare the two predictors on the same forced placements, including a
+receipt during a running decode and a receipt tied with completion. Calibration
+on traces and aggregate fallback rates are follow-up measurements, not part of
+`reproduce` or `check-followup`.
 
 ## Frozen trace protocol (before comparing policies)
 
