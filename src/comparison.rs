@@ -9,7 +9,7 @@ use kv_crossover::{
     profile::{self, Profile},
     replay::Replay,
     replay::WorkerId,
-    router::{Action, CopyForecast, RouterView, earliest},
+    router::{Action, ActionScore, CopyForecast, RouterView, earliest},
     workload::{Arrival, VerifiedFile},
 };
 use plotters::prelude::*;
@@ -111,26 +111,37 @@ fn reset_window(
     })
 }
 
-fn choose(
+fn primary_scores(
     policy: &str,
     view: &RouterView,
     profile: &Profile,
-) -> Result<Option<(WorkerId, Action)>, String> {
+) -> Result<Vec<ActionScore>, String> {
     let forecast = match policy {
         "nominal" => Some(CopyForecast::Nominal),
         "aware" => Some(CopyForecast::ContentionAware),
         "shortest" | "local" => None,
         _ => unreachable!(),
     };
-    let scores = view.action_scores(profile, forecast)?;
-    let best = if policy == "shortest" {
+    view.action_scores(profile, forecast)
+}
+
+fn primary_winner<'a>(policy: &str, scores: &'a [ActionScore]) -> Option<&'a ActionScore> {
+    if policy == "shortest" {
         scores
             .iter()
             .min_by_key(|s| (s.placement.queued_and_active, s.placement.worker))
     } else {
-        earliest(&scores)
-    };
-    Ok(best.map(|s| (s.placement.worker, s.action)))
+        earliest(scores)
+    }
+}
+
+fn choose(
+    policy: &str,
+    view: &RouterView,
+    profile: &Profile,
+) -> Result<Option<(WorkerId, Action)>, String> {
+    let scores = primary_scores(policy, view, profile)?;
+    Ok(primary_winner(policy, &scores).map(|s| (s.placement.worker, s.action)))
 }
 
 fn diagnostics(s: &Summary) -> String {

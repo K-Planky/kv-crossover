@@ -2,6 +2,7 @@
 pub mod matrix;
 pub mod regret;
 pub mod replication;
+pub mod scoring;
 
 use super::*;
 use kv_crossover::{

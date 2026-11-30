@@ -110,6 +110,14 @@ compute gave the largest pooled gains, neither trace reached the predeclared
 change outcomes. `run-trace-matrix` is separate from both the reset replication
 and primary reproduction.
 
+### Scoring cost on fixed arrival snapshots
+
+The [laptop scoring benchmark](experiments/scoring-results.md) times the four
+original scorers and eight matrix variants on common snapshots. Scheduler
+projection costs roughly an order of magnitude more than serial scoring here.
+See `bench-scoring` for the per-view audit and reproduction command. These
+wall-clock measurements are separate from simulated service and goodput.
+
 ### Placement regret (registered reset sample, 1×)
 
 The [placement-regret results and rebuild instructions](experiments/placement-regret-results.md)

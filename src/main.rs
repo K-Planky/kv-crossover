@@ -46,6 +46,11 @@ enum Command {
         #[arg(long)]
         config: PathBuf,
     },
+    /// Benchmark scoring on common trace snapshots (release only); emit audit JSON.
+    BenchScoring {
+        #[arg(long)]
+        config: PathBuf,
+    },
     /// Force every feasible cut at each registered reset-sample arrival; emit audit JSON.
     RunPlacementRegret {
         #[arg(long)]
@@ -88,6 +93,7 @@ fn run(cli: Cli) -> Result<(), String> {
         Command::CheckFollowup { config } => comparison::followup::check(&config),
         Command::RunFollowup { config } => comparison::followup::replication::run(&config),
         Command::RunTraceMatrix { config } => comparison::followup::matrix::run(&config),
+        Command::BenchScoring { config } => comparison::followup::scoring::run(&config),
         Command::RunPlacementRegret { config } => comparison::followup::regret::run(&config),
         Command::CheckDesigned { config } => comparison::designed::check(&config),
         Command::RunDesigned { config } => comparison::designed::matrix::run(&config),
