@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="346" viewBox="0 0 660 346" role="img" aria-labelledby="title desc">
+  <title id="title">Forced-cut boundary: 1,536-token B setup, 0.5 GiB/s</title>
+  <desc id="desc">On B, a three-block copy has the lowest time to first token, 1,491.482 milliseconds versus 1,763.495 with no copy and 1,711.012 at 12 blocks. Local reuse on A is faster at 1,193.237 milliseconds.</desc>
+  <rect width="660" height="346" fill="white"/>
+  <g font-family="system-ui, sans-serif" font-size="12" fill="#243445">
+    <text x="16" y="24" font-size="16" font-weight="600">1,536-token B setup · 0.5 GiB/s</text>
+    <text x="16" y="49">Probe time to first token (ms)</text>
+    <path d="M75 282.00H603" stroke="#dbe3eb"/><text x="64" y="286.00" text-anchor="end">1,100</text>
+    <path d="M75 251.00H603" stroke="#dbe3eb"/><text x="64" y="255.00" text-anchor="end">1,200</text>
+    <path d="M75 220.00H603" stroke="#dbe3eb"/><text x="64" y="224.00" text-anchor="end">1,300</text>
+    <path d="M75 189.00H603" stroke="#dbe3eb"/><text x="64" y="193.00" text-anchor="end">1,400</text>
+    <path d="M75 158.00H603" stroke="#dbe3eb"/><text x="64" y="162.00" text-anchor="end">1,500</text>
+    <path d="M75 127.00H603" stroke="#dbe3eb"/><text x="64" y="131.00" text-anchor="end">1,600</text>
+    <path d="M75 96.00H603" stroke="#dbe3eb"/><text x="64" y="100.00" text-anchor="end">1,700</text>
+    <path d="M75 65.00H603" stroke="#dbe3eb"/><text x="64" y="69.00" text-anchor="end">1,800</text>
+    <text x="75" y="303" text-anchor="middle">0</text>
+    <text x="119" y="303" text-anchor="middle">1</text>
+    <text x="163" y="303" text-anchor="middle">2</text>
+    <text x="207" y="303" text-anchor="middle">3</text>
+    <text x="251" y="303" text-anchor="middle">4</text>
+    <text x="295" y="303" text-anchor="middle">5</text>
+    <text x="339" y="303" text-anchor="middle">6</text>
+    <text x="383" y="303" text-anchor="middle">7</text>
+    <text x="427" y="303" text-anchor="middle">8</text>
+    <text x="471" y="303" text-anchor="middle">9</text>
+    <text x="515" y="303" text-anchor="middle">10</text>
+    <text x="559" y="303" text-anchor="middle">11</text>
+    <text x="603" y="303" text-anchor="middle">12</text>
+    <text x="339" y="326" text-anchor="middle">Blocks copied to B (forced)</text>
+    <path d="M75 253.10H603" stroke="#6b4c79" stroke-dasharray="6 4" stroke-width="2"/><text x="596" y="245.10" fill="#6b4c79" text-anchor="end">A: reuse 12 locally</text>
+    <polyline points="75,76.32 119,109.22 163,143.22 207,160.64 251,155.25 295,149.91 339,147.90 383,142.82 427,141.33 471,136.77 515,132.50 559,131.82 603,92.59" fill="none" stroke="#126b79" stroke-width="2"/>
+    <circle cx="75" cy="76.32" r="3" fill="#126b79"><title>B/0: 1763.494865 ms</title></circle>
+    <circle cx="119" cy="109.22" r="3" fill="#126b79"><title>B/1: 1657.364645 ms</title></circle>
+    <circle cx="163" cy="143.22" r="3" fill="#126b79"><title>B/2: 1547.671925 ms</title></circle>
+    <circle cx="207" cy="160.64" r="5" fill="#126b79"><title>B/3: 1491.481619 ms</title></circle>
+    <circle cx="251" cy="155.25" r="3" fill="#126b79"><title>B/4: 1508.866428 ms</title></circle>
+    <circle cx="295" cy="149.91" r="3" fill="#126b79"><title>B/5: 1526.090300 ms</title></circle>
+    <circle cx="339" cy="147.90" r="3" fill="#126b79"><title>B/6: 1532.587600 ms</title></circle>
+    <circle cx="383" cy="142.82" r="3" fill="#126b79"><title>B/7: 1548.977520 ms</title></circle>
+    <circle cx="427" cy="141.33" r="3" fill="#126b79"><title>B/8: 1553.761845 ms</title></circle>
+    <circle cx="471" cy="136.77" r="3" fill="#126b79"><title>B/9: 1568.499499 ms</title></circle>
+    <circle cx="515" cy="132.50" r="3" fill="#126b79"><title>B/10: 1582.271419 ms</title></circle>
+    <circle cx="559" cy="131.82" r="3" fill="#126b79"><title>B/11: 1584.466044 ms</title></circle>
+    <circle cx="603" cy="92.59" r="3" fill="#126b79"><title>B/12: 1711.011655 ms</title></circle>
+    <text x="199" y="180.64" fill="#126b79">Best on B: 3 blocks</text>
+  </g>
+</svg>

@@ -1,4 +1,6 @@
-//! S33 setup/receipt witness only. No scoring or focal service outcomes.
+//! S33 setup/receipt witness (default) and S34 forced-cut audit (--forced).
+#[path = "overlap/forced.rs"]
+mod forced;
 use kv_crossover::{
     BLOCK_TOKENS, TraceRequest,
     kv::BYTES_PER_TOKEN,
@@ -26,7 +28,12 @@ struct Registration {
     limits: Limits,
     grid: Grid,
     comparison: RunBudget,
+    criteria: Criteria,
     request: Vec<Row>,
+}
+#[derive(Deserialize)]
+struct Criteria {
+    forced_interior_benefit_ms: u64,
 }
 #[derive(Deserialize)]
 struct Limits {
@@ -38,9 +45,14 @@ struct Limits {
     prefill_chunk_tokens: usize,
     decode_batch_cap: usize,
     projected_phases_per_arrival: usize,
+    ttft_target_ms: u64,
+    tpot_target_ms: u64,
 }
 #[derive(Deserialize)]
 struct RunBudget {
+    reference_menu: CopyMenu,
+    compute_forecast: kv_crossover::router::ComputeForecast,
+    link_forecast: String,
     forced_reference_runs: usize,
     forced_branch_runs: usize,
     policy_runs: usize,
@@ -132,6 +144,40 @@ fn feed(r: &Registration, busy_input: usize) -> Result<Vec<Arrival>, String> {
         .collect()
 }
 
+fn setup_placement(
+    r: &Registration,
+    id: RequestId,
+    view: &RouterView,
+) -> Result<(WorkerId, Action), String> {
+    let worker = WorkerId::from(
+        r.request[id.0 - 1]
+            .force_worker
+            .ok_or("missing setup worker")?,
+    );
+    let action = if view.workers[worker as usize].cached_tokens > 0 {
+        Action::Wait
+    } else {
+        Action::Recompute
+    };
+    Ok((worker, action))
+}
+
+fn check_warmup(r: &Registration, feed: &[Arrival], emitted: &[usize]) -> Result<(), String> {
+    let g = &r.grid;
+    let completed: Vec<_> = feed[..g.probe_id - 1]
+        .iter()
+        .filter(|a| emitted[a.id.0] == a.request.output_length)
+        .map(|a| (a.id.0, emitted[a.id.0]))
+        .collect();
+    let mean = g.completed_output_mean_at_probe;
+    check(
+        completed == [(1, mean), (2, mean)]
+            && emitted[g.busy_id] == 0
+            && emitted[g.source_busy_id] == 0,
+        "unexpected completions or output before the probe",
+    )
+}
+
 fn start<'p>(
     r: &Registration,
     feed: &[Arrival],
@@ -146,37 +192,17 @@ fn start<'p>(
         profile,
         r.limits.kv_bytes_each,
     )?;
-    let mut emitted = vec![0; g.probe_id];
+    let mut emitted = vec![0; g.probe_id + 1];
     while let Some(event) = replay.step()? {
         match event {
             Event::Arrival(id) if id.0 == g.probe_id => {
-                let completed: Vec<_> = feed[..g.probe_id - 1]
-                    .iter()
-                    .filter(|a| emitted[a.id.0] == a.request.output_length)
-                    .map(|a| (a.id.0, emitted[a.id.0]))
-                    .collect();
-                let mean = g.completed_output_mean_at_probe;
-                check(
-                    completed == [(1, mean), (2, mean)]
-                        && emitted[g.busy_id] == 0
-                        && emitted[g.source_busy_id] == 0,
-                    "unexpected completions or output before the probe",
-                )?;
+                check_warmup(r, feed, &emitted)?;
                 let view = replay.router_view(id)?;
                 return Ok((replay, view, emitted[g.neighbor_id]));
             }
             Event::Arrival(id) => {
-                let worker = WorkerId::from(
-                    r.request[id.0 - 1]
-                        .force_worker
-                        .ok_or("missing setup worker")?,
-                );
                 let view = replay.router_view(id)?;
-                let action = if view.workers[worker as usize].cached_tokens > 0 {
-                    Action::Wait
-                } else {
-                    Action::Recompute
-                };
+                let (worker, action) = setup_placement(r, id, &view)?;
                 replay.place(worker, id, action)?;
             }
             Event::WorkDone(_, Phase::Decode(ids)) => {
@@ -428,10 +454,12 @@ fn sealed(path: &Path, sha: &str) -> Result<String, String> {
 
 fn run() -> Result<(), String> {
     let mut args = std::env::args_os().skip(1);
-    let path = args.next().unwrap_or_else(|| REGISTRATION.into());
+    let first = args.next();
+    let forced = first.as_deref().is_some_and(|arg| arg == "--forced");
+    let path = if forced { args.next() } else { first }.unwrap_or_else(|| REGISTRATION.into());
     check(
         args.next().is_none(),
-        "usage: check_overlap [registration.toml]",
+        "usage: check_overlap [--forced] [registration.toml]",
     )?;
     let registration = sealed(Path::new(&path), REGISTRATION_SHA)?;
     sealed(Path::new(PROTOCOL), PROTOCOL_SHA)?;
@@ -450,10 +478,14 @@ fn run() -> Result<(), String> {
     let root = Path::new(".");
     r.paper.read(root)?;
     let profile = Profile::load(&r.profile, root)?;
-    let witness = verify_grid(&r, &profile)?;
+    let audit = if forced {
+        forced::run(&r, &profile)?
+    } else {
+        verify_grid(&r, &profile)?
+    };
     std::io::stdout()
         .lock()
-        .write_all(&witness)
+        .write_all(&audit)
         .map_err(|e| e.to_string())
 }
 
@@ -461,7 +493,7 @@ fn main() -> std::process::ExitCode {
     match run() {
         Ok(()) => std::process::ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("overlap setup: {error}");
+            eprintln!("overlap study: {error}");
             std::process::ExitCode::FAILURE
         }
     }

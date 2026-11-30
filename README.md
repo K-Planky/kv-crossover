@@ -93,7 +93,11 @@ records what was verified, and walks through the evidence in five minutes.
 The optional [destination-overlap registration](experiments/overlap-v1.md)
 crosses real simulated destination work with link rate. The setup-only command
 checks the overlap regimes without measuring cut latency or routing outcomes.
-It does not change the primary reproduction or the experiments below.
+The [forced-cut results and rebuild command](experiments/overlap-forced-results.md)
+show where an interior cut beats both destination endpoints and what changed
+in the event ledger. This separate study has not run its paired policy
+comparison and does not change the primary reproduction or the experiments
+below.
 
 The [follow-up protocol v1](experiments/followup-v1.md) freezes a later-window
 replication and a separate prefix-budget experiment. Its `check-followup`

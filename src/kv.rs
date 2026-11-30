@@ -6,7 +6,7 @@ pub const BYTES_PER_TOKEN: u64 = 2 * 32 * 8 * 128 * 2;
 const BLOCK: u64 = BLOCK_TOKENS as u64;
 
 /// Include ancestry: the same hash after a divergence is not the same KV.
-#[derive(Clone, Debug, Hash, Eq, PartialEq, Ord, PartialOrd)]
+#[derive(Clone, Debug, Hash, Eq, PartialEq, Ord, PartialOrd, serde::Serialize)]
 pub struct BlockId(pub Vec<u64>);
 impl BlockId {
     pub fn prompt(r: &TraceRequest) -> Vec<Self> {

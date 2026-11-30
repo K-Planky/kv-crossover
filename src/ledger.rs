@@ -50,7 +50,7 @@ impl Outcome {
         })
     }
 }
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, serde::Serialize)]
 pub struct Ledger {
     rows: BTreeMap<RequestId, Outcome>,
     delivered_bytes: u128,

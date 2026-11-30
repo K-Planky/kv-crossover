@@ -38,12 +38,12 @@ pub mod prefix_oracle;
 mod prefix_plans_tests;
 #[cfg(test)]
 mod schedule_view_tests;
-#[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+#[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd, serde::Serialize)]
 pub enum Phase {
     Prefill { id: RequestId, new_tokens: usize },
     Decode(Vec<RequestId>),
 }
-#[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+#[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd, serde::Serialize)]
 pub enum Event {
     WorkDone(WorkerId, Phase),
     BlockReceived(WorkerId, BlockId),
