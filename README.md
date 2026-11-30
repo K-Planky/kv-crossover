@@ -90,6 +90,11 @@ records what was verified, and walks through the evidence in five minutes.
 
 ## Preregistered follow-up
 
+The optional [destination-overlap registration](experiments/overlap-v1.md)
+crosses real simulated destination work with link rate. The setup-only command
+checks the overlap regimes without measuring cut latency or routing outcomes.
+It does not change the primary reproduction or the experiments below.
+
 The [follow-up protocol v1](experiments/followup-v1.md) freezes a later-window
 replication and a separate prefix-budget experiment. Its `check-followup`
 command checks the opportunity diagnostic on the **original** windows only;

@@ -1,0 +1,131 @@
+# S33 registration. Protocol and interpretation: overlap-v1.md.
+version = 1
+base_revision = "da321c73d7a252c3aec7dd6551f6347345bcc857"
+output_root = "target/overlap-v1"
+
+[paper]
+path = "experiments/paper.toml"
+sha256 = "3a1544d0e3c3b8e96e63fa2687e6849a7a1bf226448d7038722f7974308c3352"
+
+[profile]
+path = "profiles/a100.csv"
+sha256 = "c06624ecb179468713ed9996744ab150396843f4e3deec8ef08cecd32428c10c"
+
+[limits]
+workers = 2
+kv_bytes_each = 51539607552
+context_tokens = 8192
+block_tokens = 512
+kv_bytes_per_token = 131072
+prefill_chunk_tokens = 128
+decode_batch_cap = 8
+projected_phases_per_arrival = 4096
+ttft_target_ms = 1000
+tpot_target_ms = 100
+
+[grid]
+# B's older job (ID 5) varies only in prompt length.
+destination_busy_input_tokens = [128, 1536, 4096]
+# 0.375, 0.5, 0.625, 0.875, 1.25 and the baseline 12.5 GiB/s.
+link_bytes_per_second = [402653184, 536870912, 671088640, 939524096, 1342177280, 13421772800]
+probe_id = 6
+neighbor_id = 3
+busy_id = 5
+source_busy_id = 4
+measure_ms = [5000, 7500]
+completed_output_mean_at_probe = 128
+
+[comparison]
+reference_menu = "longest"
+comparison_menu = "budgeted"
+compute_forecast = "scheduler-aware"
+link_forecast = "contention-aware"
+forced_reference_runs = 18
+forced_branch_runs = 252
+policy_runs = 36
+
+[criteria]
+forced_interior_benefit_ms = 20
+policy_partial_mean_probe_benefit_ms = 20
+policy_partial_mean_saved_bytes = 67108864
+policy_byte_path_max_partial_mean_probe_regression_ms = 5
+max_cell_probe_regression_ms = 20
+max_cell_neighbor_p95_gap_regression_ms = 5
+max_cell_neighbor_max_gap_regression_ms = 25
+min_cell_on_time_delta = 0
+max_new_incomplete_ids_per_cell = 0
+
+# Equal timestamps use table order. A/B are forced setup placements only.
+[[request]]
+id = 1
+at_ms = 0
+input = 6144
+output = 128
+family = 1
+force_worker = "A"
+
+[[request]]
+id = 2
+at_ms = 0
+input = 512
+output = 128
+family = 2
+force_worker = "B"
+
+[[request]]
+id = 3
+at_ms = 4900
+input = 512
+output = 384
+family = 2
+force_worker = "B"
+
+[[request]]
+id = 4
+at_ms = 4995
+input = 8064
+output = 1
+family = 3
+force_worker = "A"
+
+[[request]]
+id = 5
+at_ms = 4995
+output = 1
+family = 4
+force_worker = "B"
+
+[[request]]
+id = 6
+at_ms = 5000
+input = 6472
+output = 64
+family = 1
+
+[[request]]
+id = 7
+at_ms = 6250
+input = 6528
+output = 64
+family = 1
+
+[[request]]
+id = 8
+at_ms = 6375
+input = 1152
+output = 32
+family = 5
+
+[[request]]
+id = 9
+at_ms = 6750
+input = 6592
+output = 32
+family = 1
+
+[[request]]
+id = 10
+at_ms = 7000
+input = 512
+output = 64
+family = 2
