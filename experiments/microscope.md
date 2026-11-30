@@ -44,8 +44,8 @@ audited without rerunning anything.
 **Static fallback:** Save `hand.svg` and `trace.svg` before the demo. Show the
 hand costs and ask for a guess before opening `hand.svg`, then use `trace.svg`
 for the four trace alternatives. Both distinguish observed and predicted TTFT
-and include exact display values and new MiB. Use the decision card for the
-+10/+20 ms readiness/receipt comparison if scripting or the projector fails.
+and include exact display values and new MiB. Save the [100 ms callout](rehearsal.md#saved-callout-first-100-ms-of-the-a14-reference-branch)
+for the readiness/receipt comparison if scripting or the projector fails.
 
 ## Ask for another ID
 

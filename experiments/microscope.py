@@ -306,7 +306,7 @@ def fallback(branches):
     limit = steps * step
     left, right = 222, 690
     body = [f'<text x="18" y="30" font-size="22" font-weight="bold">{title}</text>',
-            '<text x="18" y="57">Bar = observed first token; diamond = serial forecast (both link estimates agree here).</text>',
+            '<text x="18" y="57">TTFT (ms): bar = observed; diamond = serial forecast (both link estimates agree here).</text>',
             '<text x="712" y="93" font-weight="bold">Observed / predicted (ms) · new MiB</text>']
     for i, b in enumerate(branches):
         y = 126 + i * 54
@@ -321,7 +321,7 @@ def fallback(branches):
              f'<text x="18" y="{y+50}">Fastest measured: {" / ".join(f"{b.worker}/{b.cut}" for b in branches if b.actual_ttft_ns == min(observed))}.</text>']
     if trace:
         ref = next(b for b in branches if b.reference)
-        note = (f"Same-history alternatives under nominal continuation. "
+        note = (f"Post-selected case under nominal continuation. "
                 f"Reference cohort: {ref.cohort_on_time}/{ref.cohort_offered} on time.")
     else:
         note = "Only B cuts are measured. A is still busy. The endpoints tie at 90 ms."

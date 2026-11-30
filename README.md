@@ -84,7 +84,9 @@ Open `target/microscope/index.html` without a server. Pick a prefix cut before
 revealing the forecasts and forced replay results, first for the four-block
 hand fixture and then for tool/agent request 1076. The build includes CSVs and
 static SVGs. See the [demo and audit guide](experiments/microscope.md) for the
-1280×720 rehearsal, fallback, and how to inspect another arrival.
+1280×720 rehearsal, fallback, and how to inspect another arrival. The
+[release rehearsal guide](experiments/rehearsal.md) links the full rebuild,
+records what was verified, and walks through the evidence in five minutes.
 
 ## Preregistered follow-up
 
