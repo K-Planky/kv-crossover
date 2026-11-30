@@ -74,6 +74,18 @@ At 12,800 MiB/s and 100 ms backlog, wait/copy/recompute take 110/70/100 ms
 idle and 110/130/100 ms contested. At 20 ms backlog waiting costs only 30 ms.
 The map gives one winner per sampled point, not a continuous boundary.
 
+## Offline decision microscope
+
+```sh
+python3 experiments/microscope.py target/microscope
+```
+
+Open `target/microscope/index.html` without a server. Pick a prefix cut before
+revealing the forecasts and forced replay results, first for the four-block
+hand fixture and then for tool/agent request 1076. The build includes CSVs and
+static SVGs. See the [demo and audit guide](experiments/microscope.md) for the
+1280×720 rehearsal, fallback, and how to inspect another arrival.
+
 ## Preregistered follow-up
 
 The [follow-up protocol v1](experiments/followup-v1.md) freezes a later-window

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KV crossover · Decision microscope</title>
+<style>
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body { margin: 0; background: #f2f6fa; color: #192b3e; font: 17px/1.4 system-ui, sans-serif }
+  header, main, footer { max-width: 1160px; margin: auto; padding: 0 24px }
+  header { padding-top: 23px; padding-bottom: 15px }
+  h1 { font-size: clamp(1.8rem, 4vw, 2.65rem); letter-spacing: -.035em; margin: 0 }
+  h2 { margin: .4rem 0; font-size: 1.55rem }
+  h3 { margin: .5rem 0 }
+  p { margin: .5rem 0 }
+  a { color: #154f98 }
+  a:hover { text-decoration-thickness: 2px }
+  :focus-visible { outline: 3px solid #175ab6; outline-offset: 4px }
+  button, select { font: inherit; padding: .4em .7em; border: 1px solid #677d94; border-radius: .4rem }
+  select { background: white; color: #192b3e }
+  button { background: #173d72; color: white; cursor: pointer }
+  button:disabled { background: #556677; cursor: default }
+  .tag { color: #17508c; font-weight: bold; font-size: .83rem; text-transform: uppercase; letter-spacing: .1em }
+  .panel { padding: 16px 22px; margin: 9px 0 16px; background: white; border: 1px solid #cbd7e2; border-radius: .7rem }
+  .prompt { font-size: 1.1rem }
+  .cache { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 13px 0 }
+  .cache > div, .cards > div { padding: 10px 13px; background: #eef4fa; border-radius: .5rem }
+  .blocks { display: flex; gap: 3px; margin: 5px 0; align-items: center; height: 24px }
+  .blocks i { flex: 0 1 23px; height: 22px; border: 1px dashed #516b85; border-radius: 3px }
+  .blocks .resident { background: #2b669f; border: 1px solid #2b669f }
+  .blocks .tail { flex: 0 1 12px; height: 16px }
+  .compact { margin: .4rem 0; font-size: .94rem }
+  fieldset { border: 0; padding: 0; margin: 1rem 0 .55rem }
+  legend { padding: 0; font-weight: bold }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; margin: .4rem 0 }
+  .choices label { padding: 6px 10px; border: 1px solid #a4b6c9; border-radius: .35rem; cursor: pointer }
+  .choices:focus-within label:has(:focus-visible) { outline: 2px solid #175ab6; outline-offset: 2px }
+  label:has(:checked) { background: #e1edfb }
+  input[type=radio] { accent-color: #1b529b }
+  .result-title { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between }
+  .result-title h2 { margin: 0 }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px }
+  .cards span, .cards strong { display: block }
+  .cards strong { font-size: 1.08rem; font-variant-numeric: tabular-nums; margin: .15em 0 }
+  .cards span { font-size: .91rem }
+  .plots { display: grid; gap: 6px }
+  .plots svg { width: 100%; height: auto; display: block }
+  footer { padding-bottom: 2rem; word-break: break-word; font-size: .9rem }
+  @media (max-width: 720px) {
+    body { font-size: 16px }
+    header, main, footer { padding-left: 12px; padding-right: 12px }
+    .panel { padding: 12px }
+    .cache, .cards { grid-template-columns: repeat(2, 1fr) }
+    .plots { overflow-x: auto }
+    .plots svg { min-width: 630px }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="tag">KV crossover · Offline exhibit</div>
+  <h1>How much of the prompt would you move?</h1>
+  <p>Choose a placement before revealing replayed alternatives. TTFT is time from arrival to the first emitted token.</p>
+  <label for="fixture">Evidence:</label>
+  <select id="fixture" disabled><option value="hand">Hand fixture · synthetic</option><option value="trace">Tool/agent 1076 · trace replay</option></select>
+</header>
+<main>
+  <p id="boot-error" class="panel" role="alert">Exhibit data or scripting is unavailable. Use the <a href="hand.svg">hand SVG</a>, <a href="trace.svg">trace SVG</a>, or <a href="branches.csv">branch CSV</a>. If those are missing, rebuild the bundle.</p>
+  <section class="scenario" data-case="hand" hidden>
+    <form class="panel">
+      <div class="tag">Hand fixture · constructed costs, not A100</div>
+      <h2>Pick a cut for request 3</h2>
+      <p class="prompt">One 2,176-token prompt: four full blocks and a 128-token tail.</p>
+      <div class="cache" aria-label="Prompt-prefix cache diagrams">
+        <div><b>Worker A · 4 of 4 blocks resident</b>
+          <div class="blocks" aria-hidden="true">@@HAND_A@@</div>
+          A’s running phase has 119 ms left.</div>
+        <div><b>Worker B · 0 of 4 blocks resident</b>
+          <div class="blocks" aria-hidden="true">@@HAND_B@@</div>
+          B’s running phase has 40 ms left.</div>
+      </div>
+      <p class="compact">Filled = resident prompt block; last small box = uncacheable tail. Each full block is 512 tokens / 64 MiB in this fixture.</p>
+      <p>The idle link sends one block per 20 ms and can copy while B is busy. Each block not copied adds 10 ms of prefill. The tail and first decode add a further 10 ms.</p>
+      <fieldset><legend>Which <em>measured cut on B</em> gives the earliest first token?</legend>
+        <div class="choices">@@HAND_RADIOS@@</div>
+      </fieldset>
+      <button type="submit">Commit guess and reveal</button>
+    </form>
+    <section class="panel reveal" hidden>
+      <div class="result-title"><h2 tabindex="-1">Hand fixture · forced results</h2><button class="reset" type="button">Guess again</button></div>
+      <p>Guess: <b class="guess"></b>. Fastest measured: <b>@@HAND_FASTEST@@</b>.</p>
+      <label>Compare a measured branch: <select class="compare"></select></label>
+      @@HAND_RESULTS@@
+      <p>Actual TTFT = max(40, 20<i>k</i>) + 10(4−<i>k</i>) + 10 ms. Two blocks fit entirely before B can start; a third costs 20 ms to save 10 ms. The two endpoints tie. The serial estimate counts the full 41 ms phase, not its 40 ms residual.</p>
+    </section>
+  </section>
+  <section class="scenario" data-case="trace" hidden>
+    <form class="panel">
+      <div class="tag">Trace replay · post-selected teaching case</div>
+      <h2>Pick a placement for tool/agent 1076</h2>
+      <p class="prompt">One 7,173-token prompt. Source tick 179,999 ms · reset clock 89,999 ms · original 1× A100 replay.</p>
+      <div class="cache" aria-label="Prompt-prefix cache diagrams">
+        <div><b>Worker A · 12 of 14 blocks resident</b>
+          <div class="blocks" aria-hidden="true">@@TRACE_A@@</div>
+          Recompute locally, or copy one or both missing blocks from B.</div>
+        <div><b>Worker B · 14 of 14 blocks resident</b>
+          <div class="blocks" aria-hidden="true">@@TRACE_B@@</div>
+          Wait for B to process the five-token tail and decode.</div>
+      </div>
+      <p class="compact">These diagrams show only 1076’s prefix, not the entire KV cache. The outlined tail is five tokens.</p>
+      <p>Both workers have work queued. Earlier in the same tick, 1061 started sending <b>two different blocks to B</b> (128 MiB still on the shared link). An A-bound copy cannot join them.</p>
+      <fieldset><legend>Which measured worker and total reuse cut gives the earliest first token?</legend>
+        <div class="choices">@@TRACE_RADIOS@@</div>
+      </fieldset>
+      <button type="submit">Commit guess and reveal</button>
+    </form>
+    <section class="panel reveal" hidden>
+      <div class="result-title"><h2 tabindex="-1">1076 · same-history simulated counterfactuals</h2><button class="reset" type="button">Guess again</button></div>
+      <p>Guess: <b class="guess"></b>. Fastest measured: <b>@@TRACE_FASTEST@@</b>.</p>
+      <label>Compare a measured branch: <select class="compare"></select></label>
+      @@TRACE_RESULTS@@
+      <p>The serial queue estimate is longer than either forecast of copy readiness, so both link forecasts give the same TTFT here. Each branch forces only this placement, then resumes nominal routing through drain. Later placements can change. These are simulated consequences, not production measurements.</p>
+    </section>
+  </section>
+  <section class="panel" id="evidence">
+    <h2>What the cohorts do (and don’t) show</h2>
+    <p><b>Trace replay · 1076:</b> one post-selected case in a 60 s reset window with 325 qualified arrivals. A completed request counts on time at ≤1,000 ms TTFT and, when applicable, ≤100 ms mean time per output gap (TPOT). Do not extrapolate from these branches.</p>
+    <p><b>Designed workload · A100 costs:</b> 288 v1 runs with nine measured arrivals each in 3 s. No strict interior selections among 2,592 evaluations. These are not the hand costs, and the same arrivals are evaluated in different arms.</p>
+    <p><b>Continuous trace replay · v1:</b> 2,920 conversation and 8,238 tool/agent arrivals over 26 fixed 60 s cohorts per trace. At scheduler-aware/aware, budgeted added 1 and 8 on-time arrivals respectively; neither gain reaches +0.1/s. Context filtering excludes many long prompts.</p>
+    <p><b>Registered counterfactuals · v1:</b> six reset cases, two measured local placements each, no remote cuts. Two nominal picks had positive first-token regret. This is a bounded placement sample, not the frequency of a phenomenon across the traces.</p>
+  </section>
+</main>
+<footer>
+  <p>Replay revision: <code>@@REVISION@@</code>. Branch and event CSVs include config and IDs.</p>
+  <p>Fallback files: <a href="hand.svg">hand SVG</a> · <a href="trace.svg">trace SVG</a> · <a href="branches.csv">branch CSV</a> · <a href="timeline.csv">event and forecast CSV</a>. Only these optional links need companion files; the exhibit itself works as a single HTML file.</p>
+</footer>
+<script>
+  (() => {
+    const fixture = document.getElementById('fixture');
+    const error = document.getElementById('boot-error');
+    const cases = new Map();
+    for (const section of document.querySelectorAll('.scenario')) {
+      const form = section.querySelector('form');
+      const reveal = section.querySelector('.reveal');
+      const choices = [...form.querySelectorAll('input[type=radio]')];
+      const results = new Map([...reveal.querySelectorAll('.branch')].map(b => [b.id, b]));
+      if (choices.length === 0 || choices.length !== results.size ||
+          new Set(choices.map(r => r.value)).size !== choices.length ||
+          choices.some(r => !results.has(r.value))) return;
+      const compare = reveal.querySelector('.compare');
+      const show = () => {
+        for (const [id, result] of results) result.hidden = id !== compare.value;
+      };
+      const reset = () => {
+        form.reset();
+        reveal.hidden = true;
+        for (const result of results.values()) result.hidden = true;
+        form.hidden = false;
+      };
+      for (const radio of choices) compare.add(new Option(radio.parentElement.textContent.trim(), radio.value));
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const guess = choices.find(r => r.checked);
+        if (!guess) return;
+        compare.value = guess.value;
+        reveal.querySelector('.guess').textContent = guess.parentElement.textContent.trim();
+        show();
+        form.hidden = true;
+        reveal.hidden = false;
+        reveal.querySelector('h2').focus({ preventScroll: true });
+        reveal.scrollIntoView({ block: 'start' });
+      });
+      compare.addEventListener('change', show);
+      reveal.querySelector('.reset').addEventListener('click', () => { reset(); choices[0].focus(); });
+      cases.set(section.dataset.case, { section, reset });
+    }
+    if (cases.size !== fixture.options.length || [...fixture.options].some(o => !cases.has(o.value))) return;
+    const switchCase = () => {
+      for (const [key, { section, reset }] of cases) {
+        reset();
+        section.hidden = key !== fixture.value;
+      }
+    };
+    fixture.addEventListener('change', switchCase);
+    switchCase();
+    fixture.disabled = false;
+    error.hidden = true;
+  })();
+</script>
+</body>
+</html>

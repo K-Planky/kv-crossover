@@ -17,6 +17,8 @@ const RATE: u64 = (64 << 20) * 50;
 pub struct MeasuredCut {
     pub ttft_ns: u64,
     pub delivered_bytes: u128,
+    /// Request 2's only token, relative to the probe's arrival.
+    pub neighbor_2_offset_ns: u64,
 }
 
 /// Run one forced cut on B from fresh state (zero means recompute).
@@ -43,15 +45,21 @@ pub fn score_menus(forecast: CopyForecast) -> Result<[(CopyMenu, Vec<ActionScore
 
 fn observe_first_token(mut replay: Replay<'_>, worker: WorkerId) -> Result<MeasuredCut, String> {
     let arrival_ns = replay.now_ns();
+    let mut neighbor_2_offset_ns = None;
     while let Some(event) = replay.step()? {
-        if let Event::WorkDone(dst, Phase::Decode(ids)) = event
-            && dst == worker
-            && ids.contains(&PROBE)
-        {
-            return Ok(MeasuredCut {
-                ttft_ns: replay.now_ns() - arrival_ns,
-                delivered_bytes: replay.delivered_bytes(),
-            });
+        if let Event::WorkDone(dst, Phase::Decode(ids)) = event {
+            let elapsed = replay.now_ns() - arrival_ns;
+            if ids.contains(&B_BUSY) {
+                neighbor_2_offset_ns = Some(elapsed);
+            }
+            if dst == worker && ids.contains(&PROBE) {
+                return Ok(MeasuredCut {
+                    ttft_ns: elapsed,
+                    delivered_bytes: replay.delivered_bytes(),
+                    neighbor_2_offset_ns: neighbor_2_offset_ns
+                        .ok_or("B's phase did not finish before the probe's first token")?,
+                });
+            }
         }
     }
     Err("drained without a first token".into())
@@ -125,6 +133,7 @@ mod tests {
             let result = measure(cut).unwrap();
             assert_eq!(result.ttft_ns, expected_ms * MS, "cut {cut}");
             assert_eq!(result.delivered_bytes, (cut as u128 * 64) << 20);
+            assert_eq!(result.neighbor_2_offset_ns, 40 * MS);
         }
     }
 

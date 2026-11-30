@@ -71,6 +71,9 @@ enum Command {
         /// Log predicted alternatives and choices for both menus and link forecasts.
         #[arg(long, conflicts_with = "cut")]
         scores: bool,
+        /// Include the already-running request 2's token time relative to the probe.
+        #[arg(long, conflicts_with = "scores")]
+        with_neighbor: bool,
     },
     /// Verify both pinned workloads and summarize input plus output lengths.
     Audit {
@@ -90,20 +93,31 @@ fn run(cli: Cli) -> Result<(), String> {
         Command::RunDesigned { config } => comparison::designed::matrix::run(&config),
         Command::Inspect(args) => comparison::inspect::run(args),
         Command::PrefixOracle { scores: true, .. } => log_prefix_scores(),
-        Command::PrefixOracle { cut, scores: false } => run_prefix_oracle(cut),
+        Command::PrefixOracle {
+            cut, with_neighbor, ..
+        } => run_prefix_oracle(cut, with_neighbor),
         Command::Audit { config } => audit::run(&config),
         Command::Prefix { path } => prefix(path),
     }
 }
 
-fn run_prefix_oracle(cut: Option<usize>) -> Result<(), String> {
+fn run_prefix_oracle(cut: Option<usize>, with_neighbor: bool) -> Result<(), String> {
     let cuts = cut.map_or(0..=prefix_oracle::SHARED_BLOCKS, |k| k..=k);
     let rows = cuts
         .map(|k| Ok((k, prefix_oracle::measure(k)?)))
         .collect::<Result<Vec<_>, String>>()?;
-    println!("prefix_blocks,ttft_ns,delivered_bytes");
+    let suffix = if with_neighbor {
+        ",neighbor_2_offset_ns"
+    } else {
+        ""
+    };
+    println!("prefix_blocks,ttft_ns,delivered_bytes{suffix}");
     for (k, row) in rows {
-        println!("{k},{},{}", row.ttft_ns, row.delivered_bytes);
+        print!("{k},{},{}", row.ttft_ns, row.delivered_bytes);
+        if with_neighbor {
+            print!(",{}", row.neighbor_2_offset_ns);
+        }
+        println!();
     }
     Ok(())
 }
