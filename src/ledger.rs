@@ -9,7 +9,7 @@ use std::{collections::BTreeMap, io::Write, num::NonZeroU64, ops::Range};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "snake_case")]
-enum Status {
+pub enum OutcomeStatus {
     Completed,
     Rejected,
     DecodeCapacityFailure,
@@ -17,7 +17,7 @@ enum Status {
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
 pub struct Outcome {
     placement: Option<(WorkerId, Action)>,
-    status: Status,
+    status: OutcomeStatus,
     arrival_ns: u64,
     first_ns: Option<u64>,
     last_ns: Option<u64>,
@@ -25,8 +25,23 @@ pub struct Outcome {
     contested: bool,
 }
 impl Outcome {
+    pub fn placement(&self) -> Option<(WorkerId, Action)> {
+        self.placement
+    }
+
+    pub fn status(&self) -> OutcomeStatus {
+        self.status
+    }
+
     pub fn ttft_ns(&self) -> Option<u64> {
         self.first_ns.map(|t| t - self.arrival_ns)
+    }
+
+    /// Measured time per output token, including partial responses with a gap.
+    pub fn tpot_ns(&self) -> Option<f64> {
+        (self.emitted > 1).then(|| {
+            (self.last_ns.unwrap() - self.first_ns.unwrap()) as f64 / (self.emitted - 1) as f64
+        })
     }
 
     fn misses_tpot(&self, target_ns: u64) -> bool {
@@ -37,7 +52,7 @@ impl Outcome {
     }
 
     pub fn on_time(&self, ttft_target_ns: u64, tpot_target_ns: u64) -> bool {
-        self.status == Status::Completed
+        self.status == OutcomeStatus::Completed
             && self.ttft_ns().is_some_and(|t| t <= ttft_target_ns)
             && !self.misses_tpot(tpot_target_ns)
     }
@@ -117,10 +132,10 @@ impl Ledger {
                         .filter(|&(w, a)| sampled.is_none() || view.offers(menu, w, a));
                     let status = if let Some((w, a)) = placement {
                         replay.place(w, id, a)?;
-                        Status::Completed
+                        OutcomeStatus::Completed
                     } else {
                         replay.reject_current(id);
-                        Status::Rejected
+                        OutcomeStatus::Rejected
                     };
                     rows.insert(
                         id,
@@ -144,13 +159,13 @@ impl Ledger {
                     }
                 }
                 Event::DecodeCapacityFailure(_, id) => {
-                    rows.get_mut(&id).unwrap().status = Status::DecodeCapacityFailure
+                    rows.get_mut(&id).unwrap().status = OutcomeStatus::DecodeCapacityFailure
                 }
                 _ => (),
             }
         }
         for (id, row) in &rows {
-            if row.status == Status::Completed
+            if row.status == OutcomeStatus::Completed
                 && row.emitted != replay.request(*id).unwrap().output_length
             {
                 return Err(format!(
@@ -264,7 +279,7 @@ impl Ledger {
             ttfts.extend(ttft);
             s.ttft_misses += usize::from(ttft.is_none_or(|t| t > ttft_target_ns));
             s.tpot_misses += usize::from(r.misses_tpot(tpot_target_ns));
-            s.incomplete += usize::from(r.status != Status::Completed);
+            s.incomplete += usize::from(r.status != OutcomeStatus::Completed);
             s.on_time += usize::from(r.on_time(ttft_target_ns, tpot_target_ns));
         }
         ttfts.sort_unstable();
@@ -310,7 +325,7 @@ mod tests {
                     id,
                     Outcome {
                         placement: Some((worker, Action::Transfer { prefix_blocks })),
-                        status: Status::Completed,
+                        status: OutcomeStatus::Completed,
                         arrival_ns,
                         first_ns: Some(arrival_ns + 1),
                         last_ns: Some(arrival_ns + 1),

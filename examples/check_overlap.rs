@@ -1,15 +1,22 @@
-//! S33 setup/receipt witness (default) and S34 forced-cut audit (--forced).
+//! S33 setup witness; S34 forced and S35 paired audits are opt-in.
 #[path = "overlap/forced.rs"]
 mod forced;
+#[path = "overlap/paired.rs"]
+mod paired;
+#[path = "overlap/replays.rs"]
+mod replays;
 use kv_crossover::{
     BLOCK_TOKENS, TraceRequest,
     kv::BYTES_PER_TOKEN,
     profile::{self, Profile},
     replay::{BlockId, Event, Phase, Replay, WorkerId},
-    router::{Action, CopyMenu, PROJECTED_PHASE_CAP, RouterView, WorkerActivity},
+    router::{
+        Action, ComputeForecast, CopyForecast, CopyMenu, PROJECTED_PHASE_CAP, RouterView,
+        WorkerActivity,
+    },
     workload::{Arrival, RequestId, VerifiedFile, sha256_hex},
 };
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::{fs, io::Write, num::NonZeroU64, path::Path};
 
 const REGISTRATION: &str = "experiments/overlap-v1.toml";
@@ -19,8 +26,7 @@ const PROTOCOL_SHA: &str = "31638113b57af5c756579f03f6bf574887ea8eb4bea134a64be3
 const NS_PER_MS: u64 = 1_000_000;
 const BLOCK_BYTES: u64 = BLOCK_TOKENS as u64 * BYTES_PER_TOKEN;
 
-// Read only setup inputs here. The digest also seals the analysis rules and
-// metadata, which the setup-only witness deliberately doesn't execute.
+// All modes read the same sealed inputs; only explicit outcome modes route the probe.
 #[derive(Deserialize)]
 struct Registration {
     paper: VerifiedFile,
@@ -34,6 +40,14 @@ struct Registration {
 #[derive(Deserialize)]
 struct Criteria {
     forced_interior_benefit_ms: u64,
+    policy_partial_mean_probe_benefit_ms: u64,
+    policy_partial_mean_saved_bytes: u64,
+    policy_byte_path_max_partial_mean_probe_regression_ms: u64,
+    max_cell_probe_regression_ms: u64,
+    max_cell_neighbor_p95_gap_regression_ms: u64,
+    max_cell_neighbor_max_gap_regression_ms: u64,
+    min_cell_on_time_delta: i64,
+    max_new_incomplete_ids_per_cell: usize,
 }
 #[derive(Deserialize)]
 struct Limits {
@@ -51,11 +65,24 @@ struct Limits {
 #[derive(Deserialize)]
 struct RunBudget {
     reference_menu: CopyMenu,
-    compute_forecast: kv_crossover::router::ComputeForecast,
+    comparison_menu: CopyMenu,
+    compute_forecast: ComputeForecast,
     link_forecast: String,
     forced_reference_runs: usize,
     forced_branch_runs: usize,
     policy_runs: usize,
+}
+impl RunBudget {
+    fn link_forecast(&self) -> Result<CopyForecast, String> {
+        check(
+            self.reference_menu == CopyMenu::Longest
+                && self.comparison_menu == CopyMenu::Budgeted
+                && self.compute_forecast == ComputeForecast::SchedulerAware
+                && self.link_forecast == "contention-aware",
+            "unregistered menu or forecast",
+        )?;
+        Ok(CopyForecast::ContentionAware)
+    }
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -308,8 +335,28 @@ fn check_probe(g: &Grid, view: &RouterView, blocks: usize) -> Result<(), String>
     )
 }
 
+#[derive(Serialize)]
+struct CutWitness {
+    cut_blocks: usize,
+    required_idle_link_tick_ns: u64,
+    witnessed_receipt_by_busy_end_ns: Option<u64>,
+}
+#[derive(Serialize)]
+struct Witness {
+    busy_prompt_tokens: usize,
+    rate_bytes_per_second: NonZeroU64,
+    neighbor_tokens_at_probe: usize,
+    neighbor_tokens_at_busy_end: usize,
+    reference_busy_end_ns: u64,
+    overlap_category: &'static str,
+    covered_b_cuts: usize,
+    longest_phase_bound: usize,
+    budgeted_phase_bound: usize,
+    cuts: Vec<CutWitness>,
+}
+
 fn verify_grid(r: &Registration, profile: &Profile) -> Result<Vec<u8>, String> {
-    let g = &r.grid;
+    let witnesses = witness_grid(r, profile)?;
     let mut out = csv::Writer::from_writer(Vec::new());
     out.write_record([
         "busy_prompt_tokens",
@@ -325,8 +372,32 @@ fn verify_grid(r: &Registration, profile: &Profile) -> Result<Vec<u8>, String> {
         "budgeted_phase_bound",
     ])
     .map_err(|e| e.to_string())?;
+    for w in witnesses {
+        for c in w.cuts {
+            out.serialize((
+                w.busy_prompt_tokens,
+                w.rate_bytes_per_second,
+                w.neighbor_tokens_at_probe,
+                w.neighbor_tokens_at_busy_end,
+                w.reference_busy_end_ns,
+                c.cut_blocks,
+                c.required_idle_link_tick_ns,
+                c.witnessed_receipt_by_busy_end_ns,
+                w.overlap_category,
+                w.longest_phase_bound,
+                w.budgeted_phase_bound,
+            ))
+            .map_err(|e| e.to_string())?;
+        }
+    }
+    out.into_inner().map_err(|e| e.to_string())
+}
+
+fn witness_grid(r: &Registration, profile: &Profile) -> Result<Vec<Witness>, String> {
+    let g = &r.grid;
     let mut regimes = [false; 3];
-    let (mut cells, mut branches, mut previous_busy) = (0, 0, 0);
+    let (mut branches, mut previous_busy) = (0, 0);
+    let mut cells = Vec::new();
     let mut matched = None;
     for &busy_input in &g.destination_busy_input_tokens {
         let feed = feed(r, busy_input)?;
@@ -389,6 +460,7 @@ fn verify_grid(r: &Registration, profile: &Profile) -> Result<Vec<u8>, String> {
                 (1, "some")
             };
             regimes[regime] = true;
+            let mut cuts = Vec::new();
             for k in 1..=blocks.len() {
                 let required = idle_tick(k);
                 // No exact ties in this grid. Never step past the marker to
@@ -409,22 +481,24 @@ fn verify_grid(r: &Registration, profile: &Profile) -> Result<Vec<u8>, String> {
                         "B input {busy_input}, rate {rate}, cut {k}: receipt/busy witness disagrees with idle-link clock"
                     ),
                 )?;
-                out.serialize((
-                    busy_input,
-                    rate,
-                    emitted,
-                    neighbor_at_end,
-                    end,
-                    k,
-                    required,
-                    receipt,
-                    label,
-                    longest,
-                    budgeted,
-                ))
-                .map_err(|e| e.to_string())?;
+                cuts.push(CutWitness {
+                    cut_blocks: k,
+                    required_idle_link_tick_ns: required,
+                    witnessed_receipt_by_busy_end_ns: receipt,
+                });
             }
-            cells += 1;
+            cells.push(Witness {
+                busy_prompt_tokens: busy_input,
+                rate_bytes_per_second: rate,
+                neighbor_tokens_at_probe: emitted,
+                neighbor_tokens_at_busy_end: neighbor_at_end,
+                reference_busy_end_ns: end,
+                overlap_category: label,
+                covered_b_cuts: covered,
+                longest_phase_bound: longest,
+                budgeted_phase_bound: budgeted,
+                cuts,
+            });
             branches += blocks.len() + 2;
         }
         previous_busy = row_busy.ok_or("missing busy row")?;
@@ -433,11 +507,11 @@ fn verify_grid(r: &Registration, profile: &Profile) -> Result<Vec<u8>, String> {
     check(
         regimes == [true; 3]
             && branches == budget.forced_branch_runs
-            && cells == budget.forced_reference_runs
-            && cells * 2 == budget.policy_runs,
+            && cells.len() == budget.forced_reference_runs
+            && cells.len() * 2 == budget.policy_runs,
         "missing overlap control or mismatched run budget",
     )?;
-    out.into_inner().map_err(|e| e.to_string())
+    Ok(cells)
 }
 
 fn sealed(path: &Path, sha: &str) -> Result<String, String> {
@@ -455,11 +529,17 @@ fn sealed(path: &Path, sha: &str) -> Result<String, String> {
 fn run() -> Result<(), String> {
     let mut args = std::env::args_os().skip(1);
     let first = args.next();
-    let forced = first.as_deref().is_some_and(|arg| arg == "--forced");
-    let path = if forced { args.next() } else { first }.unwrap_or_else(|| REGISTRATION.into());
+    type Audit = fn(&Registration, &Profile) -> Result<Vec<u8>, String>;
+    let mode: Option<Audit> = match first.as_deref().and_then(|arg| arg.to_str()) {
+        Some("--forced") => Some(forced::run),
+        Some("--paired") => Some(paired::run),
+        _ => None,
+    };
+    let path =
+        if mode.is_some() { args.next() } else { first }.unwrap_or_else(|| REGISTRATION.into());
     check(
         args.next().is_none(),
-        "usage: check_overlap [--forced] [registration.toml]",
+        "usage: check_overlap [--forced | --paired] [registration.toml]",
     )?;
     let registration = sealed(Path::new(&path), REGISTRATION_SHA)?;
     sealed(Path::new(PROTOCOL), PROTOCOL_SHA)?;
@@ -478,11 +558,7 @@ fn run() -> Result<(), String> {
     let root = Path::new(".");
     r.paper.read(root)?;
     let profile = Profile::load(&r.profile, root)?;
-    let audit = if forced {
-        forced::run(&r, &profile)?
-    } else {
-        verify_grid(&r, &profile)?
-    };
+    let audit = mode.unwrap_or(verify_grid)(&r, &profile)?;
     std::io::stdout()
         .lock()
         .write_all(&audit)

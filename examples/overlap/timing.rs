@@ -1,5 +1,5 @@
 //! Reconstruct actual dispatch and service from completion events and profile costs.
-use super::{Branch, Grid, Placement, Run, TimedEvent, check};
+use super::{Branch, Grid, Placement, Run, check, delta};
 use kv_crossover::{
     BLOCK_TOKENS,
     profile::Profile,
@@ -8,36 +8,6 @@ use kv_crossover::{
 };
 use serde::Serialize;
 use std::collections::BTreeSet;
-
-#[derive(Serialize)]
-pub(super) struct Gaps {
-    count: usize,
-    p95_ns: Option<u64>,
-    max_ns: Option<u64>,
-}
-fn gap_summary(ticks: &[u64]) -> Gaps {
-    let mut gaps: Vec<_> = ticks.windows(2).map(|t| t[1] - t[0]).collect();
-    gaps.sort_unstable();
-    let count = gaps.len();
-    Gaps {
-        count,
-        p95_ns: (count * 95).div_ceil(100).checked_sub(1).map(|i| gaps[i]),
-        max_ns: gaps.last().copied(),
-    }
-}
-pub(super) fn token_ticks(events: &[TimedEvent], id: usize) -> Vec<u64> {
-    events
-        .iter()
-        .filter_map(|(ns, e)| match e {
-            Event::WorkDone(_, Phase::Decode(ids)) if ids.contains(&RequestId(id)) => Some(*ns),
-            _ => None,
-        })
-        .collect()
-}
-pub(super) fn gaps(run: &Run, id: usize, probe_tick: u64) -> Gaps {
-    let ticks = token_ticks(&run.events, id);
-    gap_summary(&ticks[ticks.partition_point(|t| *t < probe_tick)..])
-}
 
 #[derive(Default, Serialize)]
 struct ServiceToFirstToken {
@@ -204,10 +174,6 @@ pub(super) fn measure(
     })
 }
 
-pub(super) fn delta(value: Option<u64>, base: Option<u64>) -> Option<i128> {
-    value.zip(base).map(|(a, b)| i128::from(a) - i128::from(b))
-}
-
 #[derive(Serialize)]
 pub(super) struct TimingDelta {
     from_b_cut: usize,
@@ -266,22 +232,5 @@ impl TimingDelta {
                     || b.other_decode_ns != 0
             }),
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn gap_summary_keeps_missing_and_uses_nearest_rank() {
-        assert_eq!(gap_summary(&[1]).p95_ns, None);
-        let mut ticks: Vec<_> = (0..20).collect();
-        ticks.extend([28, 48]);
-        let gaps = gap_summary(&ticks);
-        assert_eq!(
-            (gaps.count, gaps.p95_ns, gaps.max_ns),
-            (21, Some(9), Some(20))
-        );
     }
 }

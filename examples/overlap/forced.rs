@@ -3,202 +3,18 @@
 mod timing;
 
 use super::{
-    BLOCK_BYTES, BLOCK_TOKENS, Grid, NS_PER_MS, Registration, check, check_probe, check_warmup,
-    feed, setup_placement,
+    BLOCK_BYTES, Grid, NS_PER_MS, Registration, check, check_probe, check_warmup, feed,
+    replays::{Cell, Gaps, Placement, Run, TimedEvent, delta, gaps, legal_placements, token_ticks},
 };
 use kv_crossover::{
-    ledger::Ledger,
     profile::Profile,
-    replay::{BlockId, Event, Phase, Replay, WorkerId},
-    router::{Action, ComputeForecast, CopyForecast, CopyMenu, RouterView},
-    workload::{Arrival, RequestId},
+    replay::{BlockId, Event, Phase, WorkerId},
+    router::Action,
+    workload::RequestId,
 };
 use serde::Serialize;
 use std::{collections::BTreeSet, num::NonZeroU64};
-use timing::{Gaps, Timing, TimingDelta, delta, gaps};
-
-type TimedEvent = (u64, Event);
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
-struct Placement {
-    worker: WorkerId,
-    action: Action,
-    prefix_blocks: usize,
-}
-impl Placement {
-    fn local(view: &RouterView, worker: WorkerId, action: Action) -> Self {
-        Self {
-            worker,
-            action,
-            prefix_blocks: view.workers[worker as usize].cached_tokens / BLOCK_TOKENS,
-        }
-    }
-}
-
-fn legal_placements(view: &RouterView) -> Vec<Placement> {
-    let mut placements = Vec::new();
-    for worker in [WorkerId::A, WorkerId::B] {
-        let w = &view.workers[worker as usize];
-        if w.can_admit_local {
-            placements.push(Placement::local(
-                view,
-                worker,
-                if w.cached_tokens > 0 {
-                    Action::Wait
-                } else {
-                    Action::Recompute
-                },
-            ));
-        }
-        placements.extend(w.copy_plans(CopyMenu::Budgeted).iter().map(|p| Placement {
-            worker,
-            action: Action::Transfer {
-                prefix_blocks: p.prefix_blocks,
-            },
-            prefix_blocks: p.prefix_blocks,
-        }));
-    }
-    placements
-}
-
-#[derive(PartialEq, Eq, Serialize)]
-struct Decision {
-    id: RequestId,
-    placement: Option<Placement>,
-    // Absent for setup and a forced probe, which do not invoke the scorer.
-    projected_phases: Option<usize>,
-    fell_back_to_serial: Option<bool>,
-}
-#[derive(Serialize)]
-struct Run {
-    decisions: Vec<Decision>,
-    ledger: Ledger,
-    events: Vec<TimedEvent>,
-    #[serde(skip)]
-    probe_view: RouterView,
-    #[serde(skip)]
-    history_len: usize,
-}
-impl Run {
-    fn history(&self) -> &[TimedEvent] {
-        &self.events[..self.history_len]
-    }
-    fn after_probe(&self) -> &[TimedEvent] {
-        &self.events[self.history_len..]
-    }
-    fn decision(&self, id: usize) -> &Decision {
-        &self.decisions[id - 1]
-    }
-    fn on_time(&self, id: usize, limits: &super::Limits) -> bool {
-        self.ledger.outcome(RequestId(id)).is_some_and(|row| {
-            row.on_time(
-                limits.ttft_target_ms * NS_PER_MS,
-                limits.tpot_target_ms * NS_PER_MS,
-            )
-        })
-    }
-    fn ttft(&self, id: usize) -> Option<u64> {
-        self.ledger
-            .outcome(RequestId(id))
-            .and_then(|row| row.ttft_ns())
-    }
-}
-
-struct Cell<'a> {
-    registration: &'a Registration,
-    arrivals: &'a [Arrival],
-    rate: NonZeroU64,
-    profile: &'a Profile,
-    link_forecast: CopyForecast,
-}
-impl Cell<'_> {
-    fn replay(&self, force: Option<Placement>) -> Result<Run, String> {
-        let r = self.registration;
-        let g = &r.grid;
-        let reference = &r.comparison;
-        let mut decisions = Vec::new();
-        let mut events = Vec::new();
-        let mut probe_view = None;
-        // Keep the same longest-menu ledger diagnostics at every arrival in
-        // every run. Only the single override uses the wider feasibility view.
-        let ledger = Ledger::drain_observed(
-            Replay::new(
-                self.arrivals.to_vec(),
-                self.rate,
-                self.profile,
-                r.limits.kv_bytes_each,
-            )?,
-            |id, view| {
-                check(
-                    id.0 == decisions.len() + 1,
-                    "registered arrival order changed",
-                )?;
-                let mut projected_phases = None;
-                let mut fell_back_to_serial = None;
-                if id.0 == g.probe_id {
-                    probe_view = Some(view.clone());
-                }
-                let placement = if id.0 < g.probe_id {
-                    let (worker, action) = setup_placement(r, id, view)?;
-                    Some(Placement::local(view, worker, action))
-                } else if let Some(forced) = force.filter(|_| id.0 == g.probe_id) {
-                    check(
-                        legal_placements(view).contains(&forced),
-                        &format!("illegal forced placement {forced:?}"),
-                    )?;
-                    Some(forced)
-                } else {
-                    let forecast = view.forecast_actions(
-                        self.profile,
-                        reference.reference_menu,
-                        self.link_forecast,
-                        reference.compute_forecast,
-                    )?;
-                    projected_phases = Some(forecast.projected_phases);
-                    fell_back_to_serial = Some(forecast.fell_back_to_serial);
-                    forecast.winner().map(|s| Placement {
-                        worker: s.worker,
-                        action: s.action,
-                        prefix_blocks: s.total_prefix_blocks,
-                    })
-                };
-                decisions.push(Decision {
-                    id,
-                    placement,
-                    projected_phases,
-                    fell_back_to_serial,
-                });
-                Ok(placement.map(|p| (p.worker, p.action)))
-            },
-            |at, event| events.push((at, event.clone())),
-        )?;
-        let history_len = events
-            .iter()
-            .position(|(_, event)| *event == Event::Arrival(RequestId(g.probe_id)))
-            .ok_or("missing probe arrival")?
-            + 1;
-        check(
-            decisions.len() == self.arrivals.len(),
-            "missing registered arrival(s) at drain",
-        )?;
-        let bytes = events
-            .iter()
-            .filter(|(_, e)| matches!(e, Event::BlockReceived(..)))
-            .count() as u128
-            * u128::from(BLOCK_BYTES);
-        check(
-            bytes == ledger.delivered_bytes(),
-            "receipt bytes do not match ledger",
-        )?;
-        Ok(Run {
-            decisions,
-            ledger,
-            events,
-            probe_view: probe_view.ok_or("missing probe view")?,
-            history_len,
-        })
-    }
-}
+use timing::{Timing, TimingDelta};
 
 #[derive(Serialize)]
 struct Branch {
@@ -351,7 +167,8 @@ fn receipts(run: &Run, blocks: &[BlockId]) -> Result<Option<u64>, String> {
 fn measure_cell(cell: &Cell<'_>, busy_prompt_tokens: usize) -> Result<CellAudit, String> {
     let r = cell.registration;
     let g = &r.grid;
-    let reference = cell.replay(None)?;
+    let menu = r.comparison.reference_menu;
+    let reference = cell.replay(menu, None)?;
     let probe = &cell.arrivals[g.probe_id - 1].request;
     let blocks = BlockId::prompt(probe);
     let view = &reference.probe_view;
@@ -370,7 +187,7 @@ fn measure_cell(cell: &Cell<'_>, busy_prompt_tokens: usize) -> Result<CellAudit,
     let mut verified_reference = None;
     for forced in legal_placements(view) {
         let run = cell
-            .replay(Some(forced))
+            .replay(menu, Some(forced))
             .map_err(|e| format!("{forced:?}: {e}"))?;
         if check_branch(&reference, &run, g.probe_id, forced)? {
             verified_reference = Some(forced);
@@ -381,8 +198,7 @@ fn measure_cell(cell: &Cell<'_>, busy_prompt_tokens: usize) -> Result<CellAudit,
         verified_reference.ok_or("reference did not accept a verified legal placement")?;
     let local = &runs[1].1; // check_probe guarantees A local, B cold, then ascending B transfers.
     let (busy_event, busy_end) = marker(local, g)?;
-    let busy_neighbor_steps =
-        timing::token_ticks(&local.events[..=busy_event], g.neighbor_id).len();
+    let busy_neighbor_steps = token_ticks(&local.events[..=busy_event], g.neighbor_id).len();
     check(
         probe_tick < busy_end
             && busy_end < cell.arrivals[g.probe_id].request.arrival_ms * NS_PER_MS
@@ -507,15 +323,7 @@ fn measure_cell(cell: &Cell<'_>, busy_prompt_tokens: usize) -> Result<CellAudit,
 
 pub(super) fn run(r: &Registration, profile: &Profile) -> Result<Vec<u8>, String> {
     let comparison = &r.comparison;
-    let link_forecast = match comparison.link_forecast.as_str() {
-        "contention-aware" => CopyForecast::ContentionAware,
-        other => return Err(format!("unregistered reference link forecast: {other}")),
-    };
-    check(
-        comparison.reference_menu == CopyMenu::Longest
-            && comparison.compute_forecast == ComputeForecast::SchedulerAware,
-        "unregistered reference menu or compute forecast",
-    )?;
+    let link_forecast = comparison.link_forecast()?;
     let mut cells = Vec::new();
     let mut regimes = BTreeSet::new();
     let mut common_setup = None;
@@ -632,7 +440,7 @@ mod tests {
             arrivals: &arrivals,
             rate: NonZeroU64::new(536_870_912).unwrap(),
             profile: &profile,
-            link_forecast: CopyForecast::ContentionAware,
+            link_forecast: r.comparison.link_forecast().unwrap(),
         };
         let audit = measure_cell(&cell, 1536).unwrap();
         assert_eq!(audit.reference_busy_end_ns, 5_322_929_683);

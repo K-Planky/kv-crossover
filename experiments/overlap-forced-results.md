@@ -6,8 +6,8 @@ other partial-overlap cells favored the longest B cut. **No interior cut
 was fastest across both workers.** In all four B-only interior wins, reusing all 12
 blocks on A was faster still. This is evidence about forced placements in
 simulated states under the [frozen continuation](overlap-v1.md#s34-forced-branches-and-reference),
-not evidence of policy gain or trace prevalence. The paired policy comparison
-has not been run.
+not evidence of policy gain or trace prevalence. The separate
+[paired policy comparison](overlap-paired-results.md) reports the closed-loop tie.
 
 ## Reproduce and inspect
 

@@ -95,9 +95,10 @@ crosses real simulated destination work with link rate. The setup-only command
 checks the overlap regimes without measuring cut latency or routing outcomes.
 The [forced-cut results and rebuild command](experiments/overlap-forced-results.md)
 show where an interior cut beats both destination endpoints and what changed
-in the event ledger. This separate study has not run its paired policy
-comparison and does not change the primary reproduction or the experiments
-below.
+in the event ledger. The [paired policy results](experiments/overlap-paired-results.md)
+show why that destination-only win did not translate to a routing benefit:
+the two menus chose the same placements in all 18 cells. This separate
+study does not change the primary reproduction or the experiments below.
 
 The [follow-up protocol v1](experiments/followup-v1.md) freezes a later-window
 replication and a separate prefix-budget experiment. Its `check-followup`
