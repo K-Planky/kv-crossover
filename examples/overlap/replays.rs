@@ -1,9 +1,9 @@
 //! Shared execution and event analysis for the overlap audits.
-use super::{BLOCK_BYTES, BLOCK_TOKENS, NS_PER_MS, Registration, check, setup_placement};
+use super::{BLOCK_BYTES, BLOCK_TOKENS, Grid, NS_PER_MS, Registration, check, setup_placement};
 use kv_crossover::{
     ledger::Ledger,
     profile::Profile,
-    replay::{Event, Phase, Replay, WorkerId},
+    replay::{BlockId, Event, Phase, Replay, WorkerId},
     router::{Action, CopyForecast, CopyMenu, DecisionForecast, RouterView},
     workload::{Arrival, RequestId},
 };
@@ -63,6 +63,22 @@ pub(super) struct Decision {
     fell_back_to_serial: Option<bool>,
 }
 #[derive(Serialize)]
+pub(super) struct JoinedBatch {
+    destination: WorkerId,
+    blocks: Vec<BlockId>,
+    remaining_bytes: u64,
+}
+
+#[derive(Serialize)]
+pub(super) struct CopyAtArrival {
+    pub(super) id: RequestId,
+    at_ns: u64,
+    destination: WorkerId,
+    pub(super) new_bytes: u64,
+    pub(super) joined: Vec<JoinedBatch>,
+}
+
+#[derive(Serialize)]
 pub(super) struct Run {
     pub(super) decisions: Vec<Decision>,
     pub(super) ledger: Ledger,
@@ -73,6 +89,8 @@ pub(super) struct Run {
     pub(super) probe_view: RouterView,
     #[serde(skip)]
     pub(super) history_len: usize,
+    #[serde(skip)]
+    pub(super) copies: Vec<CopyAtArrival>,
 }
 impl Run {
     pub(super) fn history(&self) -> &[TimedEvent] {
@@ -101,7 +119,10 @@ impl Run {
 
 pub(super) struct Cell<'a> {
     pub(super) registration: &'a Registration,
+    pub(super) grid: &'a Grid,
     pub(super) arrivals: &'a [Arrival],
+    // Source-queue runs use the setup witness's ID-mapped feed and workers.
+    pub(super) setup_workers: Option<&'a [WorkerId]>,
     pub(super) rate: NonZeroU64,
     pub(super) profile: &'a Profile,
     pub(super) link_forecast: CopyForecast,
@@ -109,8 +130,9 @@ pub(super) struct Cell<'a> {
 impl Cell<'_> {
     pub(super) fn replay(&self, menu: CopyMenu, force: Option<Placement>) -> Result<Run, String> {
         let r = self.registration;
-        let g = &r.grid;
+        let g = self.grid;
         let reference = &r.comparison;
+        let mut copies = Vec::new();
         let mut decisions = Vec::new();
         let mut events = Vec::new();
         let mut forecasts = Vec::new();
@@ -135,7 +157,17 @@ impl Cell<'_> {
                     probe_view = Some(view.clone());
                 }
                 let placement = if id.0 < g.probe_id {
-                    let (worker, action) = setup_placement(r, id, view)?;
+                    let (worker, action) = if let Some(workers) = self.setup_workers {
+                        let worker = *workers.get(id.0 - 1).ok_or("missing mapped setup worker")?;
+                        let action = if view.workers[worker as usize].cached_tokens > 0 {
+                            Action::Wait
+                        } else {
+                            Action::Recompute
+                        };
+                        (worker, action)
+                    } else {
+                        setup_placement(r, id, view)?
+                    };
                     Some(Placement::local(view, worker, action))
                 } else if let Some(forced) = force.filter(|_| id.0 == g.probe_id) {
                     check(
@@ -158,6 +190,36 @@ impl Cell<'_> {
                     scored = Some(forecast);
                     winner
                 };
+                if let Some(Placement {
+                    worker,
+                    action: Action::Transfer { prefix_blocks },
+                    ..
+                }) = placement
+                {
+                    let plan = view.workers[worker as usize]
+                        .copy_plans(CopyMenu::Budgeted)
+                        .iter()
+                        .find(|p| p.prefix_blocks == prefix_blocks)
+                        .ok_or("selected transfer missing from arrival view")?;
+                    copies.push(CopyAtArrival {
+                        id,
+                        at_ns: view.observed_at_ns,
+                        destination: worker,
+                        new_bytes: plan.new_bytes,
+                        joined: plan
+                            .joined_batches
+                            .iter()
+                            .map(|&i| {
+                                let batch = &view.transfers[i];
+                                JoinedBatch {
+                                    destination: batch.destination,
+                                    blocks: batch.blocks.clone(),
+                                    remaining_bytes: batch.remaining_bytes,
+                                }
+                            })
+                            .collect(),
+                    });
+                }
                 decisions.push(Decision {
                     id,
                     placement,
@@ -194,6 +256,7 @@ impl Cell<'_> {
             forecasts,
             probe_view: probe_view.ok_or("missing probe view")?,
             history_len,
+            copies,
         })
     }
 }

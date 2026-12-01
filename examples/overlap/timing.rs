@@ -33,7 +33,7 @@ impl ServiceToFirstToken {
 
 #[derive(Serialize)]
 pub(super) struct Timing {
-    blocks_ready_ns: u64,
+    pub(super) blocks_ready_ns: u64,
     first_prefill_dispatch_ns: Option<u64>,
     first_token_ns: Option<u64>,
     // B only; reference busy end is a control, not the alternative's dispatch.

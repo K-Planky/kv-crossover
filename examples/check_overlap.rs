@@ -1,10 +1,14 @@
-//! S33 setup witness; S34 forced and S35 paired audits are opt-in.
+//! Destination-overlap audits and the source-queue forced replay.
 #[path = "overlap/forced.rs"]
 mod forced;
 #[path = "overlap/paired.rs"]
 mod paired;
 #[path = "overlap/replays.rs"]
 mod replays;
+#[path = "overlap_source/setup.rs"]
+mod setup;
+#[path = "overlap_source/forced.rs"]
+mod source_forced;
 use kv_crossover::{
     BLOCK_TOKENS, TraceRequest,
     kv::BYTES_PER_TOKEN,
@@ -84,7 +88,7 @@ impl RunBudget {
         Ok(CopyForecast::ContentionAware)
     }
 }
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Grid {
     destination_busy_input_tokens: Vec<usize>,
@@ -189,8 +193,7 @@ fn setup_placement(
     Ok((worker, action))
 }
 
-fn check_warmup(r: &Registration, feed: &[Arrival], emitted: &[usize]) -> Result<(), String> {
-    let g = &r.grid;
+fn check_warmup(g: &Grid, feed: &[Arrival], emitted: &[usize]) -> Result<(), String> {
     let completed: Vec<_> = feed[..g.probe_id - 1]
         .iter()
         .filter(|a| emitted[a.id.0] == a.request.output_length)
@@ -223,7 +226,7 @@ fn start<'p>(
     while let Some(event) = replay.step()? {
         match event {
             Event::Arrival(id) if id.0 == g.probe_id => {
-                check_warmup(r, feed, &emitted)?;
+                check_warmup(g, feed, &emitted)?;
                 let view = replay.router_view(id)?;
                 return Ok((replay, view, emitted[g.neighbor_id]));
             }
@@ -532,6 +535,7 @@ fn run() -> Result<(), String> {
     type Audit = fn(&Registration, &Profile) -> Result<Vec<u8>, String>;
     let mode: Option<Audit> = match first.as_deref().and_then(|arg| arg.to_str()) {
         Some("--forced") => Some(forced::run),
+        Some("--source-forced") => Some(source_forced::run),
         Some("--paired") => Some(paired::run),
         _ => None,
     };
@@ -539,7 +543,7 @@ fn run() -> Result<(), String> {
         if mode.is_some() { args.next() } else { first }.unwrap_or_else(|| REGISTRATION.into());
     check(
         args.next().is_none(),
-        "usage: check_overlap [--forced | --paired] [registration.toml]",
+        "usage: check_overlap [--forced | --paired | --source-forced] [destination-registration.toml]",
     )?;
     let registration = sealed(Path::new(&path), REGISTRATION_SHA)?;
     sealed(Path::new(PROTOCOL), PROTOCOL_SHA)?;

@@ -9,7 +9,7 @@ use super::{
 use kv_crossover::{
     profile::Profile,
     replay::{BlockId, Event, Phase, WorkerId},
-    router::Action,
+    router::{Action, RouterView},
     workload::RequestId,
 };
 use serde::Serialize;
@@ -17,19 +17,24 @@ use std::{collections::BTreeSet, num::NonZeroU64};
 use timing::{Timing, TimingDelta};
 
 #[derive(Serialize)]
-struct Branch {
-    forced: Placement,
-    run: Run,
+pub(super) struct Branch {
+    pub(super) forced: Placement,
+    pub(super) run: Run,
     timing: Timing,
-    focal_ttft_ns: Option<u64>,
+    pub(super) focal_ttft_ns: Option<u64>,
     rank_by_ttft: Option<usize>,
     focal_received_bytes: u64,
     // For positive B cuts only; do not confuse idle-link readiness with
     // actual receipt after additional arrivals can launch copies.
-    idle_link_tick_ns: Option<u64>,
+    pub(super) idle_link_tick_ns: Option<u64>,
     covered_by_busy_end: Option<bool>,
     neighbor_gaps: Gaps,
     outcomes_vs_reference: Vec<OutcomeDelta>,
+}
+impl Branch {
+    pub(super) fn focal_receipt_ns(&self) -> Option<u64> {
+        self.idle_link_tick_ns.map(|_| self.timing.blocks_ready_ns)
+    }
 }
 #[derive(Serialize)]
 struct OutcomeDelta {
@@ -39,13 +44,13 @@ struct OutcomeDelta {
     branch_on_time: bool,
 }
 #[derive(Serialize)]
-struct EndpointComparison {
+pub(super) struct EndpointComparison {
     fastest_interior_b_cuts: Vec<usize>,
-    interior_ttft_ns: Option<u64>,
+    pub(super) interior_ttft_ns: Option<u64>,
     improvement_vs_local_ns: Option<i128>,
     improvement_vs_longest_ns: Option<i128>,
     strict_win: Option<bool>,
-    practical_win: Option<bool>,
+    pub(super) practical_win: Option<bool>,
     fastest_placements: Vec<Placement>,
     fastest_ttft_ns: Option<u64>,
 }
@@ -80,20 +85,20 @@ fn compare(times: &[(Placement, Option<u64>)], threshold_ns: u64) -> EndpointCom
 }
 
 #[derive(Serialize)]
-struct CellAudit {
+pub(super) struct CellAudit {
     busy_prompt_tokens: usize,
     rate_bytes_per_second: NonZeroU64,
-    reference_busy_end_ns: u64,
-    neighbor_tokens_at_probe: usize,
-    neighbor_tokens_at_busy_end: usize,
-    overlap_category: &'static str,
-    covered_b_cuts: usize,
-    verified_reference_placement: Placement,
-    reference: Run,
+    pub(super) reference_busy_end_ns: u64,
+    pub(super) neighbor_tokens_at_probe: usize,
+    pub(super) neighbor_tokens_at_busy_end: usize,
+    pub(super) overlap_category: &'static str,
+    pub(super) covered_b_cuts: usize,
+    pub(super) verified_reference_placement: Placement,
+    pub(super) reference: Run,
     reference_neighbor_gaps: Gaps,
-    branches: Vec<Branch>,
+    pub(super) branches: Vec<Branch>,
     adjacent_b_cuts: Vec<TimingDelta>,
-    comparison: EndpointComparison,
+    pub(super) comparison: EndpointComparison,
 }
 
 fn check_branch(
@@ -164,15 +169,26 @@ fn receipts(run: &Run, blocks: &[BlockId]) -> Result<Option<u64>, String> {
     Ok(last)
 }
 
-fn measure_cell(cell: &Cell<'_>, busy_prompt_tokens: usize) -> Result<CellAudit, String> {
+pub(super) fn measure_cell(
+    cell: &Cell<'_>,
+    busy_prompt_tokens: usize,
+    setup_view: Option<&RouterView>,
+) -> Result<CellAudit, String> {
     let r = cell.registration;
-    let g = &r.grid;
+    let g = cell.grid;
     let menu = r.comparison.reference_menu;
     let reference = cell.replay(menu, None)?;
     let probe = &cell.arrivals[g.probe_id - 1].request;
     let blocks = BlockId::prompt(probe);
     let view = &reference.probe_view;
-    check_probe(g, view, blocks.len())?;
+    if let Some(witness) = setup_view {
+        check(
+            view == witness,
+            "reference view differs from the setup-only witness",
+        )?;
+    } else {
+        check_probe(g, view, blocks.len())?;
+    }
     let probe_tick = view.observed_at_ns;
     let mut emitted = vec![0; cell.arrivals.len() + 1];
     for (_, event) in reference.history() {
@@ -182,7 +198,7 @@ fn measure_cell(cell: &Cell<'_>, busy_prompt_tokens: usize) -> Result<CellAudit,
             other => return Err(format!("unexpected pre-probe event: {other:?}")),
         }
     }
-    check_warmup(r, cell.arrivals, &emitted)?;
+    check_warmup(g, cell.arrivals, &emitted)?;
     let mut runs = Vec::new();
     let mut verified_reference = None;
     for forced in legal_placements(view) {
@@ -196,7 +212,8 @@ fn measure_cell(cell: &Cell<'_>, busy_prompt_tokens: usize) -> Result<CellAudit,
     }
     let verified_reference_placement =
         verified_reference.ok_or("reference did not accept a verified legal placement")?;
-    let local = &runs[1].1; // check_probe guarantees A local, B cold, then ascending B transfers.
+    // The setup controls guarantee A local, B cold, then ascending B transfers.
+    let local = &runs[1].1;
     let (busy_event, busy_end) = marker(local, g)?;
     let busy_neighbor_steps = token_ticks(&local.events[..=busy_event], g.neighbor_id).len();
     check(
@@ -334,12 +351,14 @@ pub(super) fn run(r: &Registration, profile: &Profile) -> Result<Vec<u8>, String
         for &rate in &r.grid.link_bytes_per_second {
             let cell = Cell {
                 registration: r,
+                grid: &r.grid,
                 arrivals: &arrivals,
+                setup_workers: None,
                 rate,
                 profile,
                 link_forecast,
             };
-            let audit = measure_cell(&cell, busy_prompt_tokens)
+            let audit = measure_cell(&cell, busy_prompt_tokens, None)
                 .map_err(|e| format!("B input {busy_prompt_tokens}, rate {rate}: {e}"))?;
             let [a, b] = &audit.reference.probe_view.workers;
             let shared = (
@@ -437,12 +456,14 @@ mod tests {
         let arrivals = feed(&r, 1536).unwrap();
         let cell = Cell {
             registration: &r,
+            grid: &r.grid,
             arrivals: &arrivals,
+            setup_workers: None,
             rate: NonZeroU64::new(536_870_912).unwrap(),
             profile: &profile,
             link_forecast: r.comparison.link_forecast().unwrap(),
         };
-        let audit = measure_cell(&cell, 1536).unwrap();
+        let audit = measure_cell(&cell, 1536, None).unwrap();
         assert_eq!(audit.reference_busy_end_ns, 5_322_929_683);
         assert_eq!(audit.covered_b_cuts, 2);
         assert_eq!(audit.comparison.fastest_interior_b_cuts, [3]);

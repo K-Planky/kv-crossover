@@ -102,8 +102,11 @@ study does not change the primary reproduction or the experiments below.
 
 The [source-queue registration](experiments/overlap-source-v1.md) extends
 that grid with real work ahead of the source blocker. Its setup-only audit
-checks the matched controls and scheduler phase budget. It does not measure
-forced placement or paired policy outcomes.
+checks the matched controls and scheduler phase budget. The separate
+[source-queue forced results and rebuild command](experiments/overlap-source-forced-results.md)
+show where an interior cut became fastest across both workers: seven of 54
+cells, none of them on time for the probe. Paired policy outcomes are not part
+of that result.
 
 The [follow-up protocol v1](experiments/followup-v1.md) freezes a later-window
 replication and a separate prefix-budget experiment. Its `check-followup`

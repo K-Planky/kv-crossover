@@ -112,7 +112,7 @@ struct CellAudit {
 
 fn measure(cell: &Cell<'_>, witness: Witness) -> Result<CellAudit, String> {
     let r = cell.registration;
-    let g = &r.grid;
+    let g = cell.grid;
     let c = &r.comparison;
     let a = cell.replay(c.reference_menu, None)?;
     let b = cell.replay(c.comparison_menu, None)?;
@@ -126,7 +126,7 @@ fn measure(cell: &Cell<'_>, witness: Witness) -> Result<CellAudit, String> {
     for (id, count) in emitted.iter_mut().enumerate().take(g.probe_id).skip(1) {
         *count = token_ticks(a.history(), id).len();
     }
-    check_warmup(r, cell.arrivals, &emitted)?;
+    check_warmup(g, cell.arrivals, &emitted)?;
     check(
         emitted[g.neighbor_id] == witness.neighbor_tokens_at_probe,
         "paired history does not match the setup witness",
@@ -401,7 +401,9 @@ fn measure_grid(r: &Registration, profile: &Profile) -> Result<Vec<CellAudit>, S
         let arrivals = feed(r, busy_prompt_tokens)?;
         let cell = Cell {
             registration: r,
+            grid: &r.grid,
             arrivals: &arrivals,
+            setup_workers: None,
             rate,
             profile,
             link_forecast,
