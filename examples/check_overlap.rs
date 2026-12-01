@@ -1,4 +1,4 @@
-//! Destination-overlap audits and the source-queue forced replay.
+//! Destination-overlap and source-queue audits.
 #[path = "overlap/forced.rs"]
 mod forced;
 #[path = "overlap/paired.rs"]
@@ -9,6 +9,8 @@ mod replays;
 mod setup;
 #[path = "overlap_source/forced.rs"]
 mod source_forced;
+#[path = "overlap_source/paired.rs"]
+mod source_paired;
 use kv_crossover::{
     BLOCK_TOKENS, TraceRequest,
     kv::BYTES_PER_TOKEN,
@@ -536,6 +538,7 @@ fn run() -> Result<(), String> {
     let mode: Option<Audit> = match first.as_deref().and_then(|arg| arg.to_str()) {
         Some("--forced") => Some(forced::run),
         Some("--source-forced") => Some(source_forced::run),
+        Some("--source-paired") => Some(source_paired::run),
         Some("--paired") => Some(paired::run),
         _ => None,
     };
@@ -543,7 +546,7 @@ fn run() -> Result<(), String> {
         if mode.is_some() { args.next() } else { first }.unwrap_or_else(|| REGISTRATION.into());
     check(
         args.next().is_none(),
-        "usage: check_overlap [--forced | --paired | --source-forced] [destination-registration.toml]",
+        "usage: check_overlap [--forced | --paired | --source-forced | --source-paired] [destination-registration.toml]",
     )?;
     let registration = sealed(Path::new(&path), REGISTRATION_SHA)?;
     sealed(Path::new(PROTOCOL), PROTOCOL_SHA)?;

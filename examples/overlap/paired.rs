@@ -9,29 +9,29 @@ use kv_crossover::{
     ledger::{Outcome, OutcomeStatus},
     profile::Profile,
     replay::WorkerId,
-    router::{Action, CopyMenu, DecisionForecast},
+    router::{Action, CopyMenu, DecisionForecast, RouterView},
     workload::RequestId,
 };
 use serde::Serialize;
 
 #[derive(Serialize)]
-struct Arm {
-    run: Run,
+pub(super) struct Arm {
+    pub(super) run: Run,
     // One slot per arrival, same order as run.decisions; setup slots are null.
-    forecasts: Vec<Option<DecisionForecast>>,
+    pub(super) forecasts: Vec<Option<DecisionForecast>>,
     drain_received_bytes: u128,
     neighbor_gaps: Gaps,
     neighbor_status: OutcomeStatus,
 }
 
 #[derive(Serialize)]
-struct Measured {
+pub(super) struct Measured {
     placement: Option<Placement>,
     predicted_ttft_ns: Option<u64>,
     ttft_ns: Option<u64>,
     tpot_ns: Option<f64>,
     status: OutcomeStatus,
-    on_time: bool,
+    pub(super) on_time: bool,
 }
 impl Arm {
     fn new(mut run: Run, neighbor: usize, probe_tick: u64) -> Result<Self, String> {
@@ -75,12 +75,12 @@ fn outcome(run: &Run, id: RequestId) -> Result<&Outcome, String> {
 }
 
 #[derive(Serialize)]
-struct Pair {
+pub(super) struct Pair {
     id: RequestId,
     ttft_change_ns: Option<i128>,
     tpot_change_ns: Option<f64>,
-    longest: Measured,
-    budgeted: Measured,
+    pub(super) longest: Measured,
+    pub(super) budgeted: Measured,
 }
 
 #[derive(Serialize)]
@@ -92,8 +92,8 @@ struct Fallback {
 }
 
 #[derive(Serialize)]
-struct CellAudit {
-    witness: Witness,
+pub(super) struct CellAudit {
+    pub(super) witness: Witness,
     first_placement_difference: Option<(u64, RequestId)>,
     budgeted_strict_interior_probe: bool,
     probe_ttft_change_ns: Option<i128>,
@@ -104,13 +104,17 @@ struct CellAudit {
     newly_incomplete_ids: Vec<RequestId>,
     neighbor_p95_gap_change_ns: Option<i128>,
     neighbor_max_gap_change_ns: Option<i128>,
-    measured: Vec<Pair>,
+    pub(super) measured: Vec<Pair>,
     fallbacks: Vec<Fallback>,
-    longest: Arm,
-    budgeted: Arm,
+    pub(super) longest: Arm,
+    pub(super) budgeted: Arm,
 }
 
-fn measure(cell: &Cell<'_>, witness: Witness) -> Result<CellAudit, String> {
+pub(super) fn measure(
+    cell: &Cell<'_>,
+    witness: Witness,
+    setup_view: Option<&RouterView>,
+) -> Result<CellAudit, String> {
     let r = cell.registration;
     let g = cell.grid;
     let c = &r.comparison;
@@ -121,7 +125,11 @@ fn measure(cell: &Cell<'_>, witness: Witness) -> Result<CellAudit, String> {
         "paired pre-decision events or probe view differ",
     )?;
     let view = &a.probe_view;
-    check_probe(g, view, witness.cuts.len())?;
+    if let Some(setup_view) = setup_view {
+        check(view == setup_view, "paired view differs from setup witness")?;
+    } else {
+        check_probe(g, view, witness.cuts.len())?;
+    }
     let mut emitted = vec![0; cell.arrivals.len() + 1];
     for (id, count) in emitted.iter_mut().enumerate().take(g.probe_id).skip(1) {
         *count = token_ticks(a.history(), id).len();
@@ -233,7 +241,7 @@ impl Cohort {
 }
 
 #[derive(Default, Serialize)]
-struct Slice {
+pub(super) struct Slice {
     cells: usize,
     offered: usize,
     duration_ns: u64,
@@ -253,7 +261,10 @@ struct Slice {
     budgeted: Cohort,
 }
 impl Slice {
-    fn from_cells<'a>(cells: impl Iterator<Item = &'a CellAudit>, duration_ns: u64) -> Self {
+    pub(super) fn from_cells<'a>(
+        cells: impl Iterator<Item = &'a CellAudit>,
+        duration_ns: u64,
+    ) -> Self {
         let mut s = Self::default();
         let mut sum_probe_tpot = 0.0;
         for cell in cells {
@@ -298,7 +309,7 @@ impl Slice {
 }
 
 #[derive(Serialize)]
-struct Verdict {
+pub(super) struct Verdict {
     strict_interior_in_some: bool,
     partial_mean_ttft_benefit: Option<bool>,
     partial_mean_saved_bytes: bool,
@@ -317,7 +328,12 @@ struct Verdict {
     menu_only_verdict: &'static str,
 }
 impl Verdict {
-    fn evaluate(cells: &[CellAudit], some: &Slice, grid: &Slice, c: &Criteria) -> Self {
+    pub(super) fn evaluate<'a>(
+        mut cells: impl Iterator<Item = &'a CellAudit> + Clone,
+        some: &Slice,
+        grid: &Slice,
+        c: &Criteria,
+    ) -> Self {
         let ns = |ms| i128::from(ms) * i128::from(NS_PER_MS);
         let n = some.cells as i128;
         let partial_change =
@@ -339,32 +355,32 @@ impl Verdict {
             partial_mean_saved_bytes,
             partial_mean_ttft_within_byte_path_regression,
             grid_bytes_nonincreasing,
-            every_probe_has_first_token: cells.iter().all(|p| p.probe_ttft_change_ns.is_some()),
-            every_probe_ttft_within_regression: cells.iter().all(|p| {
+            every_probe_has_first_token: cells.clone().all(|p| p.probe_ttft_change_ns.is_some()),
+            every_probe_ttft_within_regression: cells.clone().all(|p| {
                 p.probe_ttft_change_ns
                     .is_some_and(|d| d <= ns(c.max_cell_probe_regression_ms))
             }),
             every_cell_on_time_nonregressing: cells
-                .iter()
+                .clone()
                 .all(|p| p.on_time_delta >= c.min_cell_on_time_delta),
             no_excess_newly_incomplete_ids: cells
-                .iter()
+                .clone()
                 .all(|p| p.newly_incomplete_ids.len() <= c.max_new_incomplete_ids_per_cell),
-            every_neighbor_complete_with_gaps: cells.iter().all(|p| {
+            every_neighbor_complete_with_gaps: cells.clone().all(|p| {
                 [&p.longest, &p.budgeted].into_iter().all(|arm| {
                     arm.neighbor_status == OutcomeStatus::Completed && arm.neighbor_gaps.count > 0
                 })
             }),
-            every_neighbor_p95_within_regression: cells.iter().all(|p| {
+            every_neighbor_p95_within_regression: cells.clone().all(|p| {
                 p.neighbor_p95_gap_change_ns
                     .is_some_and(|d| d <= ns(c.max_cell_neighbor_p95_gap_regression_ms))
             }),
-            every_neighbor_max_within_regression: cells.iter().all(|p| {
+            every_neighbor_max_within_regression: cells.clone().all(|p| {
                 p.neighbor_max_gap_change_ns
                     .is_some_and(|d| d <= ns(c.max_cell_neighbor_max_gap_regression_ms))
             }),
             exactly_registered_compute_without_fallback: cells
-                .iter()
+                .clone()
                 .all(|p| p.fallbacks.is_empty()),
             latency_path_benefit,
             byte_path_benefit,
@@ -372,7 +388,7 @@ impl Verdict {
         };
         if !v.exactly_registered_compute_without_fallback
             || !v.every_probe_has_first_token
-            || cells.iter().any(|p| {
+            || cells.any(|p| {
                 p.neighbor_p95_gap_change_ns.is_none() || p.neighbor_max_gap_change_ns.is_none()
             })
         {
@@ -409,7 +425,7 @@ fn measure_grid(r: &Registration, profile: &Profile) -> Result<Vec<CellAudit>, S
             link_forecast,
         };
         cells.push(
-            measure(&cell, witness)
+            measure(&cell, witness, None)
                 .map_err(|e| format!("B input {busy_prompt_tokens}, rate {rate}: {e}"))?,
         );
     }
@@ -428,7 +444,7 @@ pub(super) fn run(r: &Registration, profile: &Profile) -> Result<Vec<u8>, String
     };
     let (none, some, all) = (slice("none"), slice("some"), slice("all"));
     let grid = Slice::from_cells(cells.iter(), duration);
-    let verdict = Verdict::evaluate(&cells, &some, &grid, &r.criteria);
+    let verdict = Verdict::evaluate(cells.iter(), &some, &grid, &r.criteria);
     #[derive(Serialize)]
     struct Audit<'a> {
         registration_sha256: &'static str,
@@ -516,7 +532,7 @@ mod tests {
         let verdict = |cells: &[CellAudit]| {
             let some = Slice::from_cells(cells.iter().skip(1), 2_500_000_000);
             let grid = Slice::from_cells(cells.iter(), 2_500_000_000);
-            Verdict::evaluate(cells, &some, &grid, &r.criteria)
+            Verdict::evaluate(cells.iter(), &some, &grid, &r.criteria)
         };
         assert_eq!(verdict(&cells).menu_only_verdict, "not_useful");
         cells[1].budgeted_strict_interior_probe = true;
@@ -547,6 +563,9 @@ mod tests {
         });
         assert_eq!(verdict(&cells).menu_only_verdict, "inconclusive");
         cells[0].fallbacks.clear();
+        cells[0].neighbor_max_gap_change_ns = None;
+        assert_eq!(verdict(&cells).menu_only_verdict, "inconclusive");
+        cells[0].neighbor_max_gap_change_ns = Some(25_000_000);
         cells[1].probe_ttft_change_ns = None;
         assert_eq!(verdict(&cells).latency_path_benefit, None);
         assert_eq!(verdict(&cells).menu_only_verdict, "inconclusive");

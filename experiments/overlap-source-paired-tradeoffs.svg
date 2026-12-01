@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 930 373" role="img" aria-labelledby="title description">
+<title id="title">Captured crossover: first-token time and physical bytes saved</title>
+<desc id="description">Seven paired policy cells choose a partial copy. Each is faster. Five save drain traffic, one ties, and one sends an additional 128 MiB.</desc>
+<rect width="930" height="373" rx="8" fill="#f7f9fd"/>
+<g font-family="system-ui, sans-serif" fill="#172747">
+<text x="20" y="31" font-size="22" font-weight="700" text-anchor="start">Captured crossover: faster first tokens, usually fewer bytes</text>
+<text x="20" y="57" font-size="14" font-weight="400" text-anchor="start">Seven changed probe cuts; the other 47 cells tie. Positive values favor the wider menu.</text>
+<text x="20" y="88" font-size="13" font-weight="700" text-anchor="start">Added A wait · B input · link</text>
+<text x="292" y="88" font-size="13" font-weight="700" text-anchor="start">Focal TTFT saved (ms)</text>
+<text x="604" y="88" font-size="13" font-weight="700" text-anchor="start">Drain traffic saved (MiB)</text>
+<path d="M292.0 96L292.0 328" stroke="#526787"/>
+<text x="292.0" y="347" font-size="12" font-weight="400" text-anchor="middle">0</text>
+<path d="M362.0 96L362.0 328" stroke="#d5dce9"/>
+<text x="362.0" y="347" font-size="12" font-weight="400" text-anchor="middle">100</text>
+<path d="M432.0 96L432.0 328" stroke="#d5dce9"/>
+<text x="432.0" y="347" font-size="12" font-weight="400" text-anchor="middle">200</text>
+<path d="M502.0 96L502.0 328" stroke="#d5dce9"/>
+<text x="502.0" y="347" font-size="12" font-weight="400" text-anchor="middle">300</text>
+<path d="M617.28 96L617.28 328" stroke="#d5dce9"/>
+<text x="617.28" y="347" font-size="12" font-weight="400" text-anchor="middle">−128</text>
+<path d="M680.0 96L680.0 328" stroke="#526787"/>
+<text x="680.0" y="347" font-size="12" font-weight="400" text-anchor="middle">0</text>
+<path d="M742.72 96L742.72 328" stroke="#d5dce9"/>
+<text x="742.72" y="347" font-size="12" font-weight="400" text-anchor="middle">128</text>
+<path d="M805.44 96L805.44 328" stroke="#d5dce9"/>
+<text x="805.44" y="347" font-size="12" font-weight="400" text-anchor="middle">256</text>
+<path d="M868.16 96L868.16 328" stroke="#d5dce9"/>
+<text x="868.16" y="347" font-size="12" font-weight="400" text-anchor="middle">384</text>
+<text x="20" y="118" font-size="13" font-weight="400" text-anchor="start">+461 ms · 1,536 · 0.375 GiB/s</text>
+<rect x="292.000" y="105" width="66.870" height="17" fill="#137870"/>
+<text x="366.86994089999996" y="118" font-size="12" font-weight="400" text-anchor="start">95.5</text>
+<rect x="617.280" y="105" width="62.720" height="17" fill="#b44b21"/>
+<text x="611.28" y="118" font-size="12" font-weight="400" text-anchor="end">−128</text>
+<text x="20" y="151" font-size="13" font-weight="400" text-anchor="start">+461 ms · 1,536 · 0.5 GiB/s</text>
+<rect x="292.000" y="138" width="153.671" height="17" fill="#137870"/>
+<text x="453.6710252" y="151" font-size="12" font-weight="400" text-anchor="start">219.5</text>
+<rect x="680.000" y="138" width="219.520" height="17" fill="#137870"/>
+<text x="905.52" y="151" font-size="12" font-weight="400" text-anchor="start">448</text>
+<text x="20" y="184" font-size="13" font-weight="400" text-anchor="start">+461 ms · 4,096 · 0.5 GiB/s</text>
+<rect x="292.000" y="171" width="113.418" height="17" fill="#137870"/>
+<text x="413.4177345" y="184" font-size="12" font-weight="400" text-anchor="start">162.0</text>
+<rect x="680.000" y="171" width="94.080" height="17" fill="#137870"/>
+<text x="780.08" y="184" font-size="12" font-weight="400" text-anchor="start">192</text>
+<text x="20" y="222" font-size="13" font-weight="400" text-anchor="start">+921 ms · 1,536 · 0.375 GiB/s</text>
+<rect x="292.000" y="209" width="143.537" height="17" fill="#34449c"/>
+<text x="443.5366415" y="222" font-size="12" font-weight="400" text-anchor="start">205.1</text>
+<rect x="680.000" y="209" width="0.000" height="17" fill="#34449c"/>
+<text x="686.0" y="222" font-size="12" font-weight="400" text-anchor="start">0</text>
+<text x="20" y="255" font-size="13" font-weight="400" text-anchor="start">+921 ms · 1,536 · 0.5 GiB/s</text>
+<rect x="292.000" y="242" width="153.671" height="17" fill="#34449c"/>
+<text x="453.6710252" y="255" font-size="12" font-weight="400" text-anchor="start">219.5</text>
+<rect x="680.000" y="242" width="219.520" height="17" fill="#34449c"/>
+<text x="905.52" y="255" font-size="12" font-weight="400" text-anchor="start">448</text>
+<text x="20" y="288" font-size="13" font-weight="400" text-anchor="start">+921 ms · 4,096 · 0.375 GiB/s</text>
+<rect x="292.000" y="275" width="222.375" height="17" fill="#34449c"/>
+<text x="522.3751887" y="288" font-size="12" font-weight="400" text-anchor="start">317.7</text>
+<rect x="680.000" y="275" width="125.440" height="17" fill="#34449c"/>
+<text x="811.44" y="288" font-size="12" font-weight="400" text-anchor="start">256</text>
+<text x="20" y="321" font-size="13" font-weight="400" text-anchor="start">+921 ms · 4,096 · 0.5 GiB/s</text>
+<rect x="292.000" y="308" width="113.418" height="17" fill="#34449c"/>
+<text x="413.4177345" y="321" font-size="12" font-weight="400" text-anchor="start">162.0</text>
+<rect x="680.000" y="308" width="94.080" height="17" fill="#34449c"/>
+<text x="780.08" y="321" font-size="12" font-weight="400" text-anchor="start">192</text>
+</g>
+</svg>

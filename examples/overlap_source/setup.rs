@@ -547,8 +547,8 @@ pub(super) struct Cell<'a> {
     pub(super) neighbor_tokens_at_b_marker: usize,
     pub(super) covered_b_cuts: usize,
     pub(super) overlap: &'static str,
-    longest_phase_bound: usize,
-    budgeted_phase_bound: usize,
+    pub(super) longest_phase_bound: usize,
+    pub(super) budgeted_phase_bound: usize,
     pub(super) cuts: Vec<Cut>,
     pub(super) b_work_through_marker: WorkHistory,
     #[serde(skip)]
@@ -736,6 +736,12 @@ pub(super) struct Inputs {
 impl Inputs {
     pub(super) fn witnesses(&self) -> Result<Vec<Cell<'_>>, String> {
         grid(&self.reg, &self.base, &self.profile)
+    }
+
+    pub(super) fn is_primary(&self, witness: &Cell<'_>) -> bool {
+        let b = &self.reg.comparison;
+        b.primary_overlap == witness.overlap
+            && b.primary_levels.iter().any(|l| l == witness.source_level)
     }
 
     pub(super) fn feed(&self, witness: &Cell<'_>) -> Result<Feed, String> {

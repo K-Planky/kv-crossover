@@ -105,8 +105,10 @@ that grid with real work ahead of the source blocker. Its setup-only audit
 checks the matched controls and scheduler phase budget. The separate
 [source-queue forced results and rebuild command](experiments/overlap-source-forced-results.md)
 show where an interior cut became fastest across both workers: seven of 54
-cells, none of them on time for the probe. Paired policy outcomes are not part
-of that result.
+cells, none of them on time for the probe. In the separate
+[paired source-queue replays](experiments/overlap-source-paired-results.md),
+the wider menu found all seven cuts and saved first-token time and bytes on
+the registered slice, without increasing on-time goodput.
 
 The [follow-up protocol v1](experiments/followup-v1.md) freezes a later-window
 replication and a separate prefix-budget experiment. Its `check-followup`

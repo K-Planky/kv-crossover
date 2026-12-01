@@ -118,6 +118,21 @@ struct ForcedOutcomes<'a> {
     observed: Outcomes<'a>,
 }
 
+pub(super) fn practical_global(audit: &forced::CellAudit, cell: &Cell<'_>) -> Option<bool> {
+    global_practical(
+        audit.comparison.practical_win,
+        improvement_vs_a12(audit),
+        cell.registration.criteria.forced_interior_benefit_ms * super::NS_PER_MS,
+    )
+}
+
+fn improvement_vs_a12(audit: &forced::CellAudit) -> Option<i128> {
+    delta(
+        audit.branches[0].focal_ttft_ns,
+        audit.comparison.interior_ttft_ns,
+    )
+}
+
 fn global_practical(
     b_only: Option<bool>,
     a_gain_ns: Option<i128>,
@@ -137,20 +152,14 @@ struct Summary<'a> {
 }
 
 fn summarize<'a>(audit: &'a forced::CellAudit, cell: &Cell<'_>) -> Result<Summary<'a>, String> {
-    let source = &audit.branches[0];
-    let improvement_vs_a12_ns = delta(source.focal_ttft_ns, audit.comparison.interior_ttft_ns);
     let reference_branch = audit
         .branches
         .iter()
         .find(|b| b.forced == audit.verified_reference_placement)
         .ok_or("missing verified reference branch")?;
     Ok(Summary {
-        improvement_vs_a12_ns,
-        practical_global_interior_win: global_practical(
-            audit.comparison.practical_win,
-            improvement_vs_a12_ns,
-            cell.registration.criteria.forced_interior_benefit_ms * super::NS_PER_MS,
-        ),
+        improvement_vs_a12_ns: improvement_vs_a12(audit),
+        practical_global_interior_win: practical_global(audit, cell),
         reference_outcome: Outcomes::from_run(&audit.reference, cell, reference_branch)?,
         branch_outcomes: audit
             .branches
@@ -206,13 +215,22 @@ fn check_controls(audit: &forced::CellAudit, witness: &setup::Cell<'_>) -> Resul
     Ok(())
 }
 
-fn mapped_grid(r: &Registration, f: &setup::Feed) -> super::Grid {
+pub(super) fn mapped_grid(r: &Registration, f: &setup::Feed) -> super::Grid {
     let mut g = r.grid.clone();
     g.probe_id = f.probe.0;
     g.source_busy_id = f.source_blocker.0;
     g.busy_id = f.b_blocker.0;
     g.neighbor_id = f.neighbor.0;
     g
+}
+
+pub(super) fn measure(
+    cell: &Cell<'_>,
+    witness: &setup::Cell<'_>,
+) -> Result<forced::CellAudit, String> {
+    let audit = forced::measure_cell(cell, witness.b_input, Some(&witness.view))?;
+    check_controls(&audit, witness)?;
+    Ok(audit)
 }
 
 pub(super) fn run(r: &Registration, profile: &Profile) -> Result<Vec<u8>, String> {
@@ -244,8 +262,7 @@ pub(super) fn run(r: &Registration, profile: &Profile) -> Result<Vec<u8>, String
                 profile,
                 link_forecast: r.comparison.link_forecast()?,
             };
-            let audit = forced::measure_cell(&cell, witness.b_input, Some(&witness.view))?;
-            check_controls(&audit, &witness)?;
+            let audit = self::measure(&cell, &witness)?;
             // Reuse the complete S34 schema so the original level can be
             // extracted and directly compared without filtering events or IDs.
             let summary = summarize(&audit, &cell)?;
