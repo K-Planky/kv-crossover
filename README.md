@@ -100,6 +100,11 @@ show why that destination-only win did not translate to a routing benefit:
 the two menus chose the same placements in all 18 cells. This separate
 study does not change the primary reproduction or the experiments below.
 
+The [source-queue registration](experiments/overlap-source-v1.md) extends
+that grid with real work ahead of the source blocker. Its setup-only audit
+checks the matched controls and scheduler phase budget. It does not measure
+forced placement or paired policy outcomes.
+
 The [follow-up protocol v1](experiments/followup-v1.md) freezes a later-window
 replication and a separate prefix-budget experiment. Its `check-followup`
 command checks the opportunity diagnostic on the **original** windows only;

@@ -1,0 +1,46 @@
+# S36 setup-only registration. See overlap-source-v1.md for the interpretation.
+version = 1
+base_revision = "02b6163693b19d4e24c113f091fda077c2eba3ce"
+output_root = "target/overlap-source-v1"
+
+# Inherit the original limits, A100 and paper pins, grid, requests (including
+# measurement window) and benefit/guard thresholds verbatim from overlap-v1.
+[destination_registration]
+path = "experiments/overlap-v1.toml"
+sha256 = "a3148023195f63ad2ef019a273c7ddcef76a2a60b878dbf056e31be03015e5d0"
+
+[destination_protocol]
+path = "experiments/overlap-v1.md"
+sha256 = "31638113b57af5c756579f03f6bf574887ea8eb4bea134a64be330aefb1cef1c"
+
+[precursor]
+id = 3
+worker = "A"
+input = 8191
+output = 1
+family = 6
+service_ns = 1150734346
+
+[[level]]
+name = "original"
+source_busy_end_ns = 6126200486
+
+[[level]]
+name = "two_fifths"
+added_wait_fifths = 2
+precursor_at_ms = 4305
+source_busy_end_ns = 6586934832
+
+[[level]]
+name = "four_fifths"
+added_wait_fifths = 4
+precursor_at_ms = 4765
+source_busy_end_ns = 7046934832
+
+[comparison]
+forced_reference_runs = 54
+forced_branch_runs = 756
+policy_runs = 108
+# Equal cell weights, selected by the setup-only witness.
+primary_levels = ["two_fifths", "four_fifths"]
+primary_overlap = "some"
