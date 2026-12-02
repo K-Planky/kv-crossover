@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="996" height="514" viewBox="0 0 996 514" role="img" aria-labelledby="title desc">
+<title id="title">Source-queue crossover: best B interior cut vs A/12</title>
+<desc id="desc">Two-panel forced-cut chart comparing the four B-only practical interior cuts against local A/12 across three measured A setup busy-end levels (original, two_fifths, four_fifths). Three cases meet the &gt;= +20 ms practical threshold at two_fifths and all four meet it at four_fifths. Lines connect measured setup levels only and do not represent intermediate simulations.</desc>
+<rect width="996" height="514" rx="12" fill="#ffffff"/>
+<rect x="0.75" y="0.75" width="994.5" height="512.5" rx="11.25" fill="none" stroke="#dce4ee" stroke-width="1.5"/>
+<g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<text x="38.00" y="36.00" font-size="19.5" font-weight="700" fill="#0f172a" text-anchor="start">Source-queue crossover: TTFT saved by best B interior cut vs A/12</text>
+<text x="38.00" y="58.00" font-size="12" font-weight="500" fill="#475569" text-anchor="start">Synthetic A100 forced-cut source-queue grid · 4 B-only practical cases · lines connect measured setup levels (not intermediate simulations)</text>
+<rect x="38.0" y="78.0" width="454.0" height="360.0" rx="10" fill="#f8fafc" stroke="#dce4ee" stroke-width="1"/>
+<text x="56.00" y="104.00" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">B setup: 1,536 tokens</text>
+<rect x="106.0" y="122.0" width="250.0" height="252.0" fill="#ffffff" stroke="#dce4ee" stroke-width="1"/>
+<rect x="107.0" y="123.0" width="248.0" height="125.00" fill="#ccfbf1" fill-opacity="0.34"/>
+<text x="114.00" y="138.00" font-size="10.5" font-weight="600" fill="#0f766e" text-anchor="start">Practical win (&gt;= +20 ms)</text>
+<line x1="106.0" y1="362.88" x2="356.0" y2="362.88" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="98.00" y="366.68" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">−600</text>
+<line x1="106.0" y1="325.82" x2="356.0" y2="325.82" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="98.00" y="329.62" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">−400</text>
+<line x1="106.0" y1="288.76" x2="356.0" y2="288.76" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="98.00" y="292.56" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">−200</text>
+<line x1="106.0" y1="251.71" x2="356.0" y2="251.71" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="98.00" y="255.51" font-size="11" font-weight="600" fill="#334155" text-anchor="end">0</text>
+<line x1="106.0" y1="214.65" x2="356.0" y2="214.65" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="98.00" y="218.45" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">+200</text>
+<line x1="106.0" y1="177.59" x2="356.0" y2="177.59" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="98.00" y="181.39" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">+400</text>
+<line x1="106.0" y1="140.53" x2="356.0" y2="140.53" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="98.00" y="144.33" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">+600</text>
+<line x1="106.0" y1="248.00" x2="362.0" y2="248.00" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="366.00" y="251.50" font-size="10.5" font-weight="700" fill="#0f766e" text-anchor="start">+20 ms</text>
+<line x1="106.00" y1="122.0" x2="106.00" y2="374.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="106.00" y="392.00" font-size="11" font-weight="600" fill="#334155" text-anchor="middle">1,126.2</text>
+<text x="106.00" y="408.00" font-size="10.5" font-weight="500" fill="#64748b" text-anchor="middle">original</text>
+<line x1="231.10" y1="122.0" x2="231.10" y2="374.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="231.10" y="392.00" font-size="11" font-weight="600" fill="#334155" text-anchor="middle">1,586.9</text>
+<text x="231.10" y="408.00" font-size="10.5" font-weight="500" fill="#64748b" text-anchor="middle">two_fifths</text>
+<line x1="356.00" y1="122.0" x2="356.00" y2="374.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="356.00" y="392.00" font-size="11" font-weight="600" fill="#334155" text-anchor="middle">2,046.9</text>
+<text x="356.00" y="408.00" font-size="10.5" font-weight="500" fill="#64748b" text-anchor="middle">four_fifths</text>
+<polyline points="106.00,319.38 231.10,234.01 356.00,148.77" fill="none" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="106.00" cy="319.38" r="5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"><title>1536 tok / 0.375 GiB/s -&gt; B/2, original: -365.2 ms vs A/12</title></circle>
+<circle cx="231.10" cy="234.01" r="5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"><title>1536 tok / 0.375 GiB/s -&gt; B/2, two_fifths: +95.5 ms vs A/12</title></circle>
+<circle cx="356.00" cy="148.77" r="5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"><title>1536 tok / 0.375 GiB/s -&gt; B/2, four_fifths: +555.5 ms vs A/12</title></circle>
+<line x1="362.00" y1="148.77" x2="372.00" y2="158.77" stroke="#1d4ed8" stroke-width="1" stroke-opacity="0.65"/>
+<text x="376.00" y="162.27" font-size="11.5" font-weight="700" fill="#1d4ed8" text-anchor="start">0.375 → B/2</text>
+<text x="376.00" y="176.27" font-size="10.5" font-weight="500" fill="#475569" text-anchor="start">(+556 ms)</text>
+<polyline points="106.00,306.97 231.10,221.60 356.00,136.36" fill="none" stroke="#c2410c" stroke-width="2.5"/>
+<rect x="101.50" y="302.47" width="9" height="9" rx="1.5" fill="#c2410c" stroke="#ffffff" stroke-width="1.5"><title>1536 tok / 0.5 GiB/s -&gt; B/3, original: -298.2 ms vs A/12</title></rect>
+<rect x="226.60" y="217.10" width="9" height="9" rx="1.5" fill="#c2410c" stroke="#ffffff" stroke-width="1.5"><title>1536 tok / 0.5 GiB/s -&gt; B/3, two_fifths: +162.5 ms vs A/12</title></rect>
+<rect x="351.50" y="131.86" width="9" height="9" rx="1.5" fill="#c2410c" stroke="#ffffff" stroke-width="1.5"><title>1536 tok / 0.5 GiB/s -&gt; B/3, four_fifths: +622.5 ms vs A/12</title></rect>
+<line x1="362.00" y1="136.36" x2="372.00" y2="128.36" stroke="#c2410c" stroke-width="1" stroke-opacity="0.65"/>
+<text x="376.00" y="131.86" font-size="11.5" font-weight="700" fill="#c2410c" text-anchor="start">0.5 → B/3</text>
+<text x="376.00" y="145.86" font-size="10.5" font-weight="500" fill="#475569" text-anchor="start">(+622 ms)</text>
+<rect x="514.0" y="78.0" width="454.0" height="360.0" rx="10" fill="#f8fafc" stroke="#dce4ee" stroke-width="1"/>
+<text x="532.00" y="104.00" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">B setup: 4,096 tokens</text>
+<rect x="582.0" y="122.0" width="250.0" height="252.0" fill="#ffffff" stroke="#dce4ee" stroke-width="1"/>
+<rect x="583.0" y="123.0" width="248.0" height="125.00" fill="#ccfbf1" fill-opacity="0.34"/>
+<text x="590.00" y="138.00" font-size="10.5" font-weight="600" fill="#0f766e" text-anchor="start">Practical win (&gt;= +20 ms)</text>
+<line x1="582.0" y1="362.88" x2="832.0" y2="362.88" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="574.00" y="366.68" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">−600</text>
+<line x1="582.0" y1="325.82" x2="832.0" y2="325.82" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="574.00" y="329.62" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">−400</text>
+<line x1="582.0" y1="288.76" x2="832.0" y2="288.76" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="574.00" y="292.56" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">−200</text>
+<line x1="582.0" y1="251.71" x2="832.0" y2="251.71" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="574.00" y="255.51" font-size="11" font-weight="600" fill="#334155" text-anchor="end">0</text>
+<line x1="582.0" y1="214.65" x2="832.0" y2="214.65" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="574.00" y="218.45" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">+200</text>
+<line x1="582.0" y1="177.59" x2="832.0" y2="177.59" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="574.00" y="181.39" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">+400</text>
+<line x1="582.0" y1="140.53" x2="832.0" y2="140.53" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="574.00" y="144.33" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">+600</text>
+<line x1="582.0" y1="248.00" x2="838.0" y2="248.00" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="842.00" y="251.50" font-size="10.5" font-weight="700" fill="#0f766e" text-anchor="start">+20 ms</text>
+<line x1="582.00" y1="122.0" x2="582.00" y2="374.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="582.00" y="392.00" font-size="11" font-weight="600" fill="#334155" text-anchor="middle">1,126.2</text>
+<text x="582.00" y="408.00" font-size="10.5" font-weight="500" fill="#64748b" text-anchor="middle">original</text>
+<line x1="707.10" y1="122.0" x2="707.10" y2="374.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="707.10" y="392.00" font-size="11" font-weight="600" fill="#334155" text-anchor="middle">1,586.9</text>
+<text x="707.10" y="408.00" font-size="10.5" font-weight="500" fill="#64748b" text-anchor="middle">two_fifths</text>
+<line x1="832.00" y1="122.0" x2="832.00" y2="374.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="832.00" y="392.00" font-size="11" font-weight="600" fill="#334155" text-anchor="middle">2,046.9</text>
+<text x="832.00" y="408.00" font-size="10.5" font-weight="500" fill="#64748b" text-anchor="middle">four_fifths</text>
+<polyline points="582.00,359.71 707.10,274.34 832.00,189.11" fill="none" stroke="#6d28d9" stroke-width="2.5"/>
+<polygon points="582.00,353.71 588.00,359.71 582.00,365.71 576.00,359.71" fill="#6d28d9" stroke="#ffffff" stroke-width="1.4"><title>4096 tok / 0.375 GiB/s -&gt; B/5, original: -582.9 ms vs A/12</title></polygon>
+<polygon points="707.10,268.34 713.10,274.34 707.10,280.34 701.10,274.34" fill="#6d28d9" stroke="#ffffff" stroke-width="1.4"><title>4096 tok / 0.375 GiB/s -&gt; B/5, two_fifths: -122.2 ms vs A/12</title></polygon>
+<polygon points="832.00,183.11 838.00,189.11 832.00,195.11 826.00,189.11" fill="#6d28d9" stroke="#ffffff" stroke-width="1.4"><title>4096 tok / 0.375 GiB/s -&gt; B/5, four_fifths: +337.8 ms vs A/12</title></polygon>
+<text x="852.00" y="192.61" font-size="11.5" font-weight="700" fill="#6d28d9" text-anchor="start">0.375 → B/5</text>
+<text x="852.00" y="206.61" font-size="10.5" font-weight="500" fill="#475569" text-anchor="start">(+338 ms)</text>
+<polyline points="582.00,318.05 707.10,232.68 832.00,147.45" fill="none" stroke="#0f766e" stroke-width="2.5"/>
+<polygon points="582.00,312.25 587.80,322.85 576.20,322.85" fill="#0f766e" stroke="#ffffff" stroke-width="1.4"><title>4096 tok / 0.5 GiB/s -&gt; B/7, original: -358.1 ms vs A/12</title></polygon>
+<polygon points="707.10,226.88 712.90,237.48 701.30,237.48" fill="#0f766e" stroke="#ffffff" stroke-width="1.4"><title>4096 tok / 0.5 GiB/s -&gt; B/7, two_fifths: +102.7 ms vs A/12</title></polygon>
+<polygon points="832.00,141.65 837.80,152.25 826.20,152.25" fill="#0f766e" stroke="#ffffff" stroke-width="1.4"><title>4096 tok / 0.5 GiB/s -&gt; B/7, four_fifths: +562.7 ms vs A/12</title></polygon>
+<text x="852.00" y="150.95" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="start">0.5 → B/7</text>
+<text x="852.00" y="164.95" font-size="10.5" font-weight="500" fill="#475569" text-anchor="start">(+563 ms)</text>
+<text x="21.00" y="248.00" font-size="12" font-weight="600" fill="#334155" text-anchor="middle" transform="rotate(-90 21 248.0)">TTFT saved vs A/12 (ms)</text>
+<text x="504.00" y="462.00" font-size="12.5" font-weight="600" fill="#334155" text-anchor="middle">A setup busy end after probe arrival (ms)</text>
+<circle cx="62.00" cy="488.00" r="5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"></circle>
+<text x="74.00" y="492.00" font-size="11.5" font-weight="600" fill="#334155" text-anchor="start">1,536 · 0.375 GiB/s → B/2</text>
+<rect x="281.50" y="483.50" width="9" height="9" rx="1.5" fill="#c2410c" stroke="#ffffff" stroke-width="1.5"></rect>
+<text x="298.00" y="492.00" font-size="11.5" font-weight="600" fill="#334155" text-anchor="start">1,536 · 0.5 GiB/s → B/3</text>
+<polygon points="510.00,482.00 516.00,488.00 510.00,494.00 504.00,488.00" fill="#6d28d9" stroke="#ffffff" stroke-width="1.4"></polygon>
+<text x="522.00" y="492.00" font-size="11.5" font-weight="600" fill="#334155" text-anchor="start">4,096 · 0.375 GiB/s → B/5</text>
+<polygon points="734.00,482.20 739.80,492.80 728.20,492.80" fill="#0f766e" stroke="#ffffff" stroke-width="1.4"></polygon>
+<text x="746.00" y="492.00" font-size="11.5" font-weight="600" fill="#334155" text-anchor="start">4,096 · 0.5 GiB/s → B/7</text>
+</g></svg>

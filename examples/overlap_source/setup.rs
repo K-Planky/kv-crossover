@@ -1,4 +1,4 @@
-//! S36 registration witness. No scoring, probe service or continuation.
+//! Source-queue overlap registration witness. No scoring, probe service or continuation.
 use kv_crossover::{
     BLOCK_TOKENS, TraceRequest,
     kv::BYTES_PER_TOKEN,

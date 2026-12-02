@@ -1,0 +1,415 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="532" viewBox="0 0 1000 532" role="img" aria-labelledby="title desc">
+<title id="title">Forced-action crossover: idle link vs one competing copy</title>
+<desc id="desc">Side-by-side forced-action crossover heatmaps across 7 link bandwidths and 8 Worker A backlogs comparing an idle link against one independent 768 MiB competing copy. Under contention, 12 of 56 cells change CSV-selected winner away from Transfer: 7 outright flips (3 to Wait, 4 to Recompute) and 5 shifts into exact ties (3 W/T, 2 W/R; tie-broken to Wait). At 12,800 MiB/s and 100 ms backlog, Transfer slows from 70 ms to 130 ms, flipping to Recompute at 100 ms.</desc>
+<rect width="1000" height="532" rx="12" fill="#ffffff"/>
+<rect x="0.75" y="0.75" width="998.5" height="530.5" rx="11.25" fill="none" stroke="#dce4ee" stroke-width="1.5"/>
+<g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<text x="28.00" y="36.00" font-size="19.5" font-weight="700" fill="#0f172a" text-anchor="start">Forced-action crossover: idle link vs one competing copy</text>
+<text x="28.00" y="58.00" font-size="12.5" font-weight="500" fill="#475569" text-anchor="start">Synthetic forced-action crossover (768 MiB prefix, B free, prefix hit 10 ms, cold compute 100 ms)</text>
+<rect x="28.0" y="71.0" width="16" height="14" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.3"/>
+<text x="50.00" y="82.00" font-size="11" font-weight="600" fill="#1e3a8a" text-anchor="start">W = Wait on A</text>
+<rect x="140.0" y="71.0" width="16" height="14" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.3"/>
+<text x="162.00" y="82.00" font-size="11" font-weight="600" fill="#9a3412" text-anchor="start">R = Recompute on B</text>
+<rect x="286.0" y="71.0" width="16" height="14" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.3"/>
+<text x="308.00" y="82.00" font-size="11" font-weight="600" fill="#0f766e" text-anchor="start">T = Transfer A → B</text>
+<rect x="426.0" y="71.0" width="16" height="14" rx="3" fill="#ffffff" stroke="#475569" stroke-width="1.3" stroke-dasharray="3 2"/>
+<text x="448.00" y="82.00" font-size="11" font-weight="600" fill="#475569" text-anchor="start">W/T, W/R = Exact tie (Wait tie-break)</text>
+<rect x="664" y="71.0" width="16" height="14" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+<text x="686.00" y="82.00" font-size="11" font-weight="700" fill="#0f172a" text-anchor="start">CSV winner changes (12/56: 7 outright + 5 ties)</text>
+<rect x="24.0" y="98.0" width="464.0" height="336.0" rx="10" fill="#f8fafc" stroke="#dce4ee" stroke-width="1"/>
+<text x="42.00" y="123.00" font-size="14" font-weight="700" fill="#0f172a" text-anchor="start">Idle Link</text>
+<text x="42.00" y="140.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">No competing copy · full link bandwidth</text>
+<text x="102.00" y="174.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">38,400</text>
+<rect x="112.0" y="154.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>38,400 MiB/s, 0 ms backlog (false): W=10 ms, R=100 ms, T=30 ms; winner=wait</title></rect>
+<text x="133.00" y="168.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="133.00" y="179.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">10ms</text>
+<rect x="157.0" y="154.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>38,400 MiB/s, 20 ms backlog (false): W=30 ms, R=100 ms, T=30 ms; winner=wait</title></rect>
+<rect x="159.5" y="156.5" width="37.0" height="26.0" rx="3" fill="none" stroke="#1e3a8a" stroke-width="0.9" stroke-dasharray="3 2" stroke-opacity="0.7"/>
+<text x="178.00" y="168.50" font-size="10.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W/T</text>
+<text x="178.00" y="179.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">30ms</text>
+<rect x="202.0" y="154.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>38,400 MiB/s, 40 ms backlog (false): W=50 ms, R=100 ms, T=30 ms; winner=transfer</title></rect>
+<text x="223.00" y="168.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="223.00" y="179.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">30ms</text>
+<rect x="247.0" y="154.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>38,400 MiB/s, 60 ms backlog (false): W=70 ms, R=100 ms, T=30 ms; winner=transfer</title></rect>
+<text x="268.00" y="168.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="268.00" y="179.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">30ms</text>
+<rect x="292.0" y="154.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>38,400 MiB/s, 80 ms backlog (false): W=90 ms, R=100 ms, T=30 ms; winner=transfer</title></rect>
+<text x="313.00" y="168.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="313.00" y="179.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">30ms</text>
+<rect x="337.0" y="154.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>38,400 MiB/s, 90 ms backlog (false): W=100 ms, R=100 ms, T=30 ms; winner=transfer</title></rect>
+<text x="358.00" y="168.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="358.00" y="179.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">30ms</text>
+<rect x="382.0" y="154.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>38,400 MiB/s, 100 ms backlog (false): W=110 ms, R=100 ms, T=30 ms; winner=transfer</title></rect>
+<text x="403.00" y="168.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="403.00" y="179.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">30ms</text>
+<rect x="427.0" y="154.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>38,400 MiB/s, 120 ms backlog (false): W=130 ms, R=100 ms, T=30 ms; winner=transfer</title></rect>
+<text x="448.00" y="168.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="448.00" y="179.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">30ms</text>
+<text x="102.00" y="208.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">25,600</text>
+<rect x="112.0" y="188.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>25,600 MiB/s, 0 ms backlog (false): W=10 ms, R=100 ms, T=40 ms; winner=wait</title></rect>
+<text x="133.00" y="202.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="133.00" y="213.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">10ms</text>
+<rect x="157.0" y="188.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>25,600 MiB/s, 20 ms backlog (false): W=30 ms, R=100 ms, T=40 ms; winner=wait</title></rect>
+<text x="178.00" y="202.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="178.00" y="213.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">30ms</text>
+<rect x="202.0" y="188.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>25,600 MiB/s, 40 ms backlog (false): W=50 ms, R=100 ms, T=40 ms; winner=transfer</title></rect>
+<text x="223.00" y="202.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="223.00" y="213.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">40ms</text>
+<rect x="247.0" y="188.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>25,600 MiB/s, 60 ms backlog (false): W=70 ms, R=100 ms, T=40 ms; winner=transfer</title></rect>
+<text x="268.00" y="202.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="268.00" y="213.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">40ms</text>
+<rect x="292.0" y="188.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>25,600 MiB/s, 80 ms backlog (false): W=90 ms, R=100 ms, T=40 ms; winner=transfer</title></rect>
+<text x="313.00" y="202.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="313.00" y="213.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">40ms</text>
+<rect x="337.0" y="188.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>25,600 MiB/s, 90 ms backlog (false): W=100 ms, R=100 ms, T=40 ms; winner=transfer</title></rect>
+<text x="358.00" y="202.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="358.00" y="213.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">40ms</text>
+<rect x="382.0" y="188.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>25,600 MiB/s, 100 ms backlog (false): W=110 ms, R=100 ms, T=40 ms; winner=transfer</title></rect>
+<text x="403.00" y="202.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="403.00" y="213.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">40ms</text>
+<rect x="427.0" y="188.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>25,600 MiB/s, 120 ms backlog (false): W=130 ms, R=100 ms, T=40 ms; winner=transfer</title></rect>
+<text x="448.00" y="202.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="448.00" y="213.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">40ms</text>
+<text x="102.00" y="242.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">19,200</text>
+<rect x="112.0" y="222.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>19,200 MiB/s, 0 ms backlog (false): W=10 ms, R=100 ms, T=50 ms; winner=wait</title></rect>
+<text x="133.00" y="236.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="133.00" y="247.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">10ms</text>
+<rect x="157.0" y="222.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>19,200 MiB/s, 20 ms backlog (false): W=30 ms, R=100 ms, T=50 ms; winner=wait</title></rect>
+<text x="178.00" y="236.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="178.00" y="247.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">30ms</text>
+<rect x="202.0" y="222.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>19,200 MiB/s, 40 ms backlog (false): W=50 ms, R=100 ms, T=50 ms; winner=wait</title></rect>
+<rect x="204.5" y="224.5" width="37.0" height="26.0" rx="3" fill="none" stroke="#1e3a8a" stroke-width="0.9" stroke-dasharray="3 2" stroke-opacity="0.7"/>
+<text x="223.00" y="236.50" font-size="10.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W/T</text>
+<text x="223.00" y="247.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">50ms</text>
+<rect x="247.0" y="222.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>19,200 MiB/s, 60 ms backlog (false): W=70 ms, R=100 ms, T=50 ms; winner=transfer</title></rect>
+<text x="268.00" y="236.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="268.00" y="247.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">50ms</text>
+<rect x="292.0" y="222.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>19,200 MiB/s, 80 ms backlog (false): W=90 ms, R=100 ms, T=50 ms; winner=transfer</title></rect>
+<text x="313.00" y="236.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="313.00" y="247.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">50ms</text>
+<rect x="337.0" y="222.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>19,200 MiB/s, 90 ms backlog (false): W=100 ms, R=100 ms, T=50 ms; winner=transfer</title></rect>
+<text x="358.00" y="236.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="358.00" y="247.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">50ms</text>
+<rect x="382.0" y="222.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>19,200 MiB/s, 100 ms backlog (false): W=110 ms, R=100 ms, T=50 ms; winner=transfer</title></rect>
+<text x="403.00" y="236.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="403.00" y="247.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">50ms</text>
+<rect x="427.0" y="222.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>19,200 MiB/s, 120 ms backlog (false): W=130 ms, R=100 ms, T=50 ms; winner=transfer</title></rect>
+<text x="448.00" y="236.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="448.00" y="247.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">50ms</text>
+<text x="102.00" y="276.00" font-size="11" font-weight="600" fill="#0f172a" text-anchor="end">12,800</text>
+<rect x="112.0" y="256.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>12,800 MiB/s, 0 ms backlog (false): W=10 ms, R=100 ms, T=70 ms; winner=wait</title></rect>
+<text x="133.00" y="270.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="133.00" y="281.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">10ms</text>
+<rect x="157.0" y="256.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>12,800 MiB/s, 20 ms backlog (false): W=30 ms, R=100 ms, T=70 ms; winner=wait</title></rect>
+<text x="178.00" y="270.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="178.00" y="281.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">30ms</text>
+<rect x="202.0" y="256.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>12,800 MiB/s, 40 ms backlog (false): W=50 ms, R=100 ms, T=70 ms; winner=wait</title></rect>
+<text x="223.00" y="270.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="223.00" y="281.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">50ms</text>
+<rect x="247.0" y="256.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>12,800 MiB/s, 60 ms backlog (false): W=70 ms, R=100 ms, T=70 ms; winner=wait</title></rect>
+<rect x="249.5" y="258.5" width="37.0" height="26.0" rx="3" fill="none" stroke="#1e3a8a" stroke-width="0.9" stroke-dasharray="3 2" stroke-opacity="0.7"/>
+<text x="268.00" y="270.50" font-size="10.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W/T</text>
+<text x="268.00" y="281.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">70ms</text>
+<rect x="292.0" y="256.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>12,800 MiB/s, 80 ms backlog (false): W=90 ms, R=100 ms, T=70 ms; winner=transfer</title></rect>
+<text x="313.00" y="270.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="313.00" y="281.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">70ms</text>
+<rect x="337.0" y="256.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>12,800 MiB/s, 90 ms backlog (false): W=100 ms, R=100 ms, T=70 ms; winner=transfer</title></rect>
+<text x="358.00" y="270.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="358.00" y="281.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">70ms</text>
+<rect x="382.0" y="256.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>12,800 MiB/s, 100 ms backlog (false): W=110 ms, R=100 ms, T=70 ms; winner=transfer</title></rect>
+<circle cx="418.0" cy="262.0" r="3.4" fill="#0f766e" stroke="#ffffff" stroke-width="1"/>
+<text x="403.00" y="270.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="403.00" y="281.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">70ms</text>
+<rect x="427.0" y="256.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>12,800 MiB/s, 120 ms backlog (false): W=130 ms, R=100 ms, T=70 ms; winner=transfer</title></rect>
+<text x="448.00" y="270.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="448.00" y="281.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">70ms</text>
+<text x="102.00" y="310.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">9,600</text>
+<rect x="112.0" y="290.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>9,600 MiB/s, 0 ms backlog (false): W=10 ms, R=100 ms, T=90 ms; winner=wait</title></rect>
+<text x="133.00" y="304.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="133.00" y="315.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">10ms</text>
+<rect x="157.0" y="290.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>9,600 MiB/s, 20 ms backlog (false): W=30 ms, R=100 ms, T=90 ms; winner=wait</title></rect>
+<text x="178.00" y="304.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="178.00" y="315.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">30ms</text>
+<rect x="202.0" y="290.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>9,600 MiB/s, 40 ms backlog (false): W=50 ms, R=100 ms, T=90 ms; winner=wait</title></rect>
+<text x="223.00" y="304.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="223.00" y="315.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">50ms</text>
+<rect x="247.0" y="290.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>9,600 MiB/s, 60 ms backlog (false): W=70 ms, R=100 ms, T=90 ms; winner=wait</title></rect>
+<text x="268.00" y="304.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="268.00" y="315.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">70ms</text>
+<rect x="292.0" y="290.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>9,600 MiB/s, 80 ms backlog (false): W=90 ms, R=100 ms, T=90 ms; winner=wait</title></rect>
+<rect x="294.5" y="292.5" width="37.0" height="26.0" rx="3" fill="none" stroke="#1e3a8a" stroke-width="0.9" stroke-dasharray="3 2" stroke-opacity="0.7"/>
+<text x="313.00" y="304.50" font-size="10.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W/T</text>
+<text x="313.00" y="315.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">90ms</text>
+<rect x="337.0" y="290.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>9,600 MiB/s, 90 ms backlog (false): W=100 ms, R=100 ms, T=90 ms; winner=transfer</title></rect>
+<text x="358.00" y="304.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="358.00" y="315.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">90ms</text>
+<rect x="382.0" y="290.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>9,600 MiB/s, 100 ms backlog (false): W=110 ms, R=100 ms, T=90 ms; winner=transfer</title></rect>
+<text x="403.00" y="304.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="403.00" y="315.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">90ms</text>
+<rect x="427.0" y="290.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>9,600 MiB/s, 120 ms backlog (false): W=130 ms, R=100 ms, T=90 ms; winner=transfer</title></rect>
+<text x="448.00" y="304.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="448.00" y="315.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">90ms</text>
+<text x="102.00" y="344.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">6,400</text>
+<rect x="112.0" y="324.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>6,400 MiB/s, 0 ms backlog (false): W=10 ms, R=100 ms, T=130 ms; winner=wait</title></rect>
+<text x="133.00" y="338.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="133.00" y="349.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">10ms</text>
+<rect x="157.0" y="324.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>6,400 MiB/s, 20 ms backlog (false): W=30 ms, R=100 ms, T=130 ms; winner=wait</title></rect>
+<text x="178.00" y="338.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="178.00" y="349.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">30ms</text>
+<rect x="202.0" y="324.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>6,400 MiB/s, 40 ms backlog (false): W=50 ms, R=100 ms, T=130 ms; winner=wait</title></rect>
+<text x="223.00" y="338.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="223.00" y="349.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">50ms</text>
+<rect x="247.0" y="324.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>6,400 MiB/s, 60 ms backlog (false): W=70 ms, R=100 ms, T=130 ms; winner=wait</title></rect>
+<text x="268.00" y="338.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="268.00" y="349.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">70ms</text>
+<rect x="292.0" y="324.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>6,400 MiB/s, 80 ms backlog (false): W=90 ms, R=100 ms, T=130 ms; winner=wait</title></rect>
+<text x="313.00" y="338.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="313.00" y="349.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">90ms</text>
+<rect x="337.0" y="324.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>6,400 MiB/s, 90 ms backlog (false): W=100 ms, R=100 ms, T=130 ms; winner=wait</title></rect>
+<rect x="339.5" y="326.5" width="37.0" height="26.0" rx="3" fill="none" stroke="#1e3a8a" stroke-width="0.9" stroke-dasharray="3 2" stroke-opacity="0.7"/>
+<text x="358.00" y="338.50" font-size="10.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W/R</text>
+<text x="358.00" y="349.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">100ms</text>
+<rect x="382.0" y="324.0" width="42.0" height="31.0" rx="5" fill="#ffedd5" stroke="#fdba74" stroke-width="1"><title>6,400 MiB/s, 100 ms backlog (false): W=110 ms, R=100 ms, T=130 ms; winner=recompute</title></rect>
+<text x="403.00" y="338.50" font-size="11.5" font-weight="700" fill="#9a3412" text-anchor="middle">R</text>
+<text x="403.00" y="349.50" font-size="8.8" font-weight="500" fill="#9a3412" text-anchor="middle">100ms</text>
+<rect x="427.0" y="324.0" width="42.0" height="31.0" rx="5" fill="#ffedd5" stroke="#fdba74" stroke-width="1"><title>6,400 MiB/s, 120 ms backlog (false): W=130 ms, R=100 ms, T=130 ms; winner=recompute</title></rect>
+<text x="448.00" y="338.50" font-size="11.5" font-weight="700" fill="#9a3412" text-anchor="middle">R</text>
+<text x="448.00" y="349.50" font-size="8.8" font-weight="500" fill="#9a3412" text-anchor="middle">100ms</text>
+<text x="102.00" y="378.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">3,200</text>
+<rect x="112.0" y="358.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>3,200 MiB/s, 0 ms backlog (false): W=10 ms, R=100 ms, T=250 ms; winner=wait</title></rect>
+<text x="133.00" y="372.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="133.00" y="383.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">10ms</text>
+<rect x="157.0" y="358.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>3,200 MiB/s, 20 ms backlog (false): W=30 ms, R=100 ms, T=250 ms; winner=wait</title></rect>
+<text x="178.00" y="372.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="178.00" y="383.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">30ms</text>
+<rect x="202.0" y="358.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>3,200 MiB/s, 40 ms backlog (false): W=50 ms, R=100 ms, T=250 ms; winner=wait</title></rect>
+<text x="223.00" y="372.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="223.00" y="383.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">50ms</text>
+<rect x="247.0" y="358.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>3,200 MiB/s, 60 ms backlog (false): W=70 ms, R=100 ms, T=250 ms; winner=wait</title></rect>
+<text x="268.00" y="372.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="268.00" y="383.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">70ms</text>
+<rect x="292.0" y="358.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>3,200 MiB/s, 80 ms backlog (false): W=90 ms, R=100 ms, T=250 ms; winner=wait</title></rect>
+<text x="313.00" y="372.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="313.00" y="383.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">90ms</text>
+<rect x="337.0" y="358.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>3,200 MiB/s, 90 ms backlog (false): W=100 ms, R=100 ms, T=250 ms; winner=wait</title></rect>
+<rect x="339.5" y="360.5" width="37.0" height="26.0" rx="3" fill="none" stroke="#1e3a8a" stroke-width="0.9" stroke-dasharray="3 2" stroke-opacity="0.7"/>
+<text x="358.00" y="372.50" font-size="10.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W/R</text>
+<text x="358.00" y="383.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">100ms</text>
+<rect x="382.0" y="358.0" width="42.0" height="31.0" rx="5" fill="#ffedd5" stroke="#fdba74" stroke-width="1"><title>3,200 MiB/s, 100 ms backlog (false): W=110 ms, R=100 ms, T=250 ms; winner=recompute</title></rect>
+<text x="403.00" y="372.50" font-size="11.5" font-weight="700" fill="#9a3412" text-anchor="middle">R</text>
+<text x="403.00" y="383.50" font-size="8.8" font-weight="500" fill="#9a3412" text-anchor="middle">100ms</text>
+<rect x="427.0" y="358.0" width="42.0" height="31.0" rx="5" fill="#ffedd5" stroke="#fdba74" stroke-width="1"><title>3,200 MiB/s, 120 ms backlog (false): W=130 ms, R=100 ms, T=250 ms; winner=recompute</title></rect>
+<text x="448.00" y="372.50" font-size="11.5" font-weight="700" fill="#9a3412" text-anchor="middle">R</text>
+<text x="448.00" y="383.50" font-size="8.8" font-weight="500" fill="#9a3412" text-anchor="middle">100ms</text>
+<text x="133.00" y="406.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">0</text>
+<text x="178.00" y="406.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">20</text>
+<text x="223.00" y="406.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">40</text>
+<text x="268.00" y="406.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">60</text>
+<text x="313.00" y="406.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">80</text>
+<text x="358.00" y="406.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">90</text>
+<text x="403.00" y="406.00" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">100</text>
+<text x="448.00" y="406.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">120</text>
+<text x="290.50" y="426.00" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle">Worker A backlog (ms)</text>
+<text x="44.00" y="273.00" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle" transform="rotate(-90 44.0 273.0)">Link bandwidth (MiB/s)</text>
+<rect x="512.0" y="98.0" width="464.0" height="336.0" rx="10" fill="#f8fafc" stroke="#dce4ee" stroke-width="1"/>
+<text x="530.00" y="123.00" font-size="14" font-weight="700" fill="#0f172a" text-anchor="start">One Independent 768 MiB Competing Copy</text>
+<text x="530.00" y="140.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Shared bandwidth · 12 CSV winner changes (7 outright flips + 5 tie shifts)</text>
+<text x="590.00" y="174.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">38,400</text>
+<rect x="600.0" y="154.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>38,400 MiB/s, 0 ms backlog (true): W=10 ms, R=100 ms, T=50 ms; winner=wait</title></rect>
+<text x="621.00" y="168.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="621.00" y="179.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">10ms</text>
+<rect x="645.0" y="154.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>38,400 MiB/s, 20 ms backlog (true): W=30 ms, R=100 ms, T=50 ms; winner=wait</title></rect>
+<text x="666.00" y="168.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="666.00" y="179.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">30ms</text>
+<rect x="690.0" y="154.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#0f172a" stroke-width="2.1"><title>38,400 MiB/s, 40 ms backlog (true): W=50 ms, R=100 ms, T=50 ms; winner=wait</title></rect>
+<rect x="692.5" y="156.5" width="37.0" height="26.0" rx="3" fill="none" stroke="#1e3a8a" stroke-width="0.9" stroke-dasharray="3 2" stroke-opacity="0.7"/>
+<text x="711.00" y="168.50" font-size="10.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W/T</text>
+<text x="711.00" y="179.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">50ms</text>
+<rect x="735.0" y="154.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>38,400 MiB/s, 60 ms backlog (true): W=70 ms, R=100 ms, T=50 ms; winner=transfer</title></rect>
+<text x="756.00" y="168.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="756.00" y="179.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">50ms</text>
+<rect x="780.0" y="154.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>38,400 MiB/s, 80 ms backlog (true): W=90 ms, R=100 ms, T=50 ms; winner=transfer</title></rect>
+<text x="801.00" y="168.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="801.00" y="179.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">50ms</text>
+<rect x="825.0" y="154.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>38,400 MiB/s, 90 ms backlog (true): W=100 ms, R=100 ms, T=50 ms; winner=transfer</title></rect>
+<text x="846.00" y="168.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="846.00" y="179.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">50ms</text>
+<rect x="870.0" y="154.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>38,400 MiB/s, 100 ms backlog (true): W=110 ms, R=100 ms, T=50 ms; winner=transfer</title></rect>
+<text x="891.00" y="168.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="891.00" y="179.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">50ms</text>
+<rect x="915.0" y="154.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>38,400 MiB/s, 120 ms backlog (true): W=130 ms, R=100 ms, T=50 ms; winner=transfer</title></rect>
+<text x="936.00" y="168.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="936.00" y="179.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">50ms</text>
+<text x="590.00" y="208.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">25,600</text>
+<rect x="600.0" y="188.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>25,600 MiB/s, 0 ms backlog (true): W=10 ms, R=100 ms, T=70 ms; winner=wait</title></rect>
+<text x="621.00" y="202.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="621.00" y="213.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">10ms</text>
+<rect x="645.0" y="188.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>25,600 MiB/s, 20 ms backlog (true): W=30 ms, R=100 ms, T=70 ms; winner=wait</title></rect>
+<text x="666.00" y="202.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="666.00" y="213.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">30ms</text>
+<rect x="690.0" y="188.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#0f172a" stroke-width="2.1"><title>25,600 MiB/s, 40 ms backlog (true): W=50 ms, R=100 ms, T=70 ms; winner=wait</title></rect>
+<text x="711.00" y="202.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="711.00" y="213.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">50ms</text>
+<rect x="735.0" y="188.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#0f172a" stroke-width="2.1"><title>25,600 MiB/s, 60 ms backlog (true): W=70 ms, R=100 ms, T=70 ms; winner=wait</title></rect>
+<rect x="737.5" y="190.5" width="37.0" height="26.0" rx="3" fill="none" stroke="#1e3a8a" stroke-width="0.9" stroke-dasharray="3 2" stroke-opacity="0.7"/>
+<text x="756.00" y="202.50" font-size="10.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W/T</text>
+<text x="756.00" y="213.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">70ms</text>
+<rect x="780.0" y="188.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>25,600 MiB/s, 80 ms backlog (true): W=90 ms, R=100 ms, T=70 ms; winner=transfer</title></rect>
+<text x="801.00" y="202.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="801.00" y="213.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">70ms</text>
+<rect x="825.0" y="188.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>25,600 MiB/s, 90 ms backlog (true): W=100 ms, R=100 ms, T=70 ms; winner=transfer</title></rect>
+<text x="846.00" y="202.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="846.00" y="213.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">70ms</text>
+<rect x="870.0" y="188.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>25,600 MiB/s, 100 ms backlog (true): W=110 ms, R=100 ms, T=70 ms; winner=transfer</title></rect>
+<text x="891.00" y="202.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="891.00" y="213.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">70ms</text>
+<rect x="915.0" y="188.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>25,600 MiB/s, 120 ms backlog (true): W=130 ms, R=100 ms, T=70 ms; winner=transfer</title></rect>
+<text x="936.00" y="202.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="936.00" y="213.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">70ms</text>
+<text x="590.00" y="242.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">19,200</text>
+<rect x="600.0" y="222.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>19,200 MiB/s, 0 ms backlog (true): W=10 ms, R=100 ms, T=90 ms; winner=wait</title></rect>
+<text x="621.00" y="236.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="621.00" y="247.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">10ms</text>
+<rect x="645.0" y="222.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>19,200 MiB/s, 20 ms backlog (true): W=30 ms, R=100 ms, T=90 ms; winner=wait</title></rect>
+<text x="666.00" y="236.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="666.00" y="247.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">30ms</text>
+<rect x="690.0" y="222.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>19,200 MiB/s, 40 ms backlog (true): W=50 ms, R=100 ms, T=90 ms; winner=wait</title></rect>
+<text x="711.00" y="236.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="711.00" y="247.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">50ms</text>
+<rect x="735.0" y="222.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#0f172a" stroke-width="2.1"><title>19,200 MiB/s, 60 ms backlog (true): W=70 ms, R=100 ms, T=90 ms; winner=wait</title></rect>
+<text x="756.00" y="236.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="756.00" y="247.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">70ms</text>
+<rect x="780.0" y="222.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#0f172a" stroke-width="2.1"><title>19,200 MiB/s, 80 ms backlog (true): W=90 ms, R=100 ms, T=90 ms; winner=wait</title></rect>
+<rect x="782.5" y="224.5" width="37.0" height="26.0" rx="3" fill="none" stroke="#1e3a8a" stroke-width="0.9" stroke-dasharray="3 2" stroke-opacity="0.7"/>
+<text x="801.00" y="236.50" font-size="10.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W/T</text>
+<text x="801.00" y="247.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">90ms</text>
+<rect x="825.0" y="222.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>19,200 MiB/s, 90 ms backlog (true): W=100 ms, R=100 ms, T=90 ms; winner=transfer</title></rect>
+<text x="846.00" y="236.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="846.00" y="247.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">90ms</text>
+<rect x="870.0" y="222.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>19,200 MiB/s, 100 ms backlog (true): W=110 ms, R=100 ms, T=90 ms; winner=transfer</title></rect>
+<text x="891.00" y="236.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="891.00" y="247.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">90ms</text>
+<rect x="915.0" y="222.0" width="42.0" height="31.0" rx="5" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"><title>19,200 MiB/s, 120 ms backlog (true): W=130 ms, R=100 ms, T=90 ms; winner=transfer</title></rect>
+<text x="936.00" y="236.50" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">T</text>
+<text x="936.00" y="247.50" font-size="8.8" font-weight="500" fill="#0f766e" text-anchor="middle">90ms</text>
+<text x="590.00" y="276.00" font-size="11" font-weight="600" fill="#0f172a" text-anchor="end">12,800</text>
+<rect x="600.0" y="256.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>12,800 MiB/s, 0 ms backlog (true): W=10 ms, R=100 ms, T=130 ms; winner=wait</title></rect>
+<text x="621.00" y="270.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="621.00" y="281.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">10ms</text>
+<rect x="645.0" y="256.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>12,800 MiB/s, 20 ms backlog (true): W=30 ms, R=100 ms, T=130 ms; winner=wait</title></rect>
+<text x="666.00" y="270.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="666.00" y="281.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">30ms</text>
+<rect x="690.0" y="256.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>12,800 MiB/s, 40 ms backlog (true): W=50 ms, R=100 ms, T=130 ms; winner=wait</title></rect>
+<text x="711.00" y="270.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="711.00" y="281.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">50ms</text>
+<rect x="735.0" y="256.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>12,800 MiB/s, 60 ms backlog (true): W=70 ms, R=100 ms, T=130 ms; winner=wait</title></rect>
+<text x="756.00" y="270.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="756.00" y="281.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">70ms</text>
+<rect x="780.0" y="256.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#0f172a" stroke-width="2.1"><title>12,800 MiB/s, 80 ms backlog (true): W=90 ms, R=100 ms, T=130 ms; winner=wait</title></rect>
+<text x="801.00" y="270.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="801.00" y="281.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">90ms</text>
+<rect x="825.0" y="256.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#0f172a" stroke-width="2.1"><title>12,800 MiB/s, 90 ms backlog (true): W=100 ms, R=100 ms, T=130 ms; winner=wait</title></rect>
+<rect x="827.5" y="258.5" width="37.0" height="26.0" rx="3" fill="none" stroke="#1e3a8a" stroke-width="0.9" stroke-dasharray="3 2" stroke-opacity="0.7"/>
+<text x="846.00" y="270.50" font-size="10.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W/R</text>
+<text x="846.00" y="281.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">100ms</text>
+<rect x="870.0" y="256.0" width="42.0" height="31.0" rx="5" fill="#ffedd5" stroke="#0f172a" stroke-width="2.1"><title>12,800 MiB/s, 100 ms backlog (true): W=110 ms, R=100 ms, T=130 ms; winner=recompute</title></rect>
+<circle cx="906.0" cy="262.0" r="3.4" fill="#c2410c" stroke="#ffffff" stroke-width="1"/>
+<text x="891.00" y="270.50" font-size="11.5" font-weight="700" fill="#9a3412" text-anchor="middle">R</text>
+<text x="891.00" y="281.50" font-size="8.8" font-weight="500" fill="#9a3412" text-anchor="middle">100ms</text>
+<rect x="915.0" y="256.0" width="42.0" height="31.0" rx="5" fill="#ffedd5" stroke="#0f172a" stroke-width="2.1"><title>12,800 MiB/s, 120 ms backlog (true): W=130 ms, R=100 ms, T=130 ms; winner=recompute</title></rect>
+<text x="936.00" y="270.50" font-size="11.5" font-weight="700" fill="#9a3412" text-anchor="middle">R</text>
+<text x="936.00" y="281.50" font-size="8.8" font-weight="500" fill="#9a3412" text-anchor="middle">100ms</text>
+<text x="590.00" y="310.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">9,600</text>
+<rect x="600.0" y="290.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>9,600 MiB/s, 0 ms backlog (true): W=10 ms, R=100 ms, T=170 ms; winner=wait</title></rect>
+<text x="621.00" y="304.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="621.00" y="315.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">10ms</text>
+<rect x="645.0" y="290.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>9,600 MiB/s, 20 ms backlog (true): W=30 ms, R=100 ms, T=170 ms; winner=wait</title></rect>
+<text x="666.00" y="304.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="666.00" y="315.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">30ms</text>
+<rect x="690.0" y="290.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>9,600 MiB/s, 40 ms backlog (true): W=50 ms, R=100 ms, T=170 ms; winner=wait</title></rect>
+<text x="711.00" y="304.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="711.00" y="315.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">50ms</text>
+<rect x="735.0" y="290.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>9,600 MiB/s, 60 ms backlog (true): W=70 ms, R=100 ms, T=170 ms; winner=wait</title></rect>
+<text x="756.00" y="304.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="756.00" y="315.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">70ms</text>
+<rect x="780.0" y="290.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>9,600 MiB/s, 80 ms backlog (true): W=90 ms, R=100 ms, T=170 ms; winner=wait</title></rect>
+<text x="801.00" y="304.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="801.00" y="315.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">90ms</text>
+<rect x="825.0" y="290.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#0f172a" stroke-width="2.1"><title>9,600 MiB/s, 90 ms backlog (true): W=100 ms, R=100 ms, T=170 ms; winner=wait</title></rect>
+<rect x="827.5" y="292.5" width="37.0" height="26.0" rx="3" fill="none" stroke="#1e3a8a" stroke-width="0.9" stroke-dasharray="3 2" stroke-opacity="0.7"/>
+<text x="846.00" y="304.50" font-size="10.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W/R</text>
+<text x="846.00" y="315.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">100ms</text>
+<rect x="870.0" y="290.0" width="42.0" height="31.0" rx="5" fill="#ffedd5" stroke="#0f172a" stroke-width="2.1"><title>9,600 MiB/s, 100 ms backlog (true): W=110 ms, R=100 ms, T=170 ms; winner=recompute</title></rect>
+<text x="891.00" y="304.50" font-size="11.5" font-weight="700" fill="#9a3412" text-anchor="middle">R</text>
+<text x="891.00" y="315.50" font-size="8.8" font-weight="500" fill="#9a3412" text-anchor="middle">100ms</text>
+<rect x="915.0" y="290.0" width="42.0" height="31.0" rx="5" fill="#ffedd5" stroke="#0f172a" stroke-width="2.1"><title>9,600 MiB/s, 120 ms backlog (true): W=130 ms, R=100 ms, T=170 ms; winner=recompute</title></rect>
+<text x="936.00" y="304.50" font-size="11.5" font-weight="700" fill="#9a3412" text-anchor="middle">R</text>
+<text x="936.00" y="315.50" font-size="8.8" font-weight="500" fill="#9a3412" text-anchor="middle">100ms</text>
+<text x="590.00" y="344.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">6,400</text>
+<rect x="600.0" y="324.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>6,400 MiB/s, 0 ms backlog (true): W=10 ms, R=100 ms, T=250 ms; winner=wait</title></rect>
+<text x="621.00" y="338.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="621.00" y="349.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">10ms</text>
+<rect x="645.0" y="324.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>6,400 MiB/s, 20 ms backlog (true): W=30 ms, R=100 ms, T=250 ms; winner=wait</title></rect>
+<text x="666.00" y="338.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="666.00" y="349.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">30ms</text>
+<rect x="690.0" y="324.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>6,400 MiB/s, 40 ms backlog (true): W=50 ms, R=100 ms, T=250 ms; winner=wait</title></rect>
+<text x="711.00" y="338.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="711.00" y="349.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">50ms</text>
+<rect x="735.0" y="324.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>6,400 MiB/s, 60 ms backlog (true): W=70 ms, R=100 ms, T=250 ms; winner=wait</title></rect>
+<text x="756.00" y="338.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="756.00" y="349.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">70ms</text>
+<rect x="780.0" y="324.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>6,400 MiB/s, 80 ms backlog (true): W=90 ms, R=100 ms, T=250 ms; winner=wait</title></rect>
+<text x="801.00" y="338.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="801.00" y="349.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">90ms</text>
+<rect x="825.0" y="324.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>6,400 MiB/s, 90 ms backlog (true): W=100 ms, R=100 ms, T=250 ms; winner=wait</title></rect>
+<rect x="827.5" y="326.5" width="37.0" height="26.0" rx="3" fill="none" stroke="#1e3a8a" stroke-width="0.9" stroke-dasharray="3 2" stroke-opacity="0.7"/>
+<text x="846.00" y="338.50" font-size="10.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W/R</text>
+<text x="846.00" y="349.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">100ms</text>
+<rect x="870.0" y="324.0" width="42.0" height="31.0" rx="5" fill="#ffedd5" stroke="#fdba74" stroke-width="1"><title>6,400 MiB/s, 100 ms backlog (true): W=110 ms, R=100 ms, T=250 ms; winner=recompute</title></rect>
+<text x="891.00" y="338.50" font-size="11.5" font-weight="700" fill="#9a3412" text-anchor="middle">R</text>
+<text x="891.00" y="349.50" font-size="8.8" font-weight="500" fill="#9a3412" text-anchor="middle">100ms</text>
+<rect x="915.0" y="324.0" width="42.0" height="31.0" rx="5" fill="#ffedd5" stroke="#fdba74" stroke-width="1"><title>6,400 MiB/s, 120 ms backlog (true): W=130 ms, R=100 ms, T=250 ms; winner=recompute</title></rect>
+<text x="936.00" y="338.50" font-size="11.5" font-weight="700" fill="#9a3412" text-anchor="middle">R</text>
+<text x="936.00" y="349.50" font-size="8.8" font-weight="500" fill="#9a3412" text-anchor="middle">100ms</text>
+<text x="590.00" y="378.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="end">3,200</text>
+<rect x="600.0" y="358.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>3,200 MiB/s, 0 ms backlog (true): W=10 ms, R=100 ms, T=490 ms; winner=wait</title></rect>
+<text x="621.00" y="372.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="621.00" y="383.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">10ms</text>
+<rect x="645.0" y="358.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>3,200 MiB/s, 20 ms backlog (true): W=30 ms, R=100 ms, T=490 ms; winner=wait</title></rect>
+<text x="666.00" y="372.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="666.00" y="383.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">30ms</text>
+<rect x="690.0" y="358.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>3,200 MiB/s, 40 ms backlog (true): W=50 ms, R=100 ms, T=490 ms; winner=wait</title></rect>
+<text x="711.00" y="372.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="711.00" y="383.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">50ms</text>
+<rect x="735.0" y="358.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>3,200 MiB/s, 60 ms backlog (true): W=70 ms, R=100 ms, T=490 ms; winner=wait</title></rect>
+<text x="756.00" y="372.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="756.00" y="383.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">70ms</text>
+<rect x="780.0" y="358.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>3,200 MiB/s, 80 ms backlog (true): W=90 ms, R=100 ms, T=490 ms; winner=wait</title></rect>
+<text x="801.00" y="372.50" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W</text>
+<text x="801.00" y="383.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">90ms</text>
+<rect x="825.0" y="358.0" width="42.0" height="31.0" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"><title>3,200 MiB/s, 90 ms backlog (true): W=100 ms, R=100 ms, T=490 ms; winner=wait</title></rect>
+<rect x="827.5" y="360.5" width="37.0" height="26.0" rx="3" fill="none" stroke="#1e3a8a" stroke-width="0.9" stroke-dasharray="3 2" stroke-opacity="0.7"/>
+<text x="846.00" y="372.50" font-size="10.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">W/R</text>
+<text x="846.00" y="383.50" font-size="8.8" font-weight="500" fill="#1e3a8a" text-anchor="middle">100ms</text>
+<rect x="870.0" y="358.0" width="42.0" height="31.0" rx="5" fill="#ffedd5" stroke="#fdba74" stroke-width="1"><title>3,200 MiB/s, 100 ms backlog (true): W=110 ms, R=100 ms, T=490 ms; winner=recompute</title></rect>
+<text x="891.00" y="372.50" font-size="11.5" font-weight="700" fill="#9a3412" text-anchor="middle">R</text>
+<text x="891.00" y="383.50" font-size="8.8" font-weight="500" fill="#9a3412" text-anchor="middle">100ms</text>
+<rect x="915.0" y="358.0" width="42.0" height="31.0" rx="5" fill="#ffedd5" stroke="#fdba74" stroke-width="1"><title>3,200 MiB/s, 120 ms backlog (true): W=130 ms, R=100 ms, T=490 ms; winner=recompute</title></rect>
+<text x="936.00" y="372.50" font-size="11.5" font-weight="700" fill="#9a3412" text-anchor="middle">R</text>
+<text x="936.00" y="383.50" font-size="8.8" font-weight="500" fill="#9a3412" text-anchor="middle">100ms</text>
+<text x="621.00" y="406.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">0</text>
+<text x="666.00" y="406.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">20</text>
+<text x="711.00" y="406.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">40</text>
+<text x="756.00" y="406.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">60</text>
+<text x="801.00" y="406.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">80</text>
+<text x="846.00" y="406.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">90</text>
+<text x="891.00" y="406.00" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">100</text>
+<text x="936.00" y="406.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">120</text>
+<text x="778.50" y="426.00" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle">Worker A backlog (ms)</text>
+<text x="532.00" y="273.00" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle" transform="rotate(-90 532.0 273.0)">Link bandwidth (MiB/s)</text>
+<rect x="24" y="448.0" width="952" height="66" rx="8" fill="#f8fafc" stroke="#dce4ee" stroke-width="1"/>
+<rect x="24" y="448.0" width="4.5" height="66" rx="2.25" fill="#c2410c"/>
+<text x="40.00" y="469.00" font-size="12" font-weight="700" fill="#0f172a" text-anchor="start">Headline point (12,800 MiB/s, 100 ms A backlog, marked with corner dot):</text>
+<text x="40.00" y="487.00" font-size="11.5" font-weight="600" fill="#9a3412" text-anchor="start">Transfer slows from 70 ms (idle) to 130 ms (competing copy), flipping the winner to Recompute (100 ms; Wait is 110 ms).</text>
+<text x="40.00" y="504.00" font-size="11" font-weight="500" fill="#475569" text-anchor="start">Grid summary: 12/56 CSV winner changes away from Transfer: 7 outright flips (3 to Wait, 4 to Recompute) and 5 shifts into exact ties (3 W/T, 2 W/R; tie-broken to Wait).</text>
+</g></svg>

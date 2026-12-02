@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="456" viewBox="0 0 840 456" role="img" aria-labelledby="title desc">
+<title id="title">Forced-cut boundary: 1,536-token B setup at 0.5 GiB/s</title>
+<desc id="desc">Forced-cut probe TTFT on B for the 1,536-token setup at 0.5 GiB/s. B/3 reaches the minimum on B at 1,491.5 ms, beating B/0 by 272.0 ms and B/12 by 219.5 ms, while local reuse A/12 remains faster at 1,193.2 ms.</desc>
+<rect width="840" height="456" rx="12" fill="#ffffff"/>
+<rect x="0.75" y="0.75" width="838.5" height="454.5" rx="11.25" fill="none" stroke="#dce4ee" stroke-width="1.5"/>
+<g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<text x="28.00" y="36.00" font-size="19.5" font-weight="700" fill="#0f172a" text-anchor="start">Forced-cut boundary: interior minimum on B still loses to local A/12</text>
+<text x="28.00" y="58.00" font-size="12.5" font-weight="500" fill="#475569" text-anchor="start">Synthetic A100 forced-cut grid · 1,536-token B setup · 0.5 GiB/s link (not a closed-loop policy result)</text>
+<line x1="28" y1="78" x2="54" y2="78" stroke="#0f766e" stroke-width="2.6"/>
+<circle cx="41" cy="78" r="3.6" fill="#0f766e"/>
+<text x="62.00" y="82.00" font-size="11.5" font-weight="500" fill="#334155" text-anchor="start">Forced B/k transfer curve (0 to 12 blocks)</text>
+<line x1="316" y1="78" x2="342" y2="78" stroke="#6d28d9" stroke-width="2.2" stroke-dasharray="6 4"/>
+<text x="350.00" y="82.00" font-size="11.5" font-weight="500" fill="#6d28d9" text-anchor="start">Worker A local reuse (A/12 = 1,193.2 ms)</text>
+<rect x="606" y="70" width="14" height="12" rx="2" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+<text x="626.00" y="82.00" font-size="11.5" font-weight="500" fill="#475569" text-anchor="start">Covered by B busy end (k = 1..2)</text>
+<rect x="88.0" y="104.0" width="708.0" height="264.0" rx="6" fill="#f8fafc" stroke="#dce4ee" stroke-width="1"/>
+<rect x="129.00" y="105.00" width="95.00" height="262.00" fill="#ccfbf1" fill-opacity="0.38"/>
+<text x="176.50" y="309.92" font-size="10.5" font-weight="700" fill="#0f766e" text-anchor="middle">Covered</text>
+<text x="176.50" y="321.54" font-size="9.5" font-weight="500" fill="#0f766e" text-anchor="middle">(k = 1..2)</text>
+<line x1="88.0" y1="368.00" x2="796.0" y2="368.00" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78.00" y="372.00" font-size="11.5" font-weight="500" fill="#64748b" text-anchor="end">1,100</text>
+<line x1="88.0" y1="332.80" x2="796.0" y2="332.80" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78.00" y="336.80" font-size="11.5" font-weight="500" fill="#64748b" text-anchor="end">1,200</text>
+<line x1="88.0" y1="297.60" x2="796.0" y2="297.60" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78.00" y="301.60" font-size="11.5" font-weight="500" fill="#64748b" text-anchor="end">1,300</text>
+<line x1="88.0" y1="262.40" x2="796.0" y2="262.40" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78.00" y="266.40" font-size="11.5" font-weight="500" fill="#64748b" text-anchor="end">1,400</text>
+<line x1="88.0" y1="227.20" x2="796.0" y2="227.20" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78.00" y="231.20" font-size="11.5" font-weight="500" fill="#64748b" text-anchor="end">1,500</text>
+<line x1="88.0" y1="192.00" x2="796.0" y2="192.00" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78.00" y="196.00" font-size="11.5" font-weight="500" fill="#64748b" text-anchor="end">1,600</text>
+<line x1="88.0" y1="156.80" x2="796.0" y2="156.80" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78.00" y="160.80" font-size="11.5" font-weight="500" fill="#64748b" text-anchor="end">1,700</text>
+<line x1="88.0" y1="121.60" x2="796.0" y2="121.60" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78.00" y="125.60" font-size="11.5" font-weight="500" fill="#64748b" text-anchor="end">1,800</text>
+<line x1="88.00" y1="368.0" x2="88.00" y2="374.0" stroke="#94a3b8" stroke-width="1"/>
+<text x="88.00" y="390.00" font-size="11.5" font-weight="700" fill="#64748b" text-anchor="middle">0</text>
+<line x1="147.00" y1="368.0" x2="147.00" y2="374.0" stroke="#94a3b8" stroke-width="1"/>
+<text x="147.00" y="390.00" font-size="11.5" font-weight="500" fill="#64748b" text-anchor="middle">1</text>
+<line x1="206.00" y1="368.0" x2="206.00" y2="374.0" stroke="#94a3b8" stroke-width="1"/>
+<text x="206.00" y="390.00" font-size="11.5" font-weight="500" fill="#64748b" text-anchor="middle">2</text>
+<line x1="265.00" y1="368.0" x2="265.00" y2="374.0" stroke="#94a3b8" stroke-width="1"/>
+<text x="265.00" y="390.00" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">3</text>
+<line x1="324.00" y1="368.0" x2="324.00" y2="374.0" stroke="#94a3b8" stroke-width="1"/>
+<text x="324.00" y="390.00" font-size="11.5" font-weight="500" fill="#64748b" text-anchor="middle">4</text>
+<line x1="383.00" y1="368.0" x2="383.00" y2="374.0" stroke="#94a3b8" stroke-width="1"/>
+<text x="383.00" y="390.00" font-size="11.5" font-weight="500" fill="#64748b" text-anchor="middle">5</text>
+<line x1="442.00" y1="368.0" x2="442.00" y2="374.0" stroke="#94a3b8" stroke-width="1"/>
+<text x="442.00" y="390.00" font-size="11.5" font-weight="500" fill="#64748b" text-anchor="middle">6</text>
+<line x1="501.00" y1="368.0" x2="501.00" y2="374.0" stroke="#94a3b8" stroke-width="1"/>
+<text x="501.00" y="390.00" font-size="11.5" font-weight="500" fill="#64748b" text-anchor="middle">7</text>
+<line x1="560.00" y1="368.0" x2="560.00" y2="374.0" stroke="#94a3b8" stroke-width="1"/>
+<text x="560.00" y="390.00" font-size="11.5" font-weight="500" fill="#64748b" text-anchor="middle">8</text>
+<line x1="619.00" y1="368.0" x2="619.00" y2="374.0" stroke="#94a3b8" stroke-width="1"/>
+<text x="619.00" y="390.00" font-size="11.5" font-weight="500" fill="#64748b" text-anchor="middle">9</text>
+<line x1="678.00" y1="368.0" x2="678.00" y2="374.0" stroke="#94a3b8" stroke-width="1"/>
+<text x="678.00" y="390.00" font-size="11.5" font-weight="500" fill="#64748b" text-anchor="middle">10</text>
+<line x1="737.00" y1="368.0" x2="737.00" y2="374.0" stroke="#94a3b8" stroke-width="1"/>
+<text x="737.00" y="390.00" font-size="11.5" font-weight="500" fill="#64748b" text-anchor="middle">11</text>
+<line x1="796.00" y1="368.0" x2="796.00" y2="374.0" stroke="#94a3b8" stroke-width="1"/>
+<text x="796.00" y="390.00" font-size="11.5" font-weight="700" fill="#64748b" text-anchor="middle">12</text>
+<line x1="88.0" y1="335.18" x2="796.0" y2="335.18" stroke="#6d28d9" stroke-width="2.2" stroke-dasharray="7 5"/>
+<rect x="600.0" y="309.18" width="188" height="22" rx="11" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1"/>
+<text x="694.00" y="323.68" font-size="11" font-weight="700" fill="#6d28d9" text-anchor="middle">Local A/12: 1,193.2 ms (0 MiB)</text>
+<polyline points="88.00,134.45 147.00,171.81 206.00,210.42 265.00,230.20 324.00,224.08 383.00,218.02 442.00,215.73 501.00,209.96 560.00,208.28 619.00,203.09 678.00,198.24 737.00,197.47 796.00,152.92" fill="none" stroke="#0f766e" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="88.00" cy="134.45" r="3.8" fill="#0f766e" stroke="#ffffff" stroke-width="1.3"><title>B/0: 1,763.495 ms</title></circle>
+<circle cx="147.00" cy="171.81" r="3.8" fill="#0f766e" stroke="#ffffff" stroke-width="1.3"><title>B/1: 1,657.365 ms</title></circle>
+<circle cx="206.00" cy="210.42" r="3.8" fill="#0f766e" stroke="#ffffff" stroke-width="1.3"><title>B/2: 1,547.672 ms</title></circle>
+<circle cx="265.00" cy="230.20" r="11" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.2" stroke-opacity="0.7"/>
+<circle cx="265.00" cy="230.20" r="5.5" fill="#0f766e" stroke="#ffffff" stroke-width="1.8"><title>B/3: 1,491.482 ms (best on B)</title></circle>
+<circle cx="324.00" cy="224.08" r="3.8" fill="#0f766e" stroke="#ffffff" stroke-width="1.3"><title>B/4: 1,508.866 ms</title></circle>
+<circle cx="383.00" cy="218.02" r="3.8" fill="#0f766e" stroke="#ffffff" stroke-width="1.3"><title>B/5: 1,526.090 ms</title></circle>
+<circle cx="442.00" cy="215.73" r="3.8" fill="#0f766e" stroke="#ffffff" stroke-width="1.3"><title>B/6: 1,532.588 ms</title></circle>
+<circle cx="501.00" cy="209.96" r="3.8" fill="#0f766e" stroke="#ffffff" stroke-width="1.3"><title>B/7: 1,548.978 ms</title></circle>
+<circle cx="560.00" cy="208.28" r="3.8" fill="#0f766e" stroke="#ffffff" stroke-width="1.3"><title>B/8: 1,553.762 ms</title></circle>
+<circle cx="619.00" cy="203.09" r="3.8" fill="#0f766e" stroke="#ffffff" stroke-width="1.3"><title>B/9: 1,568.499 ms</title></circle>
+<circle cx="678.00" cy="198.24" r="3.8" fill="#0f766e" stroke="#ffffff" stroke-width="1.3"><title>B/10: 1,582.271 ms</title></circle>
+<circle cx="737.00" cy="197.47" r="3.8" fill="#0f766e" stroke="#ffffff" stroke-width="1.3"><title>B/11: 1,584.466 ms</title></circle>
+<circle cx="796.00" cy="152.92" r="3.8" fill="#0f766e" stroke="#ffffff" stroke-width="1.3"><title>B/12: 1,711.012 ms</title></circle>
+<text x="96.00" y="124.45" font-size="11" font-weight="600" fill="#334155" text-anchor="start">B/0: 1,763.5 ms</text>
+<text x="788.00" y="140.92" font-size="11" font-weight="600" fill="#334155" text-anchor="end">B/12: 1,711.0 ms</text>
+<path d="M265.00 241.20 L283.00 260.00 H314.00" fill="none" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="3 2"/>
+<rect x="314.0" y="240.0" width="376.0" height="68.0" rx="8" fill="#ffffff" stroke="#99f6e4" stroke-width="1.3"/>
+<rect x="314.0" y="240.0" width="4.5" height="68.0" rx="2.25" fill="#0f766e"/>
+<text x="328.00" y="259.00" font-size="12" font-weight="700" fill="#0f766e" text-anchor="start">Best on B: B/3 = 1,491.5 ms (192 MiB)</text>
+<text x="328.00" y="278.00" font-size="11.5" font-weight="500" fill="#334155" text-anchor="start">Beats B/0 by 272.0 ms and B/12 by 219.5 ms</text>
+<text x="328.00" y="296.00" font-size="11.5" font-weight="600" fill="#6d28d9" text-anchor="start">Local A/12 is still 298.2 ms faster (1,193.2 ms)</text>
+<text x="442.00" y="414.00" font-size="12.5" font-weight="600" fill="#334155" text-anchor="middle">Blocks copied to Worker B (forced cut k, 64 MiB/block)</text>
+<text x="26.00" y="236.00" font-size="12.5" font-weight="600" fill="#334155" text-anchor="middle" transform="rotate(-90 26 236.0)">Probe TTFT (ms)</text>
+<text x="28.00" y="439.00" font-size="11" font-weight="400" fill="#64748b" text-anchor="start">Marker B/3 achieves the fastest forced placement on B despite arriving 52.1 ms after B's zero-copy busy end.</text>
+</g></svg>

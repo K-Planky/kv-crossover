@@ -1,4 +1,4 @@
-//! S38: independently routed pairs and same-view forced comparisons.
+//! Source-queue paired policy comparison: independently routed pairs and same-view forced comparisons.
 use super::{
     CutWitness, NS_PER_MS, Registration, Witness, check, paired,
     replays::{Cell, CopyAtArrival, Placement, delta},
@@ -85,7 +85,8 @@ fn measure<'a>(
         link_forecast: r.comparison.link_forecast()?,
     };
     let mut replay = paired::measure(&cell, paired_witness(w), Some(&w.view))?;
-    // Regenerate S37 in memory rather than consuming an unchecked/stale file.
+    // Regenerate the forced-cut reference branches in memory rather than
+    // consuming an unchecked/stale file.
     let forced = source_forced::measure(&cell, w)?;
     let longest = &replay.longest.run;
     check(

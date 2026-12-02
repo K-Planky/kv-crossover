@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the frozen S18 replay against both sources and publish paired tables and SVG."""
+"""Verify the frozen held-out replication replay against both sources and publish paired tables and SVG."""
 import argparse
 import csv
 import hashlib
@@ -216,41 +216,121 @@ def collect(raw, config_path):
 
 
 def render(windows):
-    left, step = 150, 29
+    from xml.sax.saxutils import escape
+
+    font = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    width, height = 980, 464
+    plot_left, plot_right = 226, 756
+    step = (plot_right - plot_left) / 25.0
     limit = max(USEFUL_GAIN, *(abs(r["delta_goodput_rps"]) for r in windows))
-    out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 378" width="940" height="378" role="img">',
-           '<title>S18 block deltas: aware minus nominal goodput</title>',
-           '<rect width="940" height="378" fill="white"/>']
+    half_h = 20.0
 
-    def label(x, y, s, size=13, anchor="start"):
-        out.append(f'<text x="{x}" y="{y}" font-family="sans-serif" font-size="{size}" '
-                   f'text-anchor="{anchor}" fill="#172438">{s}</text>')
+    out = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">',
+        '<title id="title">Held-out replication block deltas: aware minus nominal goodput</title>',
+        '<desc id="desc">Paired aware minus nominal on-time goodput across 26 matched 60 s cohorts per series on the '
+        'qualified A100 trace subset at 1x speed for Conversation and Tool/agent under Reset and Continuous histories. '
+        'Dashed lines mark the plus or minus 0.1 requests/s useful-gain scale.</desc>',
+        f'<rect width="{width}" height="{height}" rx="12" fill="#ffffff"/>',
+        f'<rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="11.25" '
+        'fill="none" stroke="#dce4ee" stroke-width="1.5"/>',
+        f'<g font-family="{font}">',
+    ]
 
-    label(19, 26, "Held-out replay at 1×: aware − nominal goodput (requests/s)", 21)
-    label(19, 47, "One dot per 60 s cohort · same units in all panels · ±0.1 shown for scale")
-    for j, (trace, protocol) in enumerate((t, p) for t in TRACES for p in ("reset", "continuous")):
-        center = 87 + j * 70
-        label(12, center - 3, trace)
-        label(12, center + 14, protocol)
+    def text(x, y, s, size=12, weight=400, fill="#334155", anchor="start"):
+        out.append(
+            f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" '
+            f'fill="{fill}" text-anchor="{anchor}">{escape(s)}</text>'
+        )
+
+    text(28, 36, "Held-out replication at 1x: aware minus nominal goodput (req/s)", 20, 700, "#0f172a")
+    text(28, 57, "Qualified A100 trace subset (serial / longest) · 26 matched 60 s cohorts/series · +/-0.1 req/s useful-gain scale",
+         12.5, 500, "#475569")
+
+    # Compact top legend
+    ly = 80
+    for cx, col, lbl in ((34, "#0f766e", "Gain (> 0)"), (122, "#475569", "Tie (= 0)"), (202, "#c2410c", "Loss (< 0)")):
+        out.append(f'<circle cx="{cx}" cy="{ly - 4}" r="4.2" fill="{col}"/>')
+        text(cx + 10, ly, lbl, 11.5, 500, "#475569")
+    out.append(f'<line x1="292" y1="{ly - 4}" x2="318" y2="{ly - 4}" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="4 3" stroke-opacity="0.7"/>')
+    text(325, ly, "+/-0.1 req/s useful-gain scale", 11.5, 500, "#475569")
+    out.append(f'<line x1="518" y1="{ly - 4}" x2="544" y2="{ly - 4}" stroke="#64748b" stroke-width="1.4"/>')
+    text(551, ly, "Zero difference", 11.5, 500, "#475569")
+
+    trace_meta = {
+        "conversation": ("Conversation", "#1d4ed8"),
+        "toolagent": ("Tool/agent", "#c2410c"),
+    }
+    proto_meta = {
+        "reset": "Reset history",
+        "continuous": "Continuous history",
+    }
+
+    series = [(t, p) for t in TRACES for p in ("reset", "continuous")]
+    for j, (trace, protocol) in enumerate(series):
+        card_y = 94 + j * 80
+        card_h = 70
+        center = card_y + card_h / 2.0
+        t_name, t_accent = trace_meta.get(trace, (trace, "#334155"))
+        p_name = proto_meta.get(protocol, protocol)
+
+        out.append(f'<rect x="24" y="{card_y}" width="932" height="{card_h}" rx="8" fill="#f8fafc" stroke="#dce4ee" stroke-width="1"/>')
+        out.append(f'<rect x="24" y="{card_y}" width="4.5" height="{card_h}" rx="2.25" fill="{t_accent}"/>')
+
+        # Left title block
+        text(40, center - 4, t_name, 13.5, 700, "#0f172a")
+        text(40, center + 14, p_name, 11.5, 500, "#64748b")
+
+        # Vertical tick guides inside panel
+        for n in (1, 5, 10, 15, 20, 26):
+            gx = plot_left + (n - 1) * step
+            out.append(f'<line x1="{gx:.2f}" y1="{card_y + 10}" x2="{gx:.2f}" y2="{card_y + card_h - 10}" '
+                       'stroke="#e2e8f0" stroke-width="1"/>')
+
+        # Horizontal reference lines (-0.1, 0, +0.1)
         for value in (-USEFUL_GAIN, 0, USEFUL_GAIN):
-            y = center - value / limit * 19
-            color = "#8d9cb1" if value == 0 else "#d2dae7"
-            out.append(f'<path d="M{left - 12} {y} H890" stroke="{color}"/>')
-            label(left - 18, y + 4, f"{value:+.1f}" if value else "0", 10, "end")
-        for r in windows:
-            if (r["trace"], r["protocol"]) != (trace, protocol):
-                continue
-            x = left + (r["block"] - 1) * step
+            y = center - value / limit * half_h
+            if value == 0:
+                out.append(f'<line x1="{plot_left - 12}" y1="{y:.2f}" x2="{plot_right + 12}" y2="{y:.2f}" '
+                           'stroke="#64748b" stroke-width="1.4"/>')
+                text(plot_left - 18, y + 3.5, "0", 10.5, 600, "#475569", "end")
+            else:
+                out.append(f'<line x1="{plot_left - 12}" y1="{y:.2f}" x2="{plot_right + 12}" y2="{y:.2f}" '
+                           'stroke="#c2410c" stroke-width="1.2" stroke-dasharray="4 3" stroke-opacity="0.55"/>')
+                text(plot_left - 18, y + 3.5, f"{value:+.1f}", 10, 500, "#64748b", "end")
+
+        rows = [r for r in windows if (r["trace"], r["protocol"]) == (trace, protocol)]
+        for r in rows:
+            x = plot_left + (r["block"] - 1) * step
             value = r["delta_goodput_rps"]
-            y = center - value / limit * 19
-            color = "#086e60" if value > 0 else "#a63919" if value < 0 else "#344869"
-            out.append(f'<circle cx="{x}" cy="{y:.3f}" r="3.5" fill="{color}">'
-                       f'<title>Block {r["block"]}: {value:+.6f} requests/s; '
-                       f'{r["gained"]} gained, {r["lost"]} lost</title></circle>')
+            y = center - value / limit * half_h
+            color = "#0f766e" if value > 0 else "#c2410c" if value < 0 else "#475569"
+            out.append(
+                f'<circle cx="{x:.2f}" cy="{y:.2f}" r="4.2" fill="{color}" stroke="#ffffff" stroke-width="1.2">'
+                f'<title>{escape(t_name)} ({escape(p_name)}) block {r["block"]}: {value:+.6f} req/s; '
+                f'{r["gained"]} gained, {r["lost"]} lost</title></circle>'
+            )
+
+        # Right-side summary callout pill
+        flips = sum(1 for r in rows if r["gained"] > 0 or r["lost"] > 0)
+        total_sec = sum(r["measure_seconds"] for r in rows)
+        pooled_delta = sum(r["gained"] - r["lost"] for r in rows) / total_sec if total_sec else 0.0
+        delta_txt = "0.000 delta" if flips == 0 and pooled_delta == 0 else f"{pooled_delta:+.3f} delta"
+        callout = f"{flips}/{len(rows)} flips · {delta_txt}"
+        pill_col = "#475569" if flips == 0 else ("#0f766e" if pooled_delta > 0 else "#c2410c")
+        pill_bg = "#ffffff" if flips == 0 else ("#f0fdfa" if pooled_delta > 0 else "#fff7ed")
+        pill_bd = "#dce4ee" if flips == 0 else ("#99f6e4" if pooled_delta > 0 else "#fdba74")
+        out.append(f'<rect x="782" y="{center - 15:.2f}" width="160" height="30" rx="15" '
+                   f'fill="{pill_bg}" stroke="{pill_bd}" stroke-width="1"/>')
+        text(862, center + 4, callout, 11.5, 600, pill_col, "middle")
+
+    # Shared x-axis ticks and label
     for n in (1, 5, 10, 15, 20, 26):
-        label(left + (n - 1) * step, 339, str(n), 12, "middle")
-    label(510, 361, "Registered block (source-time order)", 14, "middle")
-    return "\n".join([*out, "</svg>", ""])
+        gx = plot_left + (n - 1) * step
+        text(gx, 426, str(n), 11.5, 500, "#64748b", "middle")
+    text((plot_left + plot_right) / 2.0, 448, "Registered 60 s cohort block (source-time order)", 12.5, 600, "#334155", "middle")
+    return "\n".join([*out, "</g></svg>", ""])
 
 
 def write_csv(path, rows, fields):
@@ -285,7 +365,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("audit_json", type=Path)
     parser.add_argument("output_dir", type=Path, help="must not exist; parent must exist")
-    parser.add_argument("--config", type=Path, default=Path(__file__).with_name("followup-v1.toml"))
+    parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path(__file__).resolve().parents[1] / "followup-v1.toml",
+    )
     parser.add_argument("--check-burst", type=Path, metavar="PAPER_DIR",
                         help="also check the existing 31 nominal burst winners (not a held-out cohort)")
     args = parser.parse_args()

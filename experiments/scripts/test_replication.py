@@ -1,7 +1,7 @@
 """Edge cases absent from the all-tied v1 policy comparison."""
 import unittest
 
-from experiments.replication import NS_PER_MS, calibration, cohort, normalize
+from replication import NS_PER_MS, calibration, cohort, normalize
 
 
 class ReplicationTests(unittest.TestCase):

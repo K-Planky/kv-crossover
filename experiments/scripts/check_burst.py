@@ -1,9 +1,19 @@
 """After paper reproduction, reconcile the selected burst with its arrival ledgers."""
+import argparse
 import csv
 from collections import Counter, defaultdict
 from pathlib import Path
 
-OUT = Path('target/paper')
+DEFAULT_PAPER_DIR = Path(__file__).resolve().parents[2] / 'target/paper'
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument(
+    '--paper-dir',
+    type=Path,
+    default=DEFAULT_PAPER_DIR,
+    help='directory containing reproduced paper outputs',
+)
+OUT = parser.parse_args().paper_dir
 
 
 def rows(name):

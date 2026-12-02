@@ -1,0 +1,2995 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KV Crossover: Interactive Research Showcase</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
+    --surface-tint: #eef3f8;
+    --border: #dce4ee;
+    --border-strong: #b8c7d9;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #475569;
+    --teal: #0f766e;
+    --teal-bg: #e6f5f3;
+    --teal-border: #99d6ce;
+    --blue: #1d4ed8;
+    --blue-bg: #e8f0fe;
+    --blue-border: #a8c5fb;
+    --amber: #c2410c;
+    --amber-bg: #fff1e8;
+    --amber-border: #f7c2a3;
+    --plum: #6d28d9;
+    --plum-bg: #f1ebfe;
+    --plum-border: #cab6f7;
+    --slate: #64748b;
+    --slate-bg: #f1f5f9;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15.5px/1.55 var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .num, td, th, code, .kpi-val, .stat-num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  a { color: var(--blue); text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
+  a:hover { text-decoration-thickness: 2px; }
+
+  :focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+  }
+
+  /* Sticky Top Navigation */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 10px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 18px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 auto;
+  }
+  .brand-title {
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .brand-sub {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .tablist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+  }
+  .tab-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-2);
+    font: 600 0.83rem/1.2 var(--font-sans);
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .tab-btn:hover {
+    background: var(--surface-tint);
+    color: var(--ink);
+  }
+  .tab-btn[aria-selected="true"] {
+    background: var(--ink);
+    color: #ffffff;
+    border-color: var(--ink);
+  }
+
+  /* Main Container */
+  .app-shell {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 20px 20px 56px;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  .panel-tight { padding: 16px 20px; }
+
+  h1 {
+    font-size: clamp(1.55rem, 2.8vw, 2.2rem);
+    letter-spacing: -0.03em;
+    line-height: 1.18;
+    margin: 6px 0 8px;
+  }
+  h2 {
+    font-size: 1.32rem;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    margin: 6px 0 8px;
+  }
+  h3 {
+    font-size: 1.04rem;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    margin: 8px 0 6px;
+  }
+  p { margin: 0 0 10px; color: var(--ink-2); }
+  p:last-child { margin-bottom: 0; }
+  .lead { font-size: 1.02rem; color: var(--ink-2); max-width: 78ch; }
+  .note { font-size: 0.88rem; color: var(--muted); }
+  .small { font-size: 0.84rem; }
+
+  /* Epistemic Badges */
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font: 700 0.72rem/1.25 var(--font-sans);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--slate-bg);
+    color: var(--ink-2);
+    max-width: 100%;
+    white-space: normal;
+  }
+  .badge-syn { background: var(--amber-bg); border-color: var(--amber-border); color: #9a3412; }
+  .badge-model { background: var(--blue-bg); border-color: var(--blue-border); color: #1e40af; }
+  .badge-cf { background: var(--plum-bg); border-color: var(--plum-border); color: #5b21b6; }
+  .badge-trace { background: var(--teal-bg); border-color: var(--teal-border); color: #115e59; }
+  .badge-grid { background: #fdf2f8; border-color: #f3c1dc; color: #9d174d; }
+  .badge-bench { background: #fef9c3; border-color: #e6d573; color: #854d0e; }
+  .badge-info { background: var(--slate-bg); border-color: var(--border-strong); color: #334155; }
+
+  /* Grid helpers */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .split-60-40 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .split-55-45 { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .grid-2 > *, .grid-3 > *, .grid-4 > *, .split-60-40 > *, .split-55-45 > * { min-width: 0; }
+  .panel, .cache-box, .kpi-card, .callout { min-width: 0; max-width: 100%; }
+
+  /* Cards & KPIs */
+  .kpi-card {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 13px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .kpi-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .kpi-val {
+    font-size: 1.24rem;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .kpi-sub {
+    font-size: 0.83rem;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+  .kpi-teal { border-left: 4px solid var(--teal); }
+  .kpi-blue { border-left: 4px solid var(--blue); }
+  .kpi-amber { border-left: 4px solid var(--amber); }
+  .kpi-plum { border-left: 4px solid var(--plum); }
+
+  /* Buttons & Segmented Controls */
+  .btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font: 600 0.88rem/1.2 var(--font-sans);
+    padding: 9px 15px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+  }
+  .btn:hover { background: var(--surface-tint); border-color: var(--slate); }
+  .btn-primary {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #ffffff;
+  }
+  .btn-primary:hover { background: #1e293b; border-color: #1e293b; }
+  .btn-teal {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: #ffffff;
+  }
+  .btn-teal:hover { background: #0d625b; }
+  .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .seg-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    background: var(--surface-tint);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .seg-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-2);
+    font: 600 0.83rem/1.2 var(--font-sans);
+    padding: 6px 11px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .seg-btn:hover { color: var(--ink); background: rgba(255,255,255,0.6); }
+  .seg-btn[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--border);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  }
+
+  .control-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin-bottom: 14px;
+  }
+  .control-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .control-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* Block Strip Visualization */
+  .cache-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+  .block-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+    margin: 8px 0;
+  }
+  .blk {
+    width: 24px;
+    height: 22px;
+    border-radius: 4px;
+    border: 1.5px dashed #94a3b8;
+    background: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font: 700 0.66rem/1 var(--font-mono);
+    color: var(--muted);
+  }
+  .blk-res {
+    background: var(--blue);
+    border: 1.5px solid var(--blue);
+    color: #ffffff;
+  }
+  .blk-copy {
+    background: var(--teal);
+    border: 1.5px solid var(--teal);
+    color: #ffffff;
+  }
+  .blk-diff {
+    background: var(--amber-bg);
+    border: 1.5px solid var(--amber);
+    color: var(--amber);
+  }
+  .blk-tail {
+    width: auto;
+    padding: 0 6px;
+    height: 20px;
+    border: 1.5px solid var(--amber);
+    background: var(--amber-bg);
+    color: #9a3412;
+    font-size: 0.68rem;
+  }
+
+  /* Heatmaps & Matrix Cells (all accessible buttons) */
+  .matrix-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+  .hm-table {
+    border-collapse: separate;
+    border-spacing: 3px;
+    width: 100%;
+    font-size: 0.8rem;
+  }
+  .hm-table th {
+    font-weight: 700;
+    color: var(--muted);
+    padding: 4px 5px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .hm-table th.row-hdr {
+    text-align: right;
+    padding-right: 8px;
+  }
+  .hm-cell {
+    width: 100%;
+    min-width: 56px;
+    min-height: 38px;
+    border-radius: 6px;
+    border: 1.5px solid transparent;
+    font: 700 0.78rem/1.15 var(--font-sans);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 4px;
+    position: relative;
+    white-space: nowrap;
+    transition: transform 0.08s ease, box-shadow 0.12s ease;
+  }
+  .hm-cell:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(15,23,42,0.12); }
+  .hm-cell[aria-pressed="true"] {
+    border-color: var(--ink) !important;
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+  .hm-w { background: var(--blue-bg); color: #1e3a8a; border-color: var(--blue-border); }
+  .hm-r { background: var(--amber-bg); color: #9a3412; border-color: var(--amber-border); }
+  .hm-t { background: var(--teal-bg); color: #115e59; border-color: var(--teal-border); }
+  .hm-tie { background: var(--slate-bg); color: #334155; border-color: var(--border-strong); }
+  .hm-a12 { background: var(--plum-bg); color: #4c1d95; border-color: var(--plum-border); }
+  .hm-int {
+    background: var(--teal);
+    color: #ffffff;
+    border-color: #0b5a54;
+  }
+  .hm-sub {
+    font: 600 0.64rem/1 var(--font-mono);
+    opacity: 0.88;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+  .flip-dot {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--amber);
+    border: 1px solid #ffffff;
+  }
+  .tie-dot {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 2px solid var(--amber);
+  }
+
+  /* Legend row */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    font-size: 0.82rem;
+    color: var(--ink-2);
+    align-items: center;
+    margin: 8px 0;
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch {
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+    border: 1px solid rgba(15, 23, 42, 0.18);
+    display: inline-block;
+  }
+
+  /* Forms & Radio Choices */
+  fieldset { border: 0; margin: 14px 0 12px; padding: 0; }
+  legend { font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+  .radio-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .radio-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 13px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 9px;
+    background: var(--surface);
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+  .radio-pill:hover { background: var(--surface-alt); border-color: var(--blue); }
+  .radio-pill:has(:checked) {
+    background: var(--blue-bg);
+    border-color: var(--blue);
+    color: #1e3a8a;
+  }
+  .radio-pill input { accent-color: var(--blue); margin: 0; }
+  .pill-tag {
+    font: 700 0.68rem/1 var(--font-sans);
+    text-transform: uppercase;
+    padding: 3px 6px;
+    border-radius: 5px;
+    background: var(--plum-bg);
+    color: #5b21b6;
+  }
+  .pill-tag-ref {
+    background: var(--teal-bg);
+    color: #115e59;
+  }
+
+  /* Data Tables */
+  .table-wrap, .table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-top: 8px;
+  }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+  }
+  .data-table th, .data-table td {
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .data-table th {
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--surface-alt);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  .data-table td.num, .data-table th.num { text-align: right; white-space: nowrap; }
+  .data-table tr.row-hi { background: var(--teal-bg); font-weight: 600; }
+  .data-table tr.row-sel { background: var(--blue-bg); }
+  .data-table tbody tr:hover { background: #f8fafc; }
+  .data-table tbody tr.row-hi:hover { background: #d9f0ec; }
+
+  /* SVG Chart Wrappers (local horizontal scroll keeps wide charts readable at 320 px) */
+  .chart-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .chart-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .chart-wrap svg.svg-w-sm { min-width: 440px; }
+  .chart-wrap svg.svg-w-md { min-width: 520px; }
+  .chart-wrap svg.svg-w-lg { min-width: 620px; }
+  .chart-wrap svg.svg-w-xl { min-width: 680px; }
+
+  /* Code Blocks */
+  .code-card {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: var(--radius-sm);
+    padding: 36px 14px 12px;
+    margin: 8px 0 12px;
+    position: relative;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .code-card pre {
+    margin: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    font: 0.79rem/1.5 var(--font-mono);
+  }
+  .copy-btn {
+    position: absolute;
+    top: 7px;
+    right: 8px;
+    appearance: none;
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    padding: 3px 9px;
+    font: 600 0.73rem/1.2 var(--font-sans);
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: #334155; }
+
+  /* Callout boxes */
+  .callout {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--blue);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin: 10px 0;
+    font-size: 0.9rem;
+  }
+  .callout-teal { border-left-color: var(--teal); background: #f2fbfa; }
+  .callout-amber { border-left-color: var(--amber); background: #fff9f5; }
+  .callout-plum { border-left-color: var(--plum); background: #faf8ff; }
+
+  /* Static Fallback Styling */
+  .fallback-wrap { max-width: 1120px; margin: 20px auto; padding: 0 20px 40px; }
+  .fallback-banner {
+    background: #fef9c3;
+    border: 1px solid #e6d573;
+    color: #713f12;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 16px;
+  }
+  .fallback-banner-err {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #991b1b;
+  }
+  .fallback-svg {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-top: 10px;
+  }
+  .fallback-svg svg { width: 100%; min-width: 680px; height: auto; display: block; }
+
+  /* Footer */
+  .footer {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 16px 20px 36px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.84rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 16px;
+    overflow-wrap: anywhere;
+  }
+  .footer code { word-break: break-all; }
+
+  /* Responsive Breakpoints */
+  @media (max-width: 980px) {
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .split-60-40, .split-55-45 { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 720px) {
+    body { font-size: 15px; }
+    .topbar { position: static; }
+    .topbar-inner { padding: 10px 12px; }
+    .app-shell { padding: 14px 12px 44px; }
+    .fallback-wrap { padding: 0 12px 36px; margin: 14px auto; }
+    .panel { padding: 14px 12px; }
+    .cache-box { padding: 10px 10px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: minmax(0, 1fr); }
+    .tab-btn { padding: 6px 8px; font-size: 0.78rem; }
+    .seg-group { max-width: 100%; }
+    .seg-btn { font-size: 0.78rem; padding: 5px 8px; }
+    .radio-pill { max-width: 100%; flex-wrap: wrap; font-size: 0.85rem; }
+    .hm-cell { min-width: 56px; min-height: 36px; font-size: 0.74rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#overview">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" rx="7" fill="#0f172a"/>
+        <rect x="6" y="7" width="8" height="7" rx="1.5" fill="#1d4ed8"/>
+        <rect x="16" y="7" width="10" height="7" rx="1.5" fill="#0f766e"/>
+        <rect x="6" y="18" width="12" height="7" rx="1.5" fill="#0f766e"/>
+        <rect x="20" y="18" width="6" height="7" rx="1.5" fill="#c2410c"/>
+      </svg>
+      <span>
+        <span class="brand-title">KV Crossover</span>
+        <span class="brand-sub">Laptop-reproducible study of KV-prefix routing</span>
+      </span>
+    </a>
+    <nav class="tablist" role="tablist" aria-label="Interactive exhibit views">
+      <button class="tab-btn" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-tab="overview">1. Overview</button>
+      <button class="tab-btn" role="tab" id="tab-hand-challenge" aria-controls="panel-hand-challenge" aria-selected="false" data-tab="hand-challenge" tabindex="-1">2. Hand Challenge</button>
+      <button class="tab-btn" role="tab" id="tab-trace-1076" aria-controls="panel-trace-1076" aria-selected="false" data-tab="trace-1076" tabindex="-1">3. Request 1076</button>
+      <button class="tab-btn" role="tab" id="tab-traces" aria-controls="panel-traces" aria-selected="false" data-tab="traces" tabindex="-1">4. Mooncake Traces</button>
+      <button class="tab-btn" role="tab" id="tab-overlap" aria-controls="panel-overlap" aria-selected="false" data-tab="overlap" tabindex="-1">5. A100 Overlap</button>
+      <button class="tab-btn" role="tab" id="tab-reproduce" aria-controls="panel-reproduce" aria-selected="false" data-tab="reproduce" tabindex="-1">6. Model &amp; Audit</button>
+    </nav>
+  </div>
+</header>
+
+<noscript>
+  <style>.tablist { display: none !important; }</style>
+</noscript>
+
+<div id="static-fallback" class="fallback-wrap">
+  @@STATIC_FALLBACK@@
+</div>
+
+<main id="app" class="app-shell" hidden>
+
+  <!-- =========================================================
+       TAB 1: OVERVIEW & CROSSOVER
+       ========================================================= -->
+  <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-panel="overview">
+    <div class="panel">
+      <div class="badge-row">
+        <span class="badge badge-info">STUDY OVERVIEW</span>
+        <span class="badge badge-info">OFFLINE · 100% VERIFIED REPLAY DATA</span>
+      </div>
+      <h1>When does copying KV cache beat waiting or recomputing?</h1>
+      <p class="lead">
+        When an arriving prompt shares a prefix cached on Worker A, a router faces a three-way trade-off:
+        <strong>wait</strong> in Worker A's queue, <strong>recompute</strong> cold on Worker B, or <strong>transfer</strong> cached KV blocks across a shared link to B.
+        This showcase traces every step from prefix matching and synthetic crossovers to Mooncake FAST '25 trace replays and designed A100 overlap grids.
+      </p>
+      <div class="grid-4" style="margin-top:14px">
+        <div class="kpi-card kpi-amber">
+          <div class="badge-row" style="margin:0"><span class="badge badge-syn">SYNTHETIC FIXTURE</span></div>
+          <div class="kpi-val">70 ms &rarr; 130 ms</div>
+          <div class="kpi-sub">Adding one competing 768 MiB copy at 12,800 MiB/s and 100 ms backlog flips the winner from Transfer to Recompute (100 ms).</div>
+        </div>
+        <div class="kpi-card kpi-teal">
+          <div class="badge-row" style="margin:0"><span class="badge badge-trace">PAIRED TRACE REPLAY</span></div>
+          <div class="kpi-val">0.000 req/s delta</div>
+          <div class="kpi-sub">Aware minus nominal goodput tied on all 24 primary windows and all 104 held-out replication blocks across both Mooncake traces.</div>
+        </div>
+        <div class="kpi-card kpi-blue">
+          <div class="badge-row" style="margin:0"><span class="badge badge-trace">PAIRED TRACE REPLAY</span></div>
+          <div class="kpi-val">+0.049 / +0.046/s</div>
+          <div class="kpi-sub">Scheduler-aware compute beats serial (Conv / Tool), far above menu widening (+0.00064 / +0.00513/s), yet still below +0.1/s.</div>
+        </div>
+        <div class="kpi-card kpi-plum">
+          <div class="badge-row" style="margin:0"><span class="badge badge-grid">DESIGNED A100 GRID</span></div>
+          <div class="kpi-val">7 / 18 interior wins</div>
+          <div class="kpi-sub">Source-queue ladder saves 76.743 ms mean focal TTFT and 78.222 MiB/cell drain on elevated <code>some</code> cells, with 0 extra on-time requests.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mooncake Prefix Reuse Anatomy -->
+    <div class="panel">
+      <div class="badge-row">
+        <span class="badge badge-info">EXAMPLE PAIR: 2 TRACE RECORDS</span>
+        <span class="badge badge-info">NOT A WORKLOAD REPLAY</span>
+      </div>
+      <h2>Anatomy of prefix block reuse (<code>examples/mooncake-pair.jsonl</code>)</h2>
+      <p>
+        The matcher compares block hashes in order until the first divergence. Only complete 512-token blocks qualify for KV reuse; partial tails are always processed locally.
+        <em>Note: this example pair illustrates prefix block matching only and is separate from the synthetic crossover costs below.</em>
+      </p>
+      <div class="control-bar" style="margin-top:10px">
+        <div class="control-item">
+          <span class="control-label">Inspect routing action:</span>
+          <div class="seg-group" id="pair-action-group">
+            <button type="button" class="seg-btn" data-pair-action="wait" aria-pressed="false">1. Wait on A</button>
+            <button type="button" class="seg-btn" data-pair-action="recompute" aria-pressed="false">2. Recompute cold on B</button>
+            <button type="button" class="seg-btn" data-pair-action="transfer" aria-pressed="true">3. Transfer A &rarr; B</button>
+          </div>
+        </div>
+      </div>
+      <div id="pair-anatomy-box"></div>
+    </div>
+
+    <!-- Interactive 768 MiB Synthetic Crossover Map -->
+    <div class="panel">
+      <div class="badge-row">
+        <span class="badge badge-syn">SYNTHETIC FIXTURE: FORCED ALTERNATIVES</span>
+        <span class="badge badge-info">OBSERVED SIMULATED TTFT (NOT ROUTER SCORES)</span>
+      </div>
+      <h2>768 MiB Crossover Map: Idle vs. 1 Independent Competing Copy</h2>
+      <p>
+        Each cell replays the same arrival three times from fresh state with constructed service costs (tail + first decode = 10 ms, cold service = 100 ms, B starts free).
+        Exact ties are computed from raw nanoseconds (<code>W=T</code>, <code>W=R</code>; CSV tie-break order is Wait &lt; Recompute &lt; Transfer).
+        Adding one independent 768 MiB copy produces <strong>12 CSV-winner changes: 7 outright flips (3 to Wait, 4 to Recompute) + 5 shifts into exact ties (3 W/T, 2 W/R, tie-broken to Wait)</strong>.
+        Click or select any cell to compare Wait, Recompute, and Transfer TTFTs side by side.
+      </p>
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background:var(--blue-bg);border-color:var(--blue-border)"></span> <strong>W</strong> Wait on A</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--amber-bg);border-color:var(--amber-border)"></span> <strong>R</strong> Recompute cold on B</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--teal-bg);border-color:var(--teal-border)"></span> <strong>T</strong> Transfer 768 MiB to B</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--slate-bg);border-color:var(--border-strong)"></span> <strong>W=T / W=R</strong> Exact raw-ns tie</span>
+        <span class="legend-item"><span style="width:9px;height:9px;border-radius:999px;background:var(--amber);display:inline-block"></span> Outright flip (7 cells: 3 to Wait, 4 to Recompute)</span>
+        <span class="legend-item"><span style="width:9px;height:9px;border-radius:999px;background:#ffffff;border:2px solid var(--amber);display:inline-block"></span> Into exact tie (5 cells: 3 W/T, 2 W/R, tie-broken to Wait; 12 CSV changes total)</span>
+      </div>
+      <div class="grid-2" style="margin-top:10px">
+        <div class="cache-box">
+          <h3 style="margin-top:0">Idle link (no competing copy)</h3>
+          <div class="matrix-scroll" id="crossover-idle-grid"></div>
+        </div>
+        <div class="cache-box">
+          <h3 style="margin-top:0">Contested link (+1 independent 768 MiB copy)</h3>
+          <div class="matrix-scroll" id="crossover-contested-grid"></div>
+        </div>
+      </div>
+      <div class="callout callout-teal" style="margin-top:14px" id="crossover-inspector"></div>
+    </div>
+
+    <!-- Interactive A100 Analytic Sensitivity Explorer -->
+    <div class="panel">
+      <div class="badge-row">
+        <span class="badge badge-model">ANALYTIC MODEL: VIDUR A100 TABLE</span>
+        <span class="badge badge-info">SEPARATE FROM SYNTHETIC MAP ABOVE</span>
+      </div>
+      <h2>A100 Decision Boundary Sensitivity (768 MiB Prefix)</h2>
+      <p>
+        Using the pinned <code>profiles/a100.csv</code> table instead of hand costs: avoiding 48 prefill chunks (6,144 tokens) saves <strong id="a100-saved-ms"></strong> ms,
+        against an imposed A backlog of one cold 512-token prefill plus one decode (<strong id="a100-backlog-ms"></strong> ms).
+        At 12.5 GiB/s, an equal competing copy doubles transfer time from 60 ms to 120 ms. Explore how scaling compute or link bandwidth shifts the decision boundary.
+      </p>
+      <div class="split-55-45" style="margin-top:12px">
+        <div>
+          <div class="control-bar" style="margin-bottom:10px">
+            <div class="control-item">
+              <span class="control-label">Compute:</span>
+              <div class="seg-group" id="sens-compute-group">
+                <button type="button" class="seg-btn" data-sens-c="0.5" aria-pressed="false">0.5x</button>
+                <button type="button" class="seg-btn" data-sens-c="1" aria-pressed="true">1x (A100)</button>
+                <button type="button" class="seg-btn" data-sens-c="2" aria-pressed="false">2x</button>
+              </div>
+            </div>
+            <div class="control-item">
+              <span class="control-label">Bandwidth:</span>
+              <div class="seg-group" id="sens-bw-group">
+                <button type="button" class="seg-btn" data-sens-b="0.5" aria-pressed="false">0.5x</button>
+                <button type="button" class="seg-btn" data-sens-b="1" aria-pressed="true">1x (12.5 GiB/s)</button>
+                <button type="button" class="seg-btn" data-sens-b="2" aria-pressed="false">2x</button>
+              </div>
+            </div>
+            <div class="control-item">
+              <span class="control-label">Link:</span>
+              <div class="seg-group" id="sens-link-group">
+                <button type="button" class="seg-btn" data-sens-l="idle" aria-pressed="true">Idle</button>
+                <button type="button" class="seg-btn" data-sens-l="contested" aria-pressed="false">1 Equal Competitor</button>
+              </div>
+            </div>
+          </div>
+          <div id="sens-bars" class="chart-wrap"></div>
+        </div>
+        <div class="cache-box">
+          <h3 style="margin-top:0">3x3 Sensitivity Matrix (click any cell)</h3>
+          <div class="matrix-scroll" id="sens-matrix"></div>
+          <p class="note" style="margin-top:8px">
+            Decision boundaries under an equal-copy assumption, not measured trace goodputs or scheduler queue simulations.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TAB 2: PARTIAL-COPY CHALLENGE (HAND FIXTURE)
+       ========================================================= -->
+  <section id="panel-hand-challenge" role="tabpanel" aria-labelledby="tab-hand-challenge" data-panel="hand-challenge" hidden>
+    <div class="panel">
+      <div class="badge-row">
+        <span class="badge badge-syn">SYNTHETIC FIXTURE · CONSTRUCTED COSTS (NOT A100)</span>
+        <span class="badge badge-info">INTERACTIVE CHALLENGE</span>
+      </div>
+      <h1>Can a partial copy beat both endpoints?</h1>
+      <p class="lead">
+        Request 3 arrives at 2 ms with a 2,176-token prompt: <strong>4 full 512-token (64 MiB) blocks</strong> plus a <strong>128-token tail</strong>.
+        Worker A holds all 4 blocks but has 119 ms left in its non-preemptible phase. Worker B holds 0 blocks and has 40 ms left.
+        The idle link sends <strong>1 block per 20 ms</strong> in parallel with B's busy phase. Each uncopied block adds <strong>10 ms</strong> of prefill; the tail and first decode add <strong>10 ms</strong>.
+      </p>
+
+      <div class="grid-2" style="margin:14px 0">
+        <div class="cache-box">
+          <strong>Worker A · 4 of 4 blocks resident</strong>
+          <div class="block-strip" aria-hidden="true">
+            <span class="blk blk-res">1</span><span class="blk blk-res">2</span><span class="blk blk-res">3</span><span class="blk blk-res">4</span>
+            <span class="blk blk-tail">128 tail</span>
+          </div>
+          <div class="small">Running phase has <strong>119 ms</strong> remaining (serial forecast: 130 ms TTFT).</div>
+        </div>
+        <div class="cache-box">
+          <strong>Worker B · 0 of 4 blocks resident</strong>
+          <div class="block-strip" aria-hidden="true">
+            <span class="blk">1</span><span class="blk">2</span><span class="blk">3</span><span class="blk">4</span>
+            <span class="blk blk-tail">128 tail</span>
+          </div>
+          <div class="small">Running phase has <strong>40 ms</strong> remaining (ID 2 emits at +40.000 ms). Link copies 20 ms/block while B runs.</div>
+        </div>
+      </div>
+
+      <form id="hand-form">
+        <fieldset>
+          <legend>Predict before revealing: which measured cut on Worker B gives the earliest first token?</legend>
+          <div class="radio-grid" id="hand-radios"></div>
+        </fieldset>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">Commit guess and reveal</button>
+          <button type="button" class="btn" id="hand-skip-btn">Skip guess and explore all cuts</button>
+        </div>
+      </form>
+
+      <div id="hand-reveal" hidden>
+        <div class="control-bar" style="border-top:1px solid var(--border); padding-top:14px; margin-top:14px">
+          <div>
+            <h2 id="hand-reveal-heading" tabindex="-1" style="margin:0">Forced replay results: Request 3 on Worker B</h2>
+            <p class="small" style="margin:4px 0 0" id="hand-verdict-line"></p>
+          </div>
+          <button type="button" class="btn btn-sm" id="hand-reset-btn">Guess again</button>
+        </div>
+
+        <div class="control-bar">
+          <div class="control-item">
+            <span class="control-label">Inspect cut k:</span>
+            <div class="seg-group" id="hand-cut-pills"></div>
+          </div>
+        </div>
+
+        <div class="grid-4" id="hand-kpis" style="margin-bottom:14px"></div>
+
+        <div class="grid-2">
+          <div class="cache-box">
+            <h3 style="margin-top:0">Parallel-Lane Execution Timeline (selected cut)</h3>
+            <p class="note">Worker B's running phase and the link copy overlap in parallel from arrival (0 ms). Suffix prefill begins at <code>max(40, 20k) ms</code>.</p>
+            <div class="chart-wrap" id="hand-lanes-svg"></div>
+            <p class="note" style="margin-top:6px">
+              Solid markers denote CLI-recorded timestamps (neighbor ID 2 token at +40.000 ms, observed TTFT). Dashed-border spans show derived fixture phase durations from the documented cost model.
+            </p>
+          </div>
+          <div class="cache-box">
+            <h3 style="margin-top:0">U-Shaped Cut Curve: Observed vs. Serial Forecast (k = 0 to 4)</h3>
+            <p class="note">Click any cut bar to switch the parallel-lane diagram. Serial forecasts (blue diamonds) count B's full 41 ms phase rather than its 40 ms residual, predicting 91/81/71/80/90 ms.</p>
+            <div class="chart-wrap" id="hand-curve-svg"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TAB 3: REQUEST 1076 TRACE MICROSCOPE
+       ========================================================= -->
+  <section id="panel-trace-1076" role="tabpanel" aria-labelledby="tab-trace-1076" data-panel="trace-1076" hidden>
+    <div class="panel">
+      <div class="badge-row">
+        <span class="badge badge-cf">TRACE COUNTERFACTUAL · POST-SELECTED TEACHING CASE (1x A100)</span>
+        <span class="badge badge-info">SIMULATED INTERVENTION UNDER NOMINAL CONTINUATION</span>
+      </div>
+      <h1>Request 1076: Forecast vs. Observed Execution</h1>
+      <p class="lead">
+        Tool/agent Request 1076 arrives with <strong>7,173 tokens</strong> (14 full 512-token blocks + 5-token tail) at source tick 179,999 ms (reset clock 89,999 ms, 1x A100 nominal window).
+        At the exact same tick, earlier arrival Request 1061 starts copying <strong>2 different blocks (128 MiB) to Worker B</strong>. An A-bound transfer cannot join that batch and shares the 12.5 GiB/s link with it.
+      </p>
+
+      <div class="grid-2" style="margin:14px 0">
+        <div class="cache-box">
+          <strong>Worker A · 12 of 14 blocks resident (6,144 tokens)</strong>
+          <div class="block-strip" aria-hidden="true" id="trace-a-blocks"></div>
+          <div class="small">Options: recompute 2 blocks locally (<code>A/12</code>), copy 1 block (<code>A/13</code>, budgeted menu only), or copy 2 blocks (<code>A/14</code>, nominal reference).</div>
+        </div>
+        <div class="cache-box">
+          <strong>Worker B · 14 of 14 blocks resident (7,168 tokens)</strong>
+          <div class="block-strip" aria-hidden="true" id="trace-b-blocks"></div>
+          <div class="small">Option: wait locally on B (<code>B/14</code>) for the 5-token tail + first decode. Request 1061 already started 128 MiB of independent blocks to B.</div>
+        </div>
+      </div>
+
+      <form id="trace-form">
+        <fieldset>
+          <legend>Predict before revealing: which forced placement gives Request 1076 the earliest observed first token?</legend>
+          <div class="radio-grid" id="trace-radios"></div>
+        </fieldset>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">Commit guess and reveal</button>
+          <button type="button" class="btn" id="trace-skip-btn">Skip guess and explore branches</button>
+        </div>
+      </form>
+
+      <div id="trace-reveal" hidden>
+        <div class="control-bar" style="border-top:1px solid var(--border); padding-top:14px; margin-top:14px">
+          <div>
+            <h2 id="trace-reveal-heading" tabindex="-1" style="margin:0">Forced counterfactual branches for Request 1076</h2>
+            <p class="small" style="margin:4px 0 0" id="trace-verdict-line"></p>
+          </div>
+          <button type="button" class="btn btn-sm" id="trace-reset-btn">Guess again</button>
+        </div>
+
+        <div class="callout callout-plum">
+          <strong>Why nominal and aware agreed:</strong> Serial backlog on Worker A is estimated at <strong>20.749 s</strong>, dwarfing both link readiness forecasts (+10 ms nominal vs +20 ms aware on <code>A/14</code>).
+          Observed TTFT is <strong>1.66 s to 4.60 s</strong> because the serial backlog proxy ignores decode batching and fractional progress.
+          All four branches miss the 1,000 ms TTFT target, pass the 100 ms TPOT target, and leave the measured cohort at <strong>133 / 325 on time (0 gained, 0 lost)</strong>.
+        </div>
+
+        <div class="cache-box" style="margin-bottom:14px">
+          <h3 style="margin-top:0">All 4 Branches: Serial Forecast vs. Forced Observed TTFT</h3>
+          <div class="chart-wrap" id="trace-compare-svg"></div>
+        </div>
+
+        <div class="control-bar">
+          <div class="control-item">
+            <span class="control-label">Inspect branch:</span>
+            <div class="seg-group" id="trace-branch-pills"></div>
+          </div>
+        </div>
+
+        <div class="grid-4" id="trace-kpis" style="margin-bottom:14px"></div>
+
+        <div class="cache-box" style="margin-bottom:14px">
+          <h3 style="margin-top:0">1. Decision Zoom (-50 ms to +100 ms around Request 1076 arrival)</h3>
+          <p class="note">Forecast readiness marks (hollow blue diamonds) are never receipts (filled teal triangles). Request 935's preceding token (-40.126 ms) and next two emissions (+20.964 ms, +82.088 ms) span crossing gaps of 61.090 ms and 61.123 ms.</p>
+          <div class="chart-wrap" id="trace-zoom-svg"></div>
+        </div>
+
+        <div class="cache-box">
+          <h3 style="margin-top:0">2. Macro Lifecycle (0 to 7 seconds after Request 1076 arrival)</h3>
+          <p class="note">First 0.1 s is the decision zoom above. Dashed red line marks the 1,000 ms TTFT target; all four forced placements finish well after 1.0 s.</p>
+          <div class="chart-wrap" id="trace-macro-svg"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TAB 4: MOONCAKE TRACE FINDINGS
+       ========================================================= -->
+  <section id="panel-traces" role="tabpanel" aria-labelledby="tab-traces" data-panel="traces" hidden>
+    <div class="panel panel-tight">
+      <div class="badge-row">
+        <span class="badge badge-trace">PAIRED TRACE REPLAY · QUALIFIED A100 SUBSET</span>
+        <span class="badge badge-info">SEPARATE DENOMINATORS (NEVER POOLED ACROSS TRACES)</span>
+      </div>
+      <h1>Mooncake FAST '25 Trace Findings</h1>
+      <p>
+        Every panel below preserves separate denominators for <strong>Conversation</strong> and <strong>Tool/agent</strong> traces.
+        Filter to inspect one workload or compare both side by side.
+      </p>
+      <div class="control-bar" style="margin-bottom:0">
+        <div class="control-item">
+          <span class="control-label">Trace view:</span>
+          <div class="seg-group" id="trace-filter-group">
+            <button type="button" class="seg-btn" data-trace-filter="both" aria-pressed="true">Side-by-Side: Both Traces</button>
+            <button type="button" class="seg-btn" data-trace-filter="conversation" aria-pressed="false">Conversation Only</button>
+            <button type="button" class="seg-btn" data-trace-filter="toolagent" aria-pressed="false">Tool/agent Only</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4A: Primary Load Sweep & Boundary Controls & Qualification -->
+    <div class="panel">
+      <div class="badge-row">
+        <span class="badge badge-trace">PAIRED TRACE REPLAY · PRIMARY 3 WINDOWS (180 s AT 1x)</span>
+      </div>
+      <h2>4A. Primary Load Sweep (0.5x to 4x), 1x Boundary Controls &amp; Qualification</h2>
+      <p>
+        Across all 24 paired primary windows (3 spaced windows x 4 loads x 2 traces), <strong>Nominal and Aware ledgers are 100% identical</strong> (0.000 req/s difference everywhere).
+        At 1x speed, only 0/274 conversation and 1/845 tool/agent nominal arrivals saw an independent competing copy.
+      </p>
+      <div id="primary-goodput-container" class="grid-2" style="margin-top:10px"></div>
+      <div id="primary-controls-container" class="grid-2" style="margin-top:14px"></div>
+      <div class="cache-box" style="margin-top:14px">
+        <h3 style="margin-top:0">A100 8,192-Token Qualification Scope Limit (Unlimited-History Audit)</h3>
+        <p class="note">Keeping only requests with <code>input + output &le; 8,192</code> retains 53.70% of conversation requests but only <strong>14.95%</strong> of conversation's potentially reusable prefix tokens (compared to 61.78% for tool/agent). Excluded long contexts are neither donors nor consumers.</p>
+        <div id="qualification-bars" class="chart-wrap"></div>
+      </div>
+    </div>
+
+    <!-- 4B: Held-Out Replication & Contention Funnel -->
+    <div class="panel">
+      <div class="badge-row">
+        <span class="badge badge-trace">PAIRED TRACE REPLAY · 26 HELD-OUT BLOCKS (1,560 s AT 1x)</span>
+      </div>
+      <h2>4B. Held-Out Replication &amp; 5-Stage Contention Funnel</h2>
+      <div class="control-bar">
+        <div class="control-item">
+          <span class="control-label">History protocol:</span>
+          <div class="seg-group" id="repl-protocol-group">
+            <button type="button" class="seg-btn" data-repl-proto="continuous" aria-pressed="true">Continuous (from t = 0)</button>
+            <button type="button" class="seg-btn" data-repl-proto="reset" aria-pressed="false">Reset (26 independent windows)</button>
+          </div>
+        </div>
+        <span class="note">Reset and continuous evaluate the same cohort IDs under different state histories; never pooled together.</span>
+      </div>
+      <div id="repl-funnel-container" class="grid-2"></div>
+      <div class="cache-box" style="margin-top:14px">
+        <h3 style="margin-top:0">All 104 Paired Block Deltas (Aware minus Nominal)</h3>
+        <p class="note">Zero shadow winner flips on nominal views is distinct from paired policy execution; here every single one of the 104 paired blocks also tied at exactly 0.000 req/s (0 wins, 104 ties, 0 losses).</p>
+        <div id="repl-blocks-svg" class="chart-wrap"></div>
+      </div>
+    </div>
+
+    <!-- 4C: Continuous 2x2x2 Policy Matrix, Calibration & Scoring CPU Cost -->
+    <div class="panel">
+      <div class="badge-row">
+        <span class="badge badge-trace">PAIRED TRACE REPLAY · CONTINUOUS 2x2x2 MATRIX</span>
+      </div>
+      <h2>4C. Continuous Policy Matrix, Same-Action Calibration &amp; CPU Scoring Cost</h2>
+      <p>
+        Twelve single-factor paired contrasts (high minus low, holding the other two factors fixed) over 26 continuous cohorts (1,560 s).
+        <strong>Scheduler-aware compute</strong> delivered the largest gains (+0.049 / +0.046 req/s at longest), while <strong>budgeted menu</strong> netted +1 / +8 on-time requests (+0.00064 / +0.00513 req/s) and saved 2.375 / 6.188 GiB of cohort receipts (only 3/2,920 and 1/8,238 strict interior cuts).
+        None cleared the registered <strong>+0.1 req/s</strong> practical threshold.
+      </p>
+      <div class="cache-box" style="margin-bottom:14px">
+        <h3 style="margin-top:0">12 Single-Factor Paired Goodput Contrasts vs. +0.1 req/s Threshold</h3>
+        <div id="matrix-contrasts-svg" class="chart-wrap"></div>
+        <div class="table-wrap" id="matrix-cells-table"></div>
+        <details style="margin-top:10px">
+          <summary style="cursor:pointer;font-weight:700;color:var(--ink)">Inspect all 12 single-factor paired contrasts (gained/lost IDs, TTFT/TPOT, GiB)</summary>
+          <div class="table-wrap" id="matrix-pairs-table" style="margin-top:6px"></div>
+        </details>
+      </div>
+
+      <div class="grid-2">
+        <div class="cache-box">
+          <div class="badge-row"><span class="badge badge-trace">SAME EXECUTED REFERENCE ACTION</span></div>
+          <h3 style="margin-top:0">TTFT Forecast Calibration (Serial vs. Scheduler-Aware)</h3>
+          <p class="note">Evaluated on the same executed serial/longest/nominal action without changing replay state. Tool/agent excludes 35 arrivals with no first token.</p>
+          <div id="calibration-svg" class="chart-wrap"></div>
+        </div>
+        <div class="cache-box">
+          <div class="badge-row"><span class="badge badge-bench">WALL-CLOCK CPU BENCHMARK · NOT SIMULATED TIME</span></div>
+          <h3 style="margin-top:0">Laptop Scoring Cost (Fixed Snapshot, Microseconds)</h3>
+          <p class="note" id="scoring-meta"></p>
+          <div id="scoring-svg" class="chart-wrap"></div>
+          <details style="margin-top:8px">
+            <summary style="cursor:pointer;font-weight:700;font-size:0.84rem;color:var(--ink)">Show full candidate &amp; phase counts (all 12 policies)</summary>
+            <div class="table-wrap" id="scoring-table" style="margin-top:6px"></div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4D: Registered Placement Regret -->
+    <div class="panel">
+      <div class="badge-row">
+        <span class="badge badge-cf">TRACE COUNTERFACTUAL · 2 LOCAL PLACEMENTS EACH</span>
+      </div>
+      <h2>4D. Registered Placement Regret (6 Reset Arrivals, Blocks 1 / 11 / 21)</h2>
+      <p>
+        Six pre-registered reset arrivals forced to each legal local worker, then continued under nominal routing.
+        Lowering the focal arrival's TTFT can still reduce net on-time completions among other measured arrivals (see Tool/agent block 21: 86.881 ms faster focal TTFT cost 10 net other on-time responses).
+      </p>
+      <div class="table-wrap" id="regret-table"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TAB 5: A100 OVERLAP & SOURCE-QUEUE CROSSOVER
+       ========================================================= -->
+  <section id="panel-overlap" role="tabpanel" aria-labelledby="tab-overlap" data-panel="overlap" hidden>
+    <div class="panel panel-tight">
+      <div class="badge-row">
+        <span class="badge badge-grid">DESIGNED A100 GRID · NOT TRACE PREVALENCE</span>
+      </div>
+      <h1>A100 Overlap &amp; Source-Queue Crossover</h1>
+      <p>
+        These controlled A100 workloads test where partial KV copies can beat all three endpoints (local reuse <code>A/12</code>, cold recompute <code>B/0</code>, and full copy <code>B/12</code>) and whether an independent wider-menu router captures them.
+      </p>
+      <div class="control-bar" style="margin-bottom:0">
+        <div class="control-item">
+          <span class="control-label">Sub-study:</span>
+          <div class="seg-group" id="overlap-subview-group">
+            <button type="button" class="seg-btn" data-ov-sub="source" aria-pressed="true">Source-Queue Ladder (54 Cells)</button>
+            <button type="button" class="seg-btn" data-ov-sub="designed" aria-pressed="false">Designed 288-Run Policy Atlas (36 Settings)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sub-view 1: Source-Queue Ladder -->
+    <div id="ov-sub-source">
+      <div class="panel">
+        <div class="badge-row">
+          <span class="badge badge-grid">DESIGNED A100 GRID · 54 CELLS (756 FORCED + 108 PAIRED RUNS)</span>
+        </div>
+        <div class="control-bar">
+          <div>
+            <h2 style="margin:0">54-Cell Source-Queue Matrix: Globally Fastest Placement</h2>
+            <p class="small" style="margin:3px 0 0">Click any cell to inspect its 14-branch forced cut curve and paired policy audit. Bold teal cells are the 7 practical global interior wins (&ge; 20 ms faster than every endpoint).</p>
+          </div>
+          <div class="control-item">
+            <span class="control-label">A setup level:</span>
+            <div class="seg-group" id="source-level-group">
+              <button type="button" class="seg-btn" data-src-lvl="all" aria-pressed="true">All 3 Levels</button>
+              <button type="button" class="seg-btn" data-src-lvl="original" aria-pressed="false">original (1,126.2 ms)</button>
+              <button type="button" class="seg-btn" data-src-lvl="two_fifths" aria-pressed="false">two_fifths (1,586.9 ms)</button>
+              <button type="button" class="seg-btn" data-src-lvl="four_fifths" aria-pressed="false">four_fifths (2,046.9 ms)</button>
+            </div>
+          </div>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="swatch" style="background:var(--plum-bg);border-color:var(--plum-border)"></span> <strong>A/12</strong> Local reuse on A</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--amber-bg);border-color:var(--amber-border)"></span> <strong>B/0</strong> Cold recompute on B</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--blue-bg);border-color:var(--blue-border)"></span> <strong>B/12</strong> Full 12-block copy</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--teal);border-color:#0b5a54"></span> <strong>B/2, B/3, B/5, B/7</strong> Practical interior win (&ge; 20 ms)</span>
+        </div>
+        <div id="source-grid-container" class="grid-3" style="margin-top:10px"></div>
+      </div>
+
+      <!-- Live Cell Inspector -->
+      <div class="panel" id="source-inspector-panel">
+        <div class="badge-row" id="source-inspector-badges"></div>
+        <div class="control-bar" style="margin-bottom:8px">
+          <h2 id="source-inspector-title" style="margin:0"></h2>
+          <div class="control-item">
+            <label class="small" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600">
+              <input type="checkbox" id="source-show-forecast" checked style="accent-color:var(--blue)">
+              Overlay budgeted forecast curve
+            </label>
+          </div>
+        </div>
+        <div class="split-60-40">
+          <div class="cache-box">
+            <h3 style="margin-top:0">14-Branch Forced Cut Curve (<code>B/0..B/12</code> vs. <code>A/12</code>)</h3>
+            <p class="note">Horizontal purple line = <code>A/12</code> local reuse. Endpoints <code>B/0</code> and <code>B/12</code> are marked explicitly against the interior minimum and the 1,000 ms TTFT target.</p>
+            <div class="chart-wrap" id="source-curve-svg"></div>
+          </div>
+          <div id="source-audit-box"></div>
+        </div>
+      </div>
+
+      <!-- 7 Tradeoffs & Slice Summaries -->
+      <div class="panel">
+        <div class="badge-row">
+          <span class="badge badge-grid">INDEPENDENT PAIRED POLICIES · BUDGETED VS LONGEST (SCHEDULER-AWARE / AWARE)</span>
+        </div>
+        <h2>7 Captured Crossover Trade-offs &amp; Slice Summary</h2>
+        <div class="grid-2" style="margin-top:10px">
+          <div class="cache-box">
+            <h3 style="margin-top:0">Focal TTFT Saved vs. Drain Traffic Saved (7 Changed Cells)</h3>
+            <p class="note">Replacing <code>A/12</code> spends 128 MiB; replacing <code>B/0</code> ties drain bytes; replacing <code>B/12</code> saves 192 to 448 MiB through drain. All 7 faster probes still exceed 1,000 ms TTFT.</p>
+            <div class="chart-wrap" id="source-tradeoffs-svg"></div>
+          </div>
+          <div class="cache-box">
+            <h3 style="margin-top:0">Primary Elevated-<code>some</code> Slice vs. Full 54-Cell Grid</h3>
+            <div class="table-wrap" id="source-rollup-table"></div>
+            <p class="note" style="margin-top:8px">
+              Both registered benefit paths and all full-grid safety guards pass (0 rejections, 0 fallbacks, max neighbor p95 regression +2.111 ms &le; 5 ms limit). Yet on-time goodput stays identical: 78/90 (1.733 req/s) on the primary slice and 243/270 (1.800 req/s) across all 54 cells.
+            </p>
+          </div>
+        </div>
+        <details style="margin-top:12px">
+          <summary style="cursor:pointer;font-weight:700;color:var(--ink)">Show all 9 level &times; overlap slice rows</summary>
+          <div class="table-wrap" id="source-slices-table" style="margin-top:8px"></div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Sub-view 2: Designed 288-Run Policy Atlas -->
+    <div id="ov-sub-designed" hidden>
+      <div class="panel">
+        <div class="badge-row">
+          <span class="badge badge-grid">DESIGNED A100 GRID · 288 RUNS</span>
+          <span class="badge badge-info">SEPARATE DENOMINATOR: 9 OFFERED / 3 s WINDOW</span>
+        </div>
+        <h2>Designed 288-Run A100 Policy Atlas</h2>
+        <p>
+          Four link rates (0.5, 1, 2, 12.5 GiB/s) &times; three traffic regimes (<code>no-injection</code>, <code>independent</code>, <code>joinable</code>) &times; three family ordering seeds (11, 23, 47) &times; eight policies.
+          Across <strong>2,592 measured decisions</strong>, there were <strong>0 strict interior cuts</strong>, <strong>0 fallbacks</strong>, and <strong>522 TTFT misses</strong> (all responses completed and passed TPOT).
+        </p>
+        <div class="control-bar" style="margin-top:12px">
+          <div class="control-item">
+            <span class="control-label">Factor contrast:</span>
+            <div class="seg-group" id="designed-factor-group">
+              <button type="button" class="seg-btn" data-des-fac="menu" aria-pressed="true">Menu: Budgeted - Longest</button>
+              <button type="button" class="seg-btn" data-des-fac="compute" aria-pressed="false">Compute: Sched-aware - Serial</button>
+              <button type="button" class="seg-btn" data-des-fac="link" aria-pressed="false">Link: Aware - Nominal</button>
+            </div>
+          </div>
+        </div>
+        <div id="designed-panel-box"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TAB 6: MODEL, REPRODUCIBILITY & AUDIT
+       ========================================================= -->
+  <section id="panel-reproduce" role="tabpanel" aria-labelledby="tab-reproduce" data-panel="reproduce" hidden>
+    <div class="panel">
+      <div class="badge-row">
+        <span class="badge badge-info">CONCEPTUAL ARCHITECTURE · NOT AN AUDITED TRACE RUN</span>
+      </div>
+      <h1>Simulator Pipeline, Reproducibility &amp; Audit Provenance</h1>
+      <p>
+        Every number in this exhibit flows through the same deterministic discrete-event pipeline on an event clock (never wall-clock time).
+        Neither routing nor estimation ever sees recorded output lengths or future arrivals.
+      </p>
+      <div class="chart-wrap" id="pipeline-svg" style="margin-top:10px"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="badge-row"><span class="badge badge-info">LAPTOP REPRODUCTION COMMANDS</span></div>
+        <h2>One-Command Verification</h2>
+        <p class="small">Requires pinned Rust toolchain (via <code>rustup</code>) and Python 3.11+ standard library only. No GPU, external Python packages, or network access after crate fetch.</p>
+
+        <h3>1. Primary reproduction &amp; checks</h3>
+        <div class="code-card">
+          <button type="button" class="copy-btn" data-copy="cmd-primary">Copy</button>
+          <pre id="cmd-primary">cargo run --release --locked -- reproduce --config experiments/paper.toml
+python3 experiments/scripts/check_comparison.py
+python3 experiments/scripts/check_burst.py
+python3 experiments/scripts/check_boundary.py</pre>
+        </div>
+
+        <h3>2. Rebuild this interactive demo (isolated, never touches target/paper)</h3>
+        <div class="code-card">
+          <button type="button" class="copy-btn" data-copy="cmd-demo">Copy</button>
+          <pre id="cmd-demo">python3 demo/build.py target/demo</pre>
+        </div>
+
+        <h3>3. Held-out replication, trace matrix, designed atlas, regret, scoring &amp; overlap grids (atomic writes)</h3>
+        <div class="code-card">
+          <button type="button" class="copy-btn" data-copy="cmd-followup">Copy</button>
+          <pre id="cmd-followup">mkdir -p target/audit
+cargo run --release --locked -- run-followup --config experiments/followup-v1.toml &gt; target/audit/replication.pending.json &amp;&amp; mv -f target/audit/replication.pending.json target/audit/replication.json
+cargo run --release --locked -- run-trace-matrix --config experiments/followup-v1.toml &gt; target/audit/trace-matrix.pending.json &amp;&amp; mv -f target/audit/trace-matrix.pending.json target/audit/trace-matrix.json
+cargo run --release --locked -- run-designed --config experiments/followup-v1.toml &gt; target/audit/designed.pending.json &amp;&amp; mv -f target/audit/designed.pending.json target/audit/designed.json
+cargo run --release --locked -- run-placement-regret --config experiments/followup-v1.toml &gt; target/audit/placement-regret.pending.json &amp;&amp; mv -f target/audit/placement-regret.pending.json target/audit/placement-regret.json
+cargo run --release --locked -- bench-scoring --config experiments/followup-v1.toml &gt; target/audit/scoring.pending.json &amp;&amp; mv -f target/audit/scoring.pending.json target/audit/scoring.json
+cargo run --release --locked --example check_overlap -- --forced &gt; target/audit/overlap-forced.pending.json &amp;&amp; mv -f target/audit/overlap-forced.pending.json target/audit/overlap-forced.json
+cargo run --release --locked --example check_overlap -- --source-forced &gt; target/audit/overlap-source-forced.pending.json &amp;&amp; mv -f target/audit/overlap-source-forced.pending.json target/audit/overlap-source-forced.json
+cargo run --release --locked --example check_overlap -- --source-paired &gt; target/audit/overlap-source-paired.pending.json &amp;&amp; mv -f target/audit/overlap-source-paired.pending.json target/audit/overlap-source-paired.json</pre>
+        </div>
+
+        <h3>4. Live Q&amp;A: inspect another qualified request ID (e.g. 1061, atomic write)</h3>
+        <div class="code-card">
+          <button type="button" class="copy-btn" data-copy="cmd-qa">Copy</button>
+          <pre id="cmd-qa">mkdir -p target/audit
+target/release/kv-crossover inspect --config experiments/paper.toml \
+  --trace toolagent --window-start-ms 120000 --load 1 --policy nominal \
+  --request-id 1061 &gt; target/audit/qa-1061.pending.json \
+  &amp;&amp; mv -f target/audit/qa-1061.pending.json target/audit/qa-1061.json</pre>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="badge-row"><span class="badge badge-info">AUDIT EXPORTS &amp; SCOPE LIMITS</span></div>
+        <h2>Offline Exports (Works Standalone)</h2>
+        <p class="small">Download reconciled CSV tables and static comparison SVGs directly from the verified payload embedded inside this HTML file (no companion files or server required).</p>
+        <div class="btn-row" style="margin:10px 0 16px">
+          <button type="button" class="btn btn-teal btn-sm" data-download="branches_csv" data-filename="branches.csv" data-mime="text/csv">Download branches.csv</button>
+          <button type="button" class="btn btn-teal btn-sm" data-download="timeline_csv" data-filename="timeline.csv" data-mime="text/csv">Download timeline.csv</button>
+          <button type="button" class="btn btn-sm" data-download="hand_svg" data-filename="hand.svg" data-mime="image/svg+xml">Download hand.svg</button>
+          <button type="button" class="btn btn-sm" data-download="trace_svg" data-filename="trace.svg" data-mime="image/svg+xml">Download trace.svg</button>
+        </div>
+
+        <div class="callout callout-amber">
+          <strong>Honest Scope &amp; Limitations</strong>
+          <ul style="margin:6px 0 0; padding-left:18px; font-size:0.86rem; color:var(--ink-2)">
+            <li><strong>A100 8,192-token subset:</strong> Retains 53.70% of conversation requests and only 14.95% of conversation's unlimited-history reusable prefix tokens (77.63% / 61.78% for tool/agent). Does not predict contention among omitted long prompts.</li>
+            <li><strong>Two symmetric single-A100 workers:</strong> Fixed 48 GiB KV budget each, 128-token prefill chunks, batch-8 rotating decode, one equal-sharing bidirectional link.</li>
+            <li><strong>Coarse source timestamps:</strong> Released Mooncake traces have 1,180 distinct ticks spaced ~3 s apart; tied arrivals reflect trace quantization, not sub-millisecond production co-arrival.</li>
+            <li><strong>No production telemetry:</strong> Wall-clock laptop scoring cost (microseconds on i5-12500H) is kept strictly separate from simulated event-clock service times.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="badge-row"><span class="badge badge-info">DETERMINISTIC INPUT, SOURCE &amp; ARTIFACT PROVENANCE</span></div>
+      <h2>Pinned SHA-256 Digest Manifest</h2>
+      <p class="small">
+        <strong>Source &amp; input fingerprint</strong> (SHA-256 over pinned inputs, Rust sources, and demo template/builder, excluding timestamps and git HEAD):
+        <code id="source-fp" style="word-break:break-all;font-weight:700">@@SOURCE_FINGERPRINT@@</code>
+      </p>
+      <p class="small">
+        <strong>Verified artifact data digest</strong> (SHA-256 over canonical extracted evidence payload and all reconciled audit file digests):
+        <code id="data-fp" style="word-break:break-all;font-weight:700">@@DATA_FINGERPRINT@@</code>
+      </p>
+      <div class="table-wrap" id="provenance-table"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <span>KV Crossover Interactive Research Showcase · 100% offline verified replay data</span>
+  <span>Source: <code>@@SOURCE_FINGERPRINT@@</code> · Data: <code>@@DATA_FINGERPRINT@@</code></span>
+</footer>
+
+<script id="demo-data" type="application/json">@@DEMO_JSON@@</script>
+<script>
+(() => {
+  'use strict';
+
+  const staticFallback = document.getElementById('static-fallback');
+  const appRoot = document.getElementById('app');
+  const tablistNav = document.querySelector('.tablist');
+
+  function showBootFailure(detail) {
+    if (staticFallback) staticFallback.hidden = false;
+    if (appRoot) appRoot.hidden = true;
+    if (tablistNav) tablistNav.hidden = true;
+    let banner = document.getElementById('boot-error-alert');
+    if (!banner && staticFallback) {
+      banner = document.createElement('div');
+      banner.id = 'boot-error-alert';
+      banner.className = 'fallback-banner fallback-banner-err';
+      banner.setAttribute('role', 'alert');
+      staticFallback.prepend(banner);
+    }
+    if (banner) {
+      banner.textContent = '';
+      const strong = document.createElement('strong');
+      strong.textContent = 'Interactive view unavailable: ';
+      banner.appendChild(strong);
+      banner.appendChild(
+        document.createTextNode(
+          `Embedded payload validation or startup failed (${String(detail)}). Displaying the verified static fallback below.`
+        )
+      );
+    }
+  }
+
+  function assertSchema(cond, msg) {
+    if (!cond) throw new Error(msg);
+  }
+
+  function validateSchema(d) {
+    assertSchema(d && typeof d === 'object' && !Array.isArray(d), 'root payload must be an object');
+    assertSchema(d.provenance && typeof d.provenance.source_fingerprint === 'string' && typeof d.provenance.data_fingerprint === 'string' && Array.isArray(d.provenance.pinned_inputs), 'missing provenance fields');
+    assertSchema(d.mooncake_pair && d.mooncake_pair.prompt1 && d.mooncake_pair.prompt2 && Array.isArray(d.mooncake_pair.prompt1.hash_ids) && Array.isArray(d.mooncake_pair.prompt2.hash_ids), 'missing mooncake_pair');
+    assertSchema(d.a100_sensitivity && Array.isArray(d.a100_sensitivity.cells) && d.a100_sensitivity.cells.length > 0, 'missing a100_sensitivity');
+    assertSchema(d.primary && d.primary.crossover && Array.isArray(d.primary.crossover.rows) && d.primary.crossover.rows.length > 0 && Array.isArray(d.primary.crossover.backlogs_ms) && Array.isArray(d.primary.crossover.bandwidths_mib_s), 'missing primary crossover');
+    assertSchema(Array.isArray(d.primary.pooled) && Array.isArray(d.primary.deltas) && d.primary.controls && d.primary.controls.conversation && d.primary.controls.toolagent && d.primary.contested_by_load && d.primary.qualification, 'missing primary trace sections');
+    assertSchema(d.hand && Array.isArray(d.hand.branches) && d.hand.branches.length === 5, 'missing hand fixture branches');
+    assertSchema(d.trace_1076 && Array.isArray(d.trace_1076.branches) && d.trace_1076.branches.length === 4 && d.trace_1076.branches.some(b => b.reference), 'missing trace_1076 branches');
+    assertSchema(d.replication && Array.isArray(d.replication.pooled) && Array.isArray(d.replication.blocks) && Array.isArray(d.replication.history), 'missing replication data');
+    assertSchema(d.trace_matrix && Array.isArray(d.trace_matrix.pooled_cells) && Array.isArray(d.trace_matrix.pooled_pairs) && Array.isArray(d.trace_matrix.calibration), 'missing trace_matrix data');
+    assertSchema(d.scoring && d.scoring.conversation && Array.isArray(d.scoring.conversation.rows) && d.scoring.toolagent && Array.isArray(d.scoring.toolagent.rows), 'missing scoring data');
+    assertSchema(Array.isArray(d.placement_regret) && d.placement_regret.length > 0, 'missing placement_regret data');
+    assertSchema(d.overlap_source && Array.isArray(d.overlap_source.cells) && d.overlap_source.cells.length === 54 && Array.isArray(d.overlap_source.slices) && d.overlap_source.rollup && d.overlap_source.rollup.baseline && d.overlap_source.rollup.primary_slice && d.overlap_source.rollup.grid, 'missing overlap_source data');
+    assertSchema(d.designed && Array.isArray(d.designed.panels) && d.designed.panels.length === 3, 'missing designed atlas data');
+    assertSchema(d.exports && typeof d.exports.branches_csv === 'string' && typeof d.exports.timeline_csv === 'string' && typeof d.exports.hand_svg === 'string' && typeof d.exports.trace_svg === 'string', 'missing embedded exports');
+  }
+
+  try {
+    const dataNode = document.getElementById('demo-data');
+    assertSchema(dataNode !== null, 'missing #demo-data script element');
+    const DATA = JSON.parse(dataNode.textContent);
+    validateSchema(DATA);
+
+    const MS = 1e6;
+    const MIB = 1048576;
+
+    // Formatters & strict HTML escaper
+    const fmt = (n, d = 3) => Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const fmtInt = (n) => Math.round(Number(n)).toLocaleString('en-US');
+    const fmtSigned = (n, d = 3) => (Number(n) > 0 ? '+' : '') + fmt(n, d);
+    const fmtNsAsMs = (ns) => {
+      const exactMs = Number(ns) / MS;
+      return Number.isInteger(exactMs) ? String(exactMs) : fmt(exactMs, 3);
+    };
+    const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    // =========================================================================
+    // TAB NAVIGATION (accessible tablist + keyboard arrows + URL hash deep link)
+    // =========================================================================
+    const TABS = ['overview', 'hand-challenge', 'trace-1076', 'traces', 'overlap', 'reproduce'];
+    const tabBtns = [...document.querySelectorAll('.tab-btn')];
+    const tabPanels = [...document.querySelectorAll('[data-panel]')];
+
+    function activateTab(tabId, { pushHash = true, focusTab = false } = {}) {
+      if (!TABS.includes(tabId)) tabId = 'overview';
+      for (const btn of tabBtns) {
+        const active = btn.dataset.tab === tabId;
+        btn.setAttribute('aria-selected', String(active));
+        btn.tabIndex = active ? 0 : -1;
+        if (active && focusTab) btn.focus();
+      }
+      for (const panel of tabPanels) {
+        panel.hidden = panel.dataset.panel !== tabId;
+      }
+      if (pushHash && location.hash !== '#' + tabId) {
+        history.replaceState(null, '', '#' + tabId);
+      }
+    }
+
+    for (const btn of tabBtns) {
+      btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+      btn.addEventListener('keydown', (e) => {
+        const idx = TABS.indexOf(btn.dataset.tab);
+        if (e.key === 'ArrowRight') { e.preventDefault(); activateTab(TABS[(idx + 1) % TABS.length], { focusTab: true }); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); activateTab(TABS[(idx - 1 + TABS.length) % TABS.length], { focusTab: true }); }
+        else if (e.key === 'Home') { e.preventDefault(); activateTab(TABS[0], { focusTab: true }); }
+        else if (e.key === 'End') { e.preventDefault(); activateTab(TABS[TABS.length - 1], { focusTab: true }); }
+      });
+    }
+    window.addEventListener('hashchange', () => {
+      const h = location.hash.replace(/^#/, '');
+      if (TABS.includes(h)) activateTab(h, { pushHash: false });
+    });
+
+    // =========================================================================
+    // TAB 1: OVERVIEW & CROSSOVER
+    // =========================================================================
+    function renderPairAnatomy(action) {
+      const p = DATA.mooncake_pair;
+      const p1Blocks = Array.from({ length: Number(p.prompt1.full_blocks) }, (_, i) =>
+        `<span class="blk ${i < Number(p.matched_blocks) ? 'blk-res' : 'blk-diff'}" title="Block ${i + 1}: hash ${esc(p.prompt1.hash_ids[i])}">${i + 1}</span>`
+      ).join('') + `<span class="blk blk-tail">${fmtInt(p.prompt1.tail_tokens)} tail</span>`;
+
+      const p2Blocks = Array.from({ length: Number(p.prompt2.full_blocks) }, (_, i) => {
+        const cls = action === 'transfer' ? 'blk-copy' : action === 'wait' ? 'blk-res' : 'blk-diff';
+        return `<span class="blk ${cls}" title="Block ${i + 1}: hash ${esc(p.prompt2.hash_ids[i])}">${i + 1}</span>`;
+      }).join('') + `<span class="blk blk-tail">${fmtInt(p.prompt2.tail_tokens)} tail</span>`;
+
+      const explanations = {
+        wait: {
+          title: 'Action 1: Wait locally on Worker A',
+          cls: 'callout',
+          text: 'Prompt 2 queues behind A\'s active work, reuses all 12 resident blocks (6,144 tokens) with 0 MiB link traffic, and computes only the 328-token local tail plus first decode.'
+        },
+        recompute: {
+          title: 'Action 2: Recompute cold on Worker B',
+          cls: 'callout callout-amber',
+          text: 'Prompt 2 avoids A\'s queue and uses 0 MiB link traffic, but Worker B must prefill all 6,472 tokens (12 blocks + 328-token tail) from scratch before first decode.'
+        },
+        transfer: {
+          title: 'Action 3: Transfer 12 blocks (768 MiB) from A to B',
+          cls: 'callout callout-teal',
+          text: 'Copies the 12 matching 512-token blocks (768 MiB at 131,072 bytes/token) across the shared link to Worker B. B then computes only the 328-token tail plus first decode once both B and the blocks are ready.'
+        }
+      };
+      const info = explanations[action] || explanations.transfer;
+      document.getElementById('pair-anatomy-box').innerHTML = `
+        <div class="grid-2">
+          <div class="cache-box">
+            <strong>Prompt 1 (resident on Worker A) · ${fmtInt(p.prompt1.input_tokens)} tokens</strong>
+            <div class="block-strip">${p1Blocks}</div>
+            <div class="small">13 full blocks (hashes 46..57 match, block 13 hash 2353 diverges) + ${fmtInt(p.prompt1.tail_tokens)}-token partial tail.</div>
+          </div>
+          <div class="cache-box">
+            <strong>Prompt 2 (arriving) · ${fmtInt(p.prompt2.input_tokens)} tokens</strong>
+            <div class="block-strip">${p2Blocks}</div>
+            <div class="small"><strong>${fmtInt(p.matched_blocks)} matching blocks</strong> = ${fmtInt(p.reusable_tokens)} reusable tokens (<strong>${fmtInt(p.reusable_mib)} MiB</strong>) + <strong>${fmtInt(p.local_tokens)} local tokens</strong>.</div>
+          </div>
+        </div>
+        <div class="${esc(info.cls)}" style="margin-top:12px">
+          <strong>${esc(info.title)}:</strong> ${esc(info.text)}
+        </div>
+      `;
+    }
+
+    document.getElementById('pair-action-group').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pair-action]');
+      if (!btn) return;
+      for (const b of document.querySelectorAll('#pair-action-group .seg-btn')) {
+        b.setAttribute('aria-pressed', String(b === btn));
+      }
+      renderPairAnatomy(btn.dataset.pairAction);
+    });
+    renderPairAnatomy('transfer');
+
+    // Synthetic 768 MiB Crossover Map (exact raw-ns tie detection + in-place focus preservation)
+    const crossState = { backlog: 100, bw: 12800 };
+    const crossRows = DATA.primary.crossover.rows;
+    const crossByKey = new Map(crossRows.map(r => [`${r.competing_copy}|${r.a_backlog_ms}|${r.bandwidth_mib_s}`, r]));
+
+    function evalRawNs(r) {
+      const w = Number(r.wait_ns);
+      const rec = Number(r.recompute_ns);
+      const tr = Number(r.transfer_ns);
+      const minNs = Math.min(w, rec, tr);
+      const tied = [];
+      if (w === minNs) tied.push('wait');
+      if (rec === minNs) tied.push('recompute');
+      if (tr === minNs) tied.push('transfer');
+      return { w, rec, tr, minNs, tied, isTie: tied.length > 1, csvWinner: tied[0] };
+    }
+
+    function evalTransition(idleRow, contRow) {
+      const iE = evalRawNs(idleRow);
+      const cE = evalRawNs(contRow);
+      if (iE.csvWinner !== cE.csvWinner) {
+        if (!iE.isTie && !cE.isTie) return 'outright_flip';
+        if (!iE.isTie && cE.isTie) return 'into_tie';
+        return 'other_change';
+      }
+      if (iE.tied.join('=') !== cE.tied.join('=')) return 'tie_resolved_same_csv';
+      return 'unchanged';
+    }
+
+    function cellCode(ev) {
+      const m = { wait: 'W', recompute: 'R', transfer: 'T' };
+      return ev.tied.map(w => m[w]).join('=');
+    }
+
+    function cellClass(ev) {
+      if (ev.isTie) return 'hm-tie';
+      return { wait: 'hm-w', recompute: 'hm-r', transfer: 'hm-t' }[ev.csvWinner];
+    }
+
+    function initCrossoverMaps() {
+      const bks = DATA.primary.crossover.backlogs_ms;
+      const bws = DATA.primary.crossover.bandwidths_mib_s;
+
+      const buildTable = (competing) => {
+        let html = '<table class="hm-table"><thead><tr><th class="row-hdr">Backlog \\ BW</th>';
+        for (const bw of bws) {
+          const bwNum = Number(bw);
+          html += `<th>${(bwNum / 1024).toFixed(bwNum % 1024 === 0 ? 0 : 1)}<br><span style="font-weight:500;font-size:0.68rem">${fmtInt(bwNum)}</span></th>`;
+        }
+        html += '</tr></thead><tbody>';
+        for (const bk of bks) {
+          const bkNum = Number(bk);
+          html += `<tr><th class="row-hdr">${bkNum} ms</th>`;
+          for (const bw of bws) {
+            const bwNum = Number(bw);
+            const r = crossByKey.get(`${competing}|${bkNum}|${bwNum}`);
+            const idle = crossByKey.get(`false|${bkNum}|${bwNum}`);
+            const cont = crossByKey.get(`true|${bkNum}|${bwNum}`);
+            const ev = evalRawNs(r);
+            const trKind = evalTransition(idle, cont);
+            const sel = crossState.backlog === bkNum && crossState.bw === bwNum;
+            const code = cellCode(ev);
+            const minText = fmtNsAsMs(ev.minNs);
+            const marker = trKind === 'outright_flip'
+              ? '<span class="flip-dot" title="Outright flip under contention (T to W or R)"></span>'
+              : trKind === 'into_tie'
+                ? '<span class="tie-dot" title="Transfer moves into exact tie under contention (CSV tie-break: Wait)"></span>'
+                : '';
+            html += `<td><button type="button" class="hm-cell ${cellClass(ev)}" data-cx-bk="${bkNum}" data-cx-bw="${bwNum}" aria-pressed="${sel}" aria-label="${competing ? 'Contested' : 'Idle'} backlog ${bkNum} ms bandwidth ${bwNum} MiB/s winner ${esc(code)} ${esc(minText)} ms">${marker}<span>${esc(code)}</span><span class="hm-sub">${esc(minText)} ms</span></button></td>`;
+          }
+          html += '</tr>';
+        }
+        html += '</tbody></table><div class="note" style="margin-top:4px;font-size:0.74rem">Column headers: GiB/s (top) and MiB/s (bottom). Cell subtitle: winning TTFT in ms.</div>';
+        return html;
+      };
+
+      document.getElementById('crossover-idle-grid').innerHTML = buildTable(false);
+      document.getElementById('crossover-contested-grid').innerHTML = buildTable(true);
+    }
+
+    function renderCrossoverSelection() {
+      // Update aria-pressed in place so keyboard focus stays on the activated cell button
+      for (const id of ['crossover-idle-grid', 'crossover-contested-grid']) {
+        for (const btn of document.querySelectorAll(`#${id} [data-cx-bk]`)) {
+          const sel = Number(btn.dataset.cxBk) === crossState.backlog && Number(btn.dataset.cxBw) === crossState.bw;
+          btn.setAttribute('aria-pressed', String(sel));
+        }
+      }
+
+      const idle = crossByKey.get(`false|${crossState.backlog}|${crossState.bw}`);
+      const cont = crossByKey.get(`true|${crossState.backlog}|${crossState.bw}`);
+      const iEv = evalRawNs(idle);
+      const cEv = evalRawNs(cont);
+      const trKind = evalTransition(idle, cont);
+      const maxMs = Math.max(iEv.w, iEv.rec, iEv.tr, cEv.w, cEv.rec, cEv.tr, 140 * MS) / MS;
+
+      const bars = [
+        { label: 'Wait on A (idle / contested)', val: iEv.w / MS, color: '#1d4ed8', note: `${fmtNsAsMs(iEv.w)} ms (unchanged by link)` },
+        { label: 'Recompute cold on B', val: iEv.rec / MS, color: '#c2410c', note: `${fmtNsAsMs(iEv.rec)} ms (unchanged by link)` },
+        { label: 'Transfer 768 MiB (Idle link)', val: iEv.tr / MS, color: '#0f766e', note: `${fmtNsAsMs(iEv.tr)} ms` },
+        { label: 'Transfer 768 MiB (Contested link)', val: cEv.tr / MS, color: '#0d9488', note: `${fmtNsAsMs(cEv.tr)} ms (+${fmtNsAsMs(cEv.tr - iEv.tr)} ms copy penalty)` },
+      ];
+      let svg = `<svg class="svg-w-lg" viewBox="0 0 860 156" role="img" aria-label="TTFT comparison for backlog ${crossState.backlog} ms and bandwidth ${crossState.bw} MiB/s" font-family="system-ui,sans-serif" font-size="13">`;
+      bars.forEach((b, i) => {
+        const y = 14 + i * 34;
+        const w = Math.max(4, (b.val / maxMs) * 420);
+        svg += `<text x="0" y="${y + 17}" fill="#0f172a" font-weight="600">${esc(b.label)}</text>`;
+        svg += `<rect x="245" y="${y + 3}" width="${w.toFixed(1)}" height="20" rx="4" fill="${b.color}" ${i === 3 ? 'fill-opacity="0.72" stroke="#0f766e" stroke-dasharray="4 2"' : ''}/>`;
+        svg += `<text x="${(254 + w).toFixed(1)}" y="${y + 18}" fill="#334155" font-weight="700" font-variant-numeric="tabular-nums">${esc(b.note)}</text>`;
+      });
+      svg += '</svg>';
+
+      const cxSum = DATA.primary.crossover.summary;
+      const desc = (ev) => ev.isTie
+        ? `Exact raw-ns tie (${ev.tied.join(' = ')}; CSV tie-break: ${ev.csvWinner.toUpperCase()})`
+        : ev.csvWinner.toUpperCase();
+      let transitionBadge = '';
+      if (trKind === 'outright_flip') {
+        const toLabel = cEv.csvWinner === 'wait'
+          ? `WAIT (${cxSum.outright_to_wait} OF ${cxSum.outright_flips})`
+          : `RECOMPUTE (${cxSum.outright_to_recompute} OF ${cxSum.outright_flips})`;
+        transitionBadge = `<span class="badge badge-syn" style="margin-left:6px">OUTRIGHT FLIP TO ${toLabel}</span>`;
+      } else if (trKind === 'into_tie') {
+        const tiePair = cEv.tied.includes('transfer')
+          ? `W/T (${cxSum.into_tie_wt} OF ${cxSum.into_exact_ties})`
+          : `W/R (${cxSum.into_tie_wr} OF ${cxSum.into_exact_ties})`;
+        transitionBadge = `<span class="badge badge-info" style="margin-left:6px">SHIFT INTO EXACT TIE ${tiePair}; TIE-BROKEN TO WAIT</span>`;
+      } else if (trKind === 'tie_resolved_same_csv') {
+        transitionBadge = '<span class="badge badge-info" style="margin-left:6px">TIE RESOLVED TO WAIT (SAME CSV WINNER)</span>';
+      }
+
+      document.getElementById('crossover-inspector').innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:8px">
+          <strong>Selected point: Backlog ${crossState.backlog} ms · Link ${fmtInt(crossState.bw)} MiB/s (${(crossState.bw / 1024).toFixed(2)} GiB/s)</strong>
+          <span>Idle: <strong>${esc(desc(iEv))}</strong> &rarr; Contested: <strong>${esc(desc(cEv))}</strong> ${transitionBadge}</span>
+        </div>
+        <div class="chart-wrap">${svg}</div>
+        <div class="note" style="margin-top:6px">
+          Grid summary (${fmtInt(cxSum.grid_points)} cells): ${fmtInt(cxSum.csv_winner_changes)} CSV-winner changes:
+          ${fmtInt(cxSum.outright_flips)} outright flips (${fmtInt(cxSum.outright_to_wait)} to Wait, ${fmtInt(cxSum.outright_to_recompute)} to Recompute) +
+          ${fmtInt(cxSum.into_exact_ties)} shifts into exact ties (${fmtInt(cxSum.into_tie_wt)} W/T, ${fmtInt(cxSum.into_tie_wr)} W/R, tie-broken to Wait).
+        </div>
+      `;
+    }
+
+    initCrossoverMaps();
+    for (const id of ['crossover-idle-grid', 'crossover-contested-grid']) {
+      document.getElementById(id).addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cx-bk]');
+        if (!btn) return;
+        crossState.backlog = Number(btn.dataset.cxBk);
+        crossState.bw = Number(btn.dataset.cxBw);
+        renderCrossoverSelection();
+      });
+    }
+    renderCrossoverSelection();
+
+    // A100 Analytic Sensitivity Explorer (build 3x3 buttons once; update in place for focus preservation)
+    const sens = DATA.a100_sensitivity;
+    document.getElementById('a100-saved-ms').textContent = fmt(sens.base_saved_prefill_ms, 3);
+    document.getElementById('a100-backlog-ms').textContent = fmt(sens.base_backlog_ms, 3);
+    const sensState = { c: 1, b: 1, l: 'idle' };
+
+    function initSensitivityMatrix() {
+      let html = '<table class="hm-table"><thead><tr><th class="row-hdr">Compute \\ BW</th><th>0.5x (6.25)</th><th>1x (12.5)</th><th>2x (25 GiB/s)</th></tr></thead><tbody>';
+      for (const c of [0.5, 1, 2]) {
+        html += `<tr><th class="row-hdr">${c}x</th>`;
+        for (const b of [0.5, 1, 2]) {
+          const x = sens.cells.find(z => z.compute_scale === c && z.bandwidth_scale === b);
+          const flip = x.winner_idle !== x.winner_contested;
+          html += `<td><button type="button" class="hm-cell" data-sm-c="${c}" data-sm-b="${b}" aria-pressed="false">
+            ${flip ? '<span class="flip-dot" title="Flips between idle and contested"></span>' : ''}
+            <span class="sm-lbl"></span><span class="hm-sub">${esc(x.winner_idle[0].toUpperCase())}&rarr;${esc(x.winner_contested[0].toUpperCase())}</span>
+          </button></td>`;
+        }
+        html += '</tr>';
+      }
+      html += '</tbody></table>';
+      document.getElementById('sens-matrix').innerHTML = html;
+    }
+
+    function renderSensitivity() {
+      const cell = sens.cells.find(x => x.compute_scale === sensState.c && x.bandwidth_scale === sensState.b);
+      const tMs = sensState.l === 'idle' ? cell.transfer_idle_ms : cell.transfer_contested_ms;
+      const win = sensState.l === 'idle' ? cell.winner_idle : cell.winner_contested;
+      const maxV = Math.max(cell.wait_ms, cell.recompute_ms, tMs, 200);
+
+      const rows = [
+        { label: 'Wait on A (imposed backlog)', ms: cell.wait_ms, key: 'wait', color: '#1d4ed8' },
+        { label: `Transfer 768 MiB (${sensState.l === 'idle' ? 'Idle' : '1 Equal Competitor'})`, ms: tMs, key: 'transfer', color: '#0f766e' },
+        { label: 'Recompute 48 chunks on B', ms: cell.recompute_ms, key: 'recompute', color: '#c2410c' },
+      ];
+      let svg = `<svg class="svg-w-md" viewBox="0 0 640 132" role="img" aria-label="A100 analytic decision times" font-family="system-ui,sans-serif" font-size="13">`;
+      rows.forEach((r, i) => {
+        const y = 10 + i * 38;
+        const w = Math.max(4, (r.ms / maxV) * 290);
+        const isWin = r.key === win;
+        svg += `<text x="0" y="${y + 19}" fill="#0f172a" font-weight="${isWin ? '700' : '500'}">${esc(r.label)}</text>`;
+        svg += `<rect x="235" y="${y + 4}" width="${w.toFixed(1)}" height="22" rx="4" fill="${r.color}" fill-opacity="${isWin ? '1' : '0.45'}"/>`;
+        svg += `<text x="${(244 + w).toFixed(1)}" y="${y + 20}" fill="#0f172a" font-weight="${isWin ? '800' : '600'}" font-variant-numeric="tabular-nums">${fmt(r.ms, 3)} ms${isWin ? ' (fastest)' : ''}</text>`;
+      });
+      svg += '</svg>';
+      document.getElementById('sens-bars').innerHTML = svg;
+
+      // Update 3x3 sensitivity buttons in place so keyboard focus is preserved
+      for (const btn of document.querySelectorAll('#sens-matrix [data-sm-c]')) {
+        const c = Number(btn.dataset.smC);
+        const b = Number(btn.dataset.smB);
+        const x = sens.cells.find(z => z.compute_scale === c && z.bandwidth_scale === b);
+        const w = sensState.l === 'idle' ? x.winner_idle : x.winner_contested;
+        const sel = sensState.c === c && sensState.b === b;
+        const cls = { wait: 'hm-w', recompute: 'hm-r', transfer: 'hm-t' }[w] || 'hm-tie';
+        const lbl = { wait: 'Wait', recompute: 'Recomp', transfer: 'Transfer' }[w] || String(w);
+        btn.className = `hm-cell ${cls}`;
+        btn.setAttribute('aria-pressed', String(sel));
+        btn.setAttribute('aria-label', `Compute ${c}x bandwidth ${b}x ${sensState.l} winner ${lbl}`);
+        const lblSpan = btn.querySelector('.sm-lbl');
+        if (lblSpan) lblSpan.textContent = lbl;
+      }
+
+      // sync segmented buttons
+      for (const b of document.querySelectorAll('[data-sens-c]')) b.setAttribute('aria-pressed', String(Number(b.dataset.sensC) === sensState.c));
+      for (const b of document.querySelectorAll('[data-sens-b]')) b.setAttribute('aria-pressed', String(Number(b.dataset.sensB) === sensState.b));
+      for (const b of document.querySelectorAll('[data-sens-l]')) b.setAttribute('aria-pressed', String(b.dataset.sensL === sensState.l));
+    }
+
+    initSensitivityMatrix();
+    document.getElementById('sens-compute-group').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-sens-c]'); if (!b) return;
+      sensState.c = Number(b.dataset.sensC); renderSensitivity();
+    });
+    document.getElementById('sens-bw-group').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-sens-b]'); if (!b) return;
+      sensState.b = Number(b.dataset.sensB); renderSensitivity();
+    });
+    document.getElementById('sens-link-group').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-sens-l]'); if (!b) return;
+      sensState.l = b.dataset.sensL; renderSensitivity();
+    });
+    document.getElementById('sens-matrix').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-sm-c]'); if (!b) return;
+      sensState.c = Number(b.dataset.smC); sensState.b = Number(b.dataset.smB); renderSensitivity();
+    });
+    renderSensitivity();
+
+    // =========================================================================
+    // TAB 2: PARTIAL-COPY CHALLENGE (HAND FIXTURE)
+    // =========================================================================
+    const handBranches = DATA.hand.branches;
+    const handFastest = handBranches.reduce((best, b) => (b.actual_ttft_ns < best.actual_ttft_ns ? b : best), handBranches[0]);
+    let handSelectedKey = handFastest.key;
+
+    document.getElementById('hand-radios').innerHTML = handBranches.map(b =>
+      `<label class="radio-pill"><input type="radio" name="hand-guess" value="${esc(b.key)}" required><span>${esc(b.label)}</span></label>`
+    ).join('');
+
+    // Render cut pills ONCE so activating a button preserves keyboard focus
+    document.getElementById('hand-cut-pills').innerHTML = handBranches.map(x =>
+      `<button type="button" class="seg-btn" data-hand-cut="${esc(x.key)}" aria-pressed="${x.key === handSelectedKey}">${esc(x.label)}</button>`
+    ).join('');
+
+    function renderHandDetails() {
+      const b = handBranches.find(x => x.key === handSelectedKey) || handFastest;
+      const k = Number(b.cut);
+      const copyMs = 20 * k;
+      const busyMs = 40;
+      const startPrefill = Math.max(busyMs, copyMs);
+      const prefillMs = 10 * (4 - k);
+      const actualMs = Number(b.actual_ttft_ns) / MS;
+      const predMs = Number(b.nominal_ttft_ns) / MS;
+
+      // Update aria-pressed in place (never destroy focused button)
+      for (const btn of document.querySelectorAll('#hand-cut-pills [data-hand-cut]')) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.handCut === b.key));
+      }
+
+      // KPIs
+      document.getElementById('hand-kpis').innerHTML = `
+        <div class="kpi-card kpi-blue">
+          <span class="kpi-label">Serial Forecast TTFT</span>
+          <span class="kpi-val">${fmt(predMs, 3)} ms</span>
+          <span class="kpi-sub">Nominal &amp; aware match (link starts idle). Counts full 41 ms phase, not 40 ms residual.</span>
+        </div>
+        <div class="kpi-card kpi-teal">
+          <span class="kpi-label">Forced Replay Observed</span>
+          <span class="kpi-val">${fmt(actualMs, 3)} ms</span>
+          <span class="kpi-sub">max(40, ${copyMs}) + ${prefillMs} prefill + 10 tail/decode.</span>
+        </div>
+        <div class="kpi-card kpi-amber">
+          <span class="kpi-label">Physical Copy Traffic</span>
+          <span class="kpi-val">${fmtInt(Number(b.new_bytes) / MIB)} MiB new</span>
+          <span class="kpi-sub">${fmtInt(Number(b.joined_bytes) / MIB)} MiB joined · ${fmtInt(b.suffix_tokens)} local suffix tokens.</span>
+        </div>
+        <div class="kpi-card kpi-plum">
+          <span class="kpi-label">Recorded Neighbor (ID 2)</span>
+          <span class="kpi-val">+40.000 ms</span>
+          <span class="kpi-sub">Worker B running phase ends at +40.000 ms (CLI-recorded tick).</span>
+        </div>
+      `;
+
+      // Parallel-Lane SVG (0..100 ms)
+      const L = 148, R = 550, span = 100;
+      const xOf = (t) => L + (t / span) * (R - L);
+      let laneSvg = `<svg class="svg-w-sm" viewBox="0 0 580 178" role="img" aria-label="Parallel execution lanes for cut B/${k}" font-family="system-ui,sans-serif" font-size="12">`;
+      for (let t = 0; t <= 100; t += 20) {
+        const gx = xOf(t);
+        laneSvg += `<line x1="${gx.toFixed(1)}" y1="18" x2="${gx.toFixed(1)}" y2="150" stroke="#e2e8f0" stroke-dasharray="3 3"/>`;
+        laneSvg += `<text x="${gx.toFixed(1)}" y="168" text-anchor="middle" fill="#475569">${t} ms</text>`;
+      }
+      laneSvg += `<text x="6" y="42" fill="#0f172a" font-weight="700">Lane 1: B Compute</text>`;
+      laneSvg += `<rect x="${xOf(0)}" y="26" width="${(xOf(busyMs) - xOf(0)).toFixed(1)}" height="24" rx="4" fill="#fff1e8" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="4 2"/>`;
+      laneSvg += `<text x="${xOf(busyMs / 2).toFixed(1)}" y="42" text-anchor="middle" fill="#9a3412" font-weight="600">B busy (40 ms)</text>`;
+      laneSvg += `<circle cx="${xOf(busyMs).toFixed(1)}" cy="38" r="5" fill="#c2410c" stroke="#ffffff" stroke-width="1.5"/>`;
+
+      laneSvg += `<text x="6" y="84" fill="#0f172a" font-weight="700">Lane 2: Shared Link</text>`;
+      if (copyMs > 0) {
+        laneSvg += `<rect x="${xOf(0)}" y="68" width="${(xOf(copyMs) - xOf(0)).toFixed(1)}" height="24" rx="4" fill="#e6f5f3" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="4 2"/>`;
+        laneSvg += `<text x="${xOf(copyMs / 2).toFixed(1)}" y="84" text-anchor="middle" fill="#115e59" font-weight="600">Copy ${k} blk (${copyMs} ms)</text>`;
+      } else {
+        laneSvg += `<text x="${xOf(2).toFixed(1)}" y="84" fill="#64748b">0 blocks copied (0 ms)</text>`;
+      }
+
+      const bx = xOf(startPrefill);
+      laneSvg += `<line x1="${bx.toFixed(1)}" y1="22" x2="${bx.toFixed(1)}" y2="148" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+
+      laneSvg += `<text x="6" y="128" fill="#0f172a" font-weight="700">Req 3 on B</text>`;
+      if (prefillMs > 0) {
+        laneSvg += `<rect x="${bx.toFixed(1)}" y="112" width="${(xOf(startPrefill + prefillMs) - bx).toFixed(1)}" height="24" rx="4" fill="#e8f0fe" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="4 2"/>`;
+        laneSvg += `<text x="${xOf(startPrefill + prefillMs / 2).toFixed(1)}" y="128" text-anchor="middle" fill="#1e3a8a" font-weight="600">${prefillMs >= 20 ? `Prefill ${prefillMs} ms` : `${prefillMs} ms`}</text>`;
+      }
+      const tx = xOf(startPrefill + prefillMs);
+      laneSvg += `<rect x="${tx.toFixed(1)}" y="112" width="${(xOf(actualMs) - tx).toFixed(1)}" height="24" rx="4" fill="#f1ebfe" stroke="#6d28d9" stroke-width="1.5" stroke-dasharray="4 2"/>`;
+      const fx = xOf(actualMs);
+      laneSvg += `<polygon points="${fx.toFixed(1)},115 ${(fx + 7).toFixed(1)},124 ${fx.toFixed(1)},133 ${(fx - 7).toFixed(1)},124" fill="#0f766e" stroke="#ffffff" stroke-width="1.5"/>`;
+      laneSvg += `<text x="${Math.min(fx + 9, 466).toFixed(1)}" y="148" fill="#0f766e" font-weight="800">Observed ${actualMs} ms</text>`;
+      laneSvg += '</svg>';
+      document.getElementById('hand-lanes-svg').innerHTML = laneSvg;
+
+      // U-Shaped Cut Curve SVG
+      let cSvg = `<svg class="svg-w-sm" viewBox="0 0 540 212" role="img" aria-label="Observed vs forecast TTFT for cuts B/0 to B/4" font-family="system-ui,sans-serif" font-size="12">`;
+      const cL = 52, cR = 510, cTop = 24, cBot = 160;
+      const yOf = (ms) => cBot - ((ms - 55) / 45) * (cBot - cTop);
+      for (const yv of [60, 70, 80, 90, 100]) {
+        const yy = yOf(yv);
+        cSvg += `<line x1="${cL}" y1="${yy.toFixed(1)}" x2="${cR}" y2="${yy.toFixed(1)}" stroke="#e2e8f0"/>`;
+        cSvg += `<text x="${cL - 8}" y="${(yy + 4).toFixed(1)}" text-anchor="end" fill="#475569">${yv}</text>`;
+      }
+      const ptsObs = [];
+      const ptsPred = [];
+      handBranches.forEach((br, idx) => {
+        const cx = cL + 44 + idx * 92;
+        const oy = yOf(Number(br.actual_ttft_ns) / MS);
+        const py = yOf(Number(br.nominal_ttft_ns) / MS);
+        ptsObs.push(`${cx},${oy.toFixed(1)}`);
+        ptsPred.push(`${cx},${py.toFixed(1)}`);
+        const isSel = br.key === b.key;
+        const bw = 42;
+        cSvg += `<g class="hand-bar-hit" data-hand-cut="${esc(br.key)}" style="cursor:pointer">`;
+        cSvg += `<rect x="${cx - 38}" y="${cTop}" width="76" height="${cBot - cTop + 36}" fill="transparent"/>`;
+        cSvg += `<rect x="${cx - bw / 2}" y="${oy.toFixed(1)}" width="${bw}" height="${(cBot - oy).toFixed(1)}" rx="5" fill="${isSel ? '#0f766e' : '#99d6ce'}" stroke="${isSel ? '#0f172a' : 'none'}" stroke-width="2"/>`;
+        cSvg += `<text x="${cx}" y="${(oy - 13).toFixed(1)}" text-anchor="middle" fill="#0f172a" font-weight="800">${Number(br.actual_ttft_ns) / MS} ms</text>`;
+        cSvg += `<text x="${cx}" y="${cBot + 16}" text-anchor="middle" fill="#0f172a" font-weight="${isSel ? '800' : '600'}">B/${Number(br.cut)}</text>`;
+        cSvg += `<text x="${cx}" y="${cBot + 31}" text-anchor="middle" fill="#64748b" font-size="11">${fmtInt(Number(br.new_bytes) / MIB)} MiB</text>`;
+        cSvg += `</g>`;
+      });
+      cSvg += `<polyline points="${ptsPred.join(' ')}" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="4 3" pointer-events="none"/>`;
+      handBranches.forEach((br, idx) => {
+        const cx = cL + 44 + idx * 92;
+        const py = yOf(Number(br.nominal_ttft_ns) / MS);
+        cSvg += `<path d="M${cx} ${(py - 6).toFixed(1)}l6 6-6 6-6-6Z" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5" pointer-events="none"/>`;
+      });
+      cSvg += `<text x="${cL}" y="206" fill="#475569" font-size="11">Teal bars = observed TTFT (ms). Blue diamonds = serial forecast (91/81/71/80/90 ms).</text>`;
+      cSvg += '</svg>';
+      document.getElementById('hand-curve-svg').innerHTML = cSvg;
+    }
+
+    function revealHand(chosenKey, skipped) {
+      handSelectedKey = chosenKey || handFastest.key;
+      const guessBr = handBranches.find(x => x.key === chosenKey);
+      document.getElementById('hand-verdict-line').innerHTML = skipped
+        ? `Exploring all five cuts. Fastest measured cut: <strong>${esc(handFastest.label)} (${Number(handFastest.actual_ttft_ns) / MS} ms)</strong>. Endpoints B/0 and B/4 tie at 90 ms.`
+        : `Your guess: <strong>${esc(guessBr.label)}</strong> (${Number(guessBr.actual_ttft_ns) / MS} ms). Fastest measured: <strong>${esc(handFastest.label)} (${Number(handFastest.actual_ttft_ns) / MS} ms)</strong>. ${guessBr.key === handFastest.key ? 'Exact match!' : 'Two blocks fit completely behind B\'s 40 ms busy phase; a third adds 20 ms of copy wait to save 10 ms of prefill.'}`;
+      document.getElementById('hand-form').hidden = true;
+      document.getElementById('hand-reveal').hidden = false;
+      renderHandDetails();
+      document.getElementById('hand-reveal-heading').focus({ preventScroll: true });
+    }
+
+    document.getElementById('hand-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const checked = document.querySelector('#hand-form input[name="hand-guess"]:checked');
+      if (!checked) return;
+      revealHand(checked.value, false);
+    });
+    document.getElementById('hand-skip-btn').addEventListener('click', () => revealHand(handFastest.key, true));
+    document.getElementById('hand-reset-btn').addEventListener('click', () => {
+      document.getElementById('hand-form').reset();
+      document.getElementById('hand-reveal').hidden = true;
+      document.getElementById('hand-form').hidden = false;
+      const firstRadio = document.querySelector('#hand-form input[type="radio"]');
+      if (firstRadio) firstRadio.focus();
+    });
+    document.getElementById('hand-cut-pills').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-hand-cut]'); if (!btn) return;
+      handSelectedKey = btn.dataset.handCut; renderHandDetails();
+    });
+    document.getElementById('hand-curve-svg').addEventListener('click', (e) => {
+      const g = e.target.closest('[data-hand-cut]'); if (!g) return;
+      handSelectedKey = g.dataset.handCut; renderHandDetails();
+    });
+
+    // =========================================================================
+    // TAB 3: REQUEST 1076 TRACE MICROSCOPE
+    // =========================================================================
+    const traceBranches = DATA.trace_1076.branches;
+    const traceFastest = traceBranches.reduce((best, b) => (b.actual_ttft_ns < best.actual_ttft_ns ? b : best), traceBranches[0]);
+    const traceRef = traceBranches.find(b => b.reference);
+    let traceSelectedKey = traceRef.key;
+
+    document.getElementById('trace-a-blocks').innerHTML =
+      Array.from({ length: 14 }, (_, i) => `<span class="blk ${i < 12 ? 'blk-res' : ''}">${i + 1}</span>`).join('') +
+      '<span class="blk blk-tail">5 tail</span>';
+    document.getElementById('trace-b-blocks').innerHTML =
+      Array.from({ length: 14 }, (_, i) => `<span class="blk blk-res">${i + 1}</span>`).join('') +
+      '<span class="blk blk-tail">5 tail</span>';
+
+    function branchBadgeText(b) {
+      if (!b.in_longest_menu) return '<span class="pill-tag">Budgeted menu only</span>';
+      if (b.reference) return '<span class="pill-tag pill-tag-ref">Nominal reference</span>';
+      return '';
+    }
+
+    document.getElementById('trace-radios').innerHTML = traceBranches.map(b =>
+      `<label class="radio-pill"><input type="radio" name="trace-guess" value="${esc(b.key)}" required><span>${esc(b.label)}</span>${branchBadgeText(b)}</label>`
+    ).join('');
+
+    // Render Request 1076 branch pills ONCE so activating a button preserves keyboard focus
+    document.getElementById('trace-branch-pills').innerHTML = traceBranches.map(x => {
+      const note = !x.in_longest_menu ? ' [Budgeted only]' : x.reference ? ' [Nominal ref]' : x.key === traceFastest.key ? ' [Fastest]' : '';
+      return `<button type="button" class="seg-btn" data-tr-key="${esc(x.key)}" aria-pressed="${x.key === traceSelectedKey}">${esc(x.label + note)}</button>`;
+    }).join('');
+
+    function renderTraceDetails() {
+      const b = traceBranches.find(x => x.key === traceSelectedKey) || traceRef;
+
+      // Update aria-pressed in place (never destroy focused button)
+      for (const btn of document.querySelectorAll('#trace-branch-pills [data-tr-key]')) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.trKey === b.key));
+      }
+
+      // Forecast vs Observed comparison chart across all 4 branches
+      const cL = 205, cR = 670;
+      const xT = (ms) => cL + (ms / 25000) * (cR - cL);
+      let cmpSvg = `<svg class="svg-w-xl" viewBox="0 0 920 205" role="img" aria-label="Forecast vs observed TTFT for all four Request 1076 branches" font-family="system-ui,sans-serif" font-size="13">`;
+      const tx1 = xT(1000);
+      cmpSvg += `<line x1="${tx1.toFixed(1)}" y1="16" x2="${tx1.toFixed(1)}" y2="162" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+      cmpSvg += `<text x="${(tx1 + 4).toFixed(1)}" y="14" fill="#c2410c" font-size="11" font-weight="700">1,000 ms TTFT target</text>`;
+      for (const tick of [0, 5000, 10000, 15000, 20000, 25000]) {
+        const gx = xT(tick);
+        cmpSvg += `<line x1="${gx.toFixed(1)}" y1="22" x2="${gx.toFixed(1)}" y2="162" stroke="#e2e8f0"/>`;
+        cmpSvg += `<text x="${gx.toFixed(1)}" y="178" text-anchor="middle" fill="#475569">${tick / 1000} s</text>`;
+      }
+      traceBranches.forEach((x, idx) => {
+        const y = 40 + idx * 34;
+        const obsMs = Number(x.actual_ttft_ns) / MS;
+        const predMs = Number(x.nominal_ttft_ns) / MS;
+        const isSel = x.key === b.key;
+        cmpSvg += `<g data-tr-key="${esc(x.key)}" style="cursor:pointer">`;
+        cmpSvg += `<rect x="4" y="${y - 14}" width="912" height="28" rx="5" fill="${isSel ? '#e8f0fe' : 'transparent'}"/>`;
+        cmpSvg += `<text x="10" y="${y + 4}" fill="#0f172a" font-weight="${isSel ? '800' : '600'}">${esc(x.label)}${!x.in_longest_menu ? ' *' : ''}</text>`;
+        cmpSvg += `<rect x="${cL}" y="${y - 8}" width="${Math.max(3, xT(obsMs) - cL).toFixed(1)}" height="16" rx="3" fill="#0f766e"/>`;
+        const px = xT(predMs);
+        cmpSvg += `<path d="M${px.toFixed(1)} ${y - 7}l7 7-7 7-7-7Z" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"/>`;
+        cmpSvg += `<text x="688" y="${y + 4}" fill="#0f172a" font-variant-numeric="tabular-nums" font-size="12">Obs ${fmt(obsMs, 1)} ms · Pred ${fmt(predMs, 1)} ms</text>`;
+        cmpSvg += `</g>`;
+      });
+      cmpSvg += `<text x="10" y="198" fill="#475569" font-size="11">Teal bar = observed forced TTFT. Blue diamond = serial forecast (nominal and aware TTFT match). * A/13 is budgeted menu only.</text>`;
+      cmpSvg += '</svg>';
+      document.getElementById('trace-compare-svg').innerHTML = cmpSvg;
+
+      // KPI cards
+      const nb = b.events.filter(e => e.kind === 'neighbor_token').map(e => Number(e.offset_ns));
+      const gap1 = (nb[1] - nb[0]) / MS;
+      const gap2 = (nb[2] - nb[1]) / MS;
+      document.getElementById('trace-kpis').innerHTML = `
+        <div class="kpi-card kpi-blue">
+          <span class="kpi-label">Serial Forecasts (Nom / Aware)</span>
+          <span class="kpi-val">${fmt(Number(b.nominal_ttft_ns) / MS, 1)} ms</span>
+          <span class="kpi-sub">Backlog ${fmt(Number(b.backlog_ns) / MS, 1)} ms · Ready +${fmt(Number(b.nominal_ready_ns) / MS, 0)} / +${fmt(Number(b.aware_ready_ns) / MS, 0)} ms.</span>
+        </div>
+        <div class="kpi-card kpi-teal">
+          <span class="kpi-label">Forced Replay Observed</span>
+          <span class="kpi-val">${fmt(Number(b.actual_ttft_ns) / MS, 3)} ms</span>
+          <span class="kpi-sub">Mean TPOT ${fmt(Number(b.tpot_ns) / MS, 3)} ms · ${esc(b.status)} · misses 1,000 ms TTFT.</span>
+        </div>
+        <div class="kpi-card kpi-amber">
+          <span class="kpi-label">Physical Copy Traffic</span>
+          <span class="kpi-val">${fmtInt(Number(b.new_bytes) / MIB)} MiB new</span>
+          <span class="kpi-sub">${fmtInt(Number(b.joined_bytes) / MIB)} MiB joined · Whole-run drain ${fmtInt(Number(b.run_bytes) / MIB)} MiB.</span>
+        </div>
+        <div class="kpi-card kpi-plum">
+          <span class="kpi-label">Measured Cohort &amp; Neighbor 935</span>
+          <span class="kpi-val">${fmtInt(b.cohort_on_time)} / ${fmtInt(b.cohort_offered)} on time</span>
+          <span class="kpi-sub">${fmtInt(b.gained_ids.length)} gained / ${fmtInt(b.lost_ids.length)} lost · ID 935 gaps: ${fmt(gap1, 3)} &amp; ${fmt(gap2, 3)} ms.</span>
+        </div>
+      `;
+
+      // 1. Decision Zoom (-50 to +100 ms)
+      const zL = 225, zR = 885;
+      const zx = (ms) => zL + ((ms + 50) / 150) * (zR - zL);
+      const evOf = (kind, worker = null) => b.events.filter(e => e.kind === kind && (worker === null || e.worker === worker));
+      const nomReady = evOf('nominal_ready').map(e => Number(e.offset_ns) / MS);
+      const awaReady = evOf('aware_ready').map(e => Number(e.offset_ns) / MS);
+      const recA = evOf('receipt', 'A').map(e => ({ ms: Number(e.offset_ns) / MS, blk: Number(e.blocks) }));
+      const recB = evOf('receipt', 'B').map(e => ({ ms: Number(e.offset_ns) / MS, blk: Number(e.blocks) }));
+      const nbZoom = nb.map(t => t / MS).filter(t => t >= -50 && t <= 100);
+
+      let zSvg = `<svg class="svg-w-xl" viewBox="0 0 920 220" role="img" aria-label="Decision zoom from -50 to +100 ms for ${esc(b.label)}" font-family="system-ui,sans-serif" font-size="12">`;
+      for (const tk of [-50, -25, 0, 25, 50, 75, 100]) {
+        const gx = zx(tk);
+        zSvg += `<line x1="${gx.toFixed(1)}" y1="16" x2="${gx.toFixed(1)}" y2="176" stroke="${tk === 0 ? '#0f172a' : '#e2e8f0'}" stroke-width="${tk === 0 ? '1.6' : '1'}" ${tk === 0 ? 'stroke-dasharray="4 2"' : ''}/>`;
+        zSvg += `<text x="${gx.toFixed(1)}" y="194" text-anchor="middle" fill="${tk === 0 ? '#0f172a' : '#475569'}" font-weight="${tk === 0 ? '700' : '400'}">${tk > 0 ? '+' + tk : tk} ms</text>`;
+      }
+      zSvg += `<text x="${zx(0).toFixed(1)}" y="12" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700">1076 arrives (0 ms)</text>`;
+
+      const zLanes = [
+        { label: 'Forecast ready: Nominal', y: 38 },
+        { label: 'Forecast ready: Aware', y: 68 },
+        { label: 'Observed receipt: A (for 1076)', y: 100 },
+        { label: 'Observed receipt: B (for 1061)', y: 130 },
+        { label: 'Neighbor ID 935 token emits', y: 162 },
+      ];
+      for (const ln of zLanes) {
+        zSvg += `<text x="8" y="${ln.y + 4}" fill="#0f172a" font-weight="600">${esc(ln.label)}</text>`;
+        zSvg += `<line x1="${zL}" y1="${ln.y}" x2="${zR}" y2="${ln.y}" stroke="#cbd5e1"/>`;
+      }
+      nomReady.forEach(t => {
+        const cx = zx(t);
+        zSvg += `<path d="M${cx.toFixed(1)} 30l8 8-8 8-8-8Z" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>`;
+        zSvg += `<text x="${(cx + 12).toFixed(1)}" y="42" fill="#1d4ed8" font-weight="700">+${fmt(t, 1)} ms (forecast)</text>`;
+      });
+      if (!nomReady.length) zSvg += `<text x="${zx(4).toFixed(1)}" y="42" fill="#64748b">No A-bound copy in this branch</text>`;
+
+      awaReady.forEach(t => {
+        const cx = zx(t);
+        zSvg += `<path d="M${cx.toFixed(1)} 60l8 8-8 8-8-8Z" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>`;
+        zSvg += `<text x="${(cx + 12).toFixed(1)}" y="72" fill="#1d4ed8" font-weight="700">+${fmt(t, 1)} ms (forecast)</text>`;
+      });
+      if (!awaReady.length) zSvg += `<text x="${zx(4).toFixed(1)}" y="72" fill="#64748b">No A-bound copy in this branch</text>`;
+
+      recA.forEach(r => {
+        const cx = zx(r.ms);
+        zSvg += `<polygon points="${cx.toFixed(1)},92 ${(cx + 8).toFixed(1)},107 ${(cx - 8).toFixed(1)},107" fill="#0f766e"/>`;
+        zSvg += `<text x="${(cx + 12).toFixed(1)}" y="104" fill="#0f766e" font-weight="700">+${fmt(r.ms, 1)} ms (${fmtInt(r.blk)} blk receipt)</text>`;
+      });
+      if (!recA.length) zSvg += `<text x="${zx(4).toFixed(1)}" y="104" fill="#64748b">None</text>`;
+
+      recB.forEach(r => {
+        const cx = zx(r.ms);
+        zSvg += `<polygon points="${cx.toFixed(1)},122 ${(cx + 8).toFixed(1)},137 ${(cx - 8).toFixed(1)},137" fill="#0f766e"/>`;
+        zSvg += `<text x="${(cx + 12).toFixed(1)}" y="134" fill="#0f766e" font-weight="700">+${fmt(r.ms, 1)} ms (${fmtInt(r.blk)} blk for 1061)</text>`;
+      });
+
+      nbZoom.forEach((t, idx) => {
+        const cx = zx(t);
+        zSvg += `<circle cx="${cx.toFixed(1)}" cy="162" r="5.5" fill="#c2410c" stroke="#ffffff" stroke-width="1.5"/>`;
+        zSvg += `<text x="${cx.toFixed(1)}" y="151" text-anchor="middle" fill="#9a3412" font-size="11" font-weight="700">${t >= 0 ? '+' : ''}${fmt(t, 1)}</text>`;
+        if (idx > 0) {
+          const prevX = zx(nbZoom[idx - 1]);
+          const mid = (prevX + cx) / 2;
+          zSvg += `<text x="${mid.toFixed(1)}" y="176" text-anchor="middle" fill="#64748b" font-size="10.5">&Delta; ${fmt(t - nbZoom[idx - 1], 1)} ms</text>`;
+        }
+      });
+      zSvg += `<text x="8" y="213" fill="#475569" font-size="11">Hollow blue diamond = forecast readiness (not a receipt). Filled teal triangle = observed BlockReceived event. Amber circle = Request 935 token.</text>`;
+      zSvg += '</svg>';
+      document.getElementById('trace-zoom-svg').innerHTML = zSvg;
+
+      // 2. Macro Lifecycle (0 to endSec)
+      const firstMs = Number(b.actual_ttft_ns) / MS;
+      const lastMs = Number(b.events.find(e => e.kind === 'last_token').offset_ns) / MS;
+      const nbPos = nb.map(t => t / MS).filter(t => t >= 0);
+      const maxSec = Math.max(7, Math.ceil(Math.max(lastMs, ...nbPos) / 1000));
+      const mx = (ms) => zL + (ms / (maxSec * 1000)) * (zR - zL);
+
+      let mSvg = `<svg class="svg-w-xl" viewBox="0 0 920 132" role="img" aria-label="Macro lifecycle 0 to ${maxSec} seconds for ${esc(b.label)}" font-family="system-ui,sans-serif" font-size="12">`;
+      for (let s = 0; s <= maxSec; s++) {
+        const gx = mx(s * 1000);
+        mSvg += `<line x1="${gx.toFixed(1)}" y1="16" x2="${gx.toFixed(1)}" y2="96" stroke="#e2e8f0"/>`;
+        mSvg += `<text x="${gx.toFixed(1)}" y="114" text-anchor="middle" fill="#475569">${s} s</text>`;
+      }
+      const targetX = mx(1000);
+      mSvg += `<line x1="${targetX.toFixed(1)}" y1="14" x2="${targetX.toFixed(1)}" y2="96" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+      mSvg += `<text x="${(targetX + 4).toFixed(1)}" y="13" fill="#c2410c" font-size="10.5" font-weight="700">1.0 s TTFT target</text>`;
+      mSvg += `<rect x="${mx(0).toFixed(1)}" y="16" width="${Math.max(3, mx(100) - mx(0)).toFixed(1)}" height="80" fill="#1d4ed8" fill-opacity="0.12"/>`;
+
+      mSvg += `<text x="8" y="42" fill="#0f172a" font-weight="600">Request 1076 tokens</text>`;
+      mSvg += `<line x1="${zL}" y1="38" x2="${zR}" y2="38" stroke="#cbd5e1"/>`;
+      mSvg += `<rect x="${mx(firstMs).toFixed(1)}" y="31" width="${Math.max(6, mx(lastMs) - mx(firstMs)).toFixed(1)}" height="14" rx="3" fill="#0f766e"/>`;
+      mSvg += `<text x="${Math.min(mx(lastMs) + 8, 760).toFixed(1)}" y="42" fill="#0f766e" font-weight="700">First +${fmt(firstMs / 1000, 3)} s · Last +${fmt(lastMs / 1000, 3)} s</text>`;
+
+      mSvg += `<text x="8" y="80" fill="#0f172a" font-weight="600">Neighbor 935 stream (${nbPos.length} tok)</text>`;
+      mSvg += `<line x1="${zL}" y1="76" x2="${zR}" y2="76" stroke="#cbd5e1"/>`;
+      nbPos.forEach(t => {
+        const gx = mx(t);
+        mSvg += `<line x1="${gx.toFixed(1)}" y1="69" x2="${gx.toFixed(1)}" y2="83" stroke="#c2410c" stroke-width="1.8"/>`;
+      });
+      mSvg += '</svg>';
+      document.getElementById('trace-macro-svg').innerHTML = mSvg;
+    }
+
+    function revealTrace(chosenKey, skipped) {
+      traceSelectedKey = chosenKey || traceRef.key;
+      const guessBr = traceBranches.find(x => x.key === chosenKey);
+      document.getElementById('trace-verdict-line').innerHTML = skipped
+        ? `Exploring all 4 branches (showing Nominal Reference ${esc(traceRef.label)}). Fastest forced branch: <strong>${esc(traceFastest.label)} (${fmt(Number(traceFastest.actual_ttft_ns) / MS, 3)} ms)</strong>.`
+        : `Your guess: <strong>${esc(guessBr.label)}</strong> (${fmt(Number(guessBr.actual_ttft_ns) / MS, 3)} ms). Fastest measured: <strong>${esc(traceFastest.label)} (${fmt(Number(traceFastest.actual_ttft_ns) / MS, 3)} ms)</strong>. Nominal chose <code>A/14</code> (${fmt(Number(traceRef.actual_ttft_ns) / MS, 3)} ms).`;
+      document.getElementById('trace-form').hidden = true;
+      document.getElementById('trace-reveal').hidden = false;
+      renderTraceDetails();
+      document.getElementById('trace-reveal-heading').focus({ preventScroll: true });
+    }
+
+    document.getElementById('trace-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const checked = document.querySelector('#trace-form input[name="trace-guess"]:checked');
+      if (!checked) return;
+      revealTrace(checked.value, false);
+    });
+    document.getElementById('trace-skip-btn').addEventListener('click', () => revealTrace(traceRef.key, true));
+    document.getElementById('trace-reset-btn').addEventListener('click', () => {
+      document.getElementById('trace-form').reset();
+      document.getElementById('trace-reveal').hidden = true;
+      document.getElementById('trace-form').hidden = false;
+      const firstRadio = document.querySelector('#trace-form input[type="radio"]');
+      if (firstRadio) firstRadio.focus();
+    });
+    document.getElementById('trace-branch-pills').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-tr-key]'); if (!btn) return;
+      traceSelectedKey = btn.dataset.trKey; renderTraceDetails();
+    });
+    document.getElementById('trace-compare-svg').addEventListener('click', (e) => {
+      const g = e.target.closest('[data-tr-key]'); if (!g) return;
+      traceSelectedKey = g.dataset.trKey; renderTraceDetails();
+    });
+
+    // =========================================================================
+    // TAB 4: MOONCAKE TRACE FINDINGS
+    // =========================================================================
+    const traceViewState = { filter: 'both', replProto: 'continuous' };
+    const traceLabel = { conversation: 'Conversation', toolagent: 'Tool/agent' };
+    const trName = (tr) => traceLabel[tr] || String(tr);
+
+    function visibleTraces() {
+      return traceViewState.filter === 'both' ? ['conversation', 'toolagent'] : [traceViewState.filter];
+    }
+
+    function renderTraceTab() {
+      const traces = visibleTraces();
+
+      // 4A. Primary Goodput Curves (side by side or single)
+      const gCont = document.getElementById('primary-goodput-container');
+      gCont.className = traces.length === 2 ? 'grid-2' : '';
+      gCont.innerHTML = traces.map(tr => {
+        const pts = DATA.primary.pooled.filter(r => r.trace === tr);
+        const maxX = Math.max(...pts.map(r => Number(r.offered_per_s)));
+        const maxY = Math.max(...pts.map(r => Number(r.goodput_per_s)), 0.5) * 1.15;
+        const W = 520, H = 225, L = 54, R = 496, T = 26, B = 182;
+        const sx = (v) => L + (v / maxX) * (R - L);
+        const sy = (v) => B - (v / maxY) * (B - T);
+        const styles = [
+          { p: 'shortest', name: 'Shortest', color: '#64748b', dash: '4 3', w: 2 },
+          { p: 'local', name: 'Local', color: '#c2410c', dash: '', w: 2.2 },
+          { p: 'nominal', name: 'Nominal', color: '#1d4ed8', dash: '', w: 3.2 },
+          { p: 'aware', name: 'Aware (= Nominal)', color: '#0f766e', dash: '6 4', w: 2.2 },
+        ];
+        let svg = `<svg class="svg-w-sm" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(trName(tr))} primary goodput sweep" font-family="system-ui,sans-serif" font-size="11.5">`;
+        for (let i = 0; i <= 4; i++) {
+          const yv = (maxY * i) / 4;
+          const yy = sy(yv);
+          svg += `<line x1="${L}" y1="${yy.toFixed(1)}" x2="${R}" y2="${yy.toFixed(1)}" stroke="#e2e8f0"/>`;
+          svg += `<text x="${L - 7}" y="${(yy + 4).toFixed(1)}" text-anchor="end" fill="#475569">${yv.toFixed(2)}</text>`;
+        }
+        const loads = [0.5, 1, 2, 4];
+        loads.forEach(ld => {
+          const row = pts.find(r => Number(r.load) === ld && r.policy === 'nominal');
+          const gx = sx(Number(row.offered_per_s));
+          svg += `<line x1="${gx.toFixed(1)}" y1="${T}" x2="${gx.toFixed(1)}" y2="${B}" stroke="#f1f5f9"/>`;
+          svg += `<text x="${gx.toFixed(1)}" y="${B + 15}" text-anchor="middle" fill="#475569">${Number(row.offered_per_s).toFixed(2)} (${ld}x)</text>`;
+        });
+        styles.forEach(st => {
+          const series = loads.map(ld => pts.find(r => Number(r.load) === ld && r.policy === st.p));
+          const d = series.map(r => `${sx(Number(r.offered_per_s)).toFixed(1)},${sy(Number(r.goodput_per_s)).toFixed(1)}`).join(' ');
+          svg += `<polyline points="${d}" fill="none" stroke="${st.color}" stroke-width="${st.w}" ${st.dash ? `stroke-dasharray="${st.dash}"` : ''}/>`;
+          series.forEach(r => {
+            svg += `<circle cx="${sx(Number(r.offered_per_s)).toFixed(1)}" cy="${sy(Number(r.goodput_per_s)).toFixed(1)}" r="3.5" fill="${st.color}"><title>${esc(st.name)} at ${Number(r.load)}x: ${Number(r.goodput_per_s).toFixed(4)} req/s</title></circle>`;
+          });
+        });
+        svg += `<text x="${(L + R) / 2}" y="${H - 6}" text-anchor="middle" fill="#475569">Offered arrival rate (req/s, scaled window seconds)</text>`;
+        svg += `<text x="14" y="${(T + B) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(T + B) / 2})" fill="#475569">On-time req/s</text>`;
+        svg += '</svg>';
+        const cLoad = DATA.primary.contested_by_load[tr];
+        const c1 = cLoad.find(x => Number(x.load) === 1);
+        return `<div class="cache-box">
+          <h3 style="margin-top:0">${esc(trName(tr))}: Primary Load Sweep (${fmtInt(c1.offered)} offered / 180 s at 1x)</h3>
+          <div class="legend" style="font-size:0.76rem;margin:4px 0">
+            <span class="legend-item"><span class="swatch" style="background:#64748b"></span> Shortest</span>
+            <span class="legend-item"><span class="swatch" style="background:#c2410c"></span> Local</span>
+            <span class="legend-item"><span class="swatch" style="background:#1d4ed8"></span> Nominal</span>
+            <span class="legend-item"><span class="swatch" style="background:#0f766e"></span> Aware (exact overlap)</span>
+          </div>
+          <div class="chart-wrap">${svg}</div>
+          <div class="note">1x contested opportunity on nominal views: <strong>${fmtInt(c1.contested)} / ${fmtInt(c1.offered)}</strong>. At 4x, all policies score 0 on-time.</div>
+        </div>`;
+      }).join('');
+
+      // 4A. 1x Boundary Controls
+      const ctrlCont = document.getElementById('primary-controls-container');
+      ctrlCont.className = traces.length === 2 ? 'grid-2' : '';
+      ctrlCont.innerHTML = traces.map(tr => {
+        const rows = DATA.primary.controls[tr];
+        const offered = Number(rows[0].offered);
+        let svg = `<svg class="svg-w-sm" viewBox="0 0 500 138" role="img" aria-label="${esc(trName(tr))} 1x boundary controls" font-family="system-ui,sans-serif" font-size="12">`;
+        rows.forEach((r, i) => {
+          const y = 12 + i * 31;
+          const w = (Number(r.on_time_nominal) / offered) * 230;
+          const col = r.control === 'reference' ? '#1d4ed8' : r.control === 'ample' ? '#0f766e' : '#c2410c';
+          svg += `<text x="0" y="${y + 16}" fill="#0f172a" font-weight="600">${esc(r.label)}</text>`;
+          svg += `<rect x="172" y="${y + 3}" width="230" height="18" rx="3" fill="#e2e8f0"/>`;
+          svg += `<rect x="172" y="${y + 3}" width="${w.toFixed(1)}" height="18" rx="3" fill="${col}"/>`;
+          svg += `<text x="410" y="${y + 16}" fill="#0f172a" font-weight="700" font-variant-numeric="tabular-nums">${fmtInt(r.on_time_nominal)}/${fmtInt(offered)}</text>`;
+        });
+        svg += '</svg>';
+        return `<div class="cache-box">
+          <h3 style="margin-top:0">${esc(trName(tr))}: 1x Boundary Controls (${fmtInt(offered)} offered, 180 s)</h3>
+          <div class="chart-wrap">${svg}</div>
+          <div class="note">Nominal and aware produced identical ledgers under every condition.</div>
+        </div>`;
+      }).join('');
+
+      // 4A. Qualification Bars
+      const qRows = [];
+      for (const tr of traces) {
+        const q = DATA.primary.qualification[tr];
+        qRows.push({ label: `${trName(tr)}: Requests retained`, pct: Number(q.request_retention_pct), detail: `${fmtInt(q.qualified_requests)} / ${fmtInt(q.total_requests)} (${Number(q.request_retention_pct).toFixed(2)}%)`, color: '#1d4ed8' });
+        qRows.push({ label: `${trName(tr)}: Reusable prefix tokens retained`, pct: Number(q.reusable_retention_pct), detail: `${fmtInt(q.reusable_tokens_qualified)} / ${fmtInt(q.reusable_tokens_all)} (${Number(q.reusable_retention_pct).toFixed(2)}%)`, color: tr === 'conversation' ? '#c2410c' : '#0f766e' });
+      }
+      const qH = 16 + qRows.length * 28;
+      let qSvg = `<svg class="svg-w-lg" viewBox="0 0 880 ${qH}" role="img" aria-label="A100 qualification retention bars" font-family="system-ui,sans-serif" font-size="12.5">`;
+      qRows.forEach((r, i) => {
+        const y = 8 + i * 28;
+        qSvg += `<text x="0" y="${y + 16}" fill="#0f172a" font-weight="600">${esc(r.label)}</text>`;
+        qSvg += `<rect x="285" y="${y + 4}" width="320" height="16" rx="3" fill="#e2e8f0"/>`;
+        qSvg += `<rect x="285" y="${y + 4}" width="${(r.pct * 3.2).toFixed(1)}" height="16" rx="3" fill="${r.color}"/>`;
+        qSvg += `<text x="615" y="${y + 16}" fill="#0f172a" font-weight="700" font-variant-numeric="tabular-nums">${esc(r.detail)}</text>`;
+      });
+      qSvg += '</svg>';
+      document.getElementById('qualification-bars').innerHTML = qSvg;
+
+      // 4B. Held-out Replication Contention Funnel
+      const proto = traceViewState.replProto;
+      const fCont = document.getElementById('repl-funnel-container');
+      fCont.className = traces.length === 2 ? 'grid-2' : '';
+      fCont.innerHTML = traces.map(tr => {
+        const row = DATA.replication.pooled.find(r => r.trace === tr && r.protocol === proto);
+        const hist = DATA.replication.history.find(r => r.trace === tr);
+        const f = row.funnel;
+        const stages = [
+          { name: '1. Offered qualified arrivals', count: Number(f.offered), pct: 100.0, color: '#64748b' },
+          { name: '2. Feasible remote plan', count: Number(f.remote_plan), pct: Number(f.remote_plan_pct), color: '#1d4ed8' },
+          { name: '3. Independent link overlap', count: Number(f.contested), pct: Number(f.contested_pct), color: '#c2410c' },
+          { name: '4. TTFT forecast exposed', count: Number(f.exposed), pct: 0.0, color: '#6d28d9' },
+          { name: '5. Shadow winner changed', count: Number(f.flip), pct: 0.0, color: '#0f766e' },
+        ];
+        let svg = `<svg class="svg-w-sm" viewBox="0 0 510 162" role="img" aria-label="${esc(trName(tr))} ${esc(proto)} contention funnel" font-family="system-ui,sans-serif" font-size="12">`;
+        stages.forEach((st, i) => {
+          const y = 10 + i * 30;
+          const w = st.count === 0 ? 0 : Math.max(4, (st.count / Number(f.offered)) * 200);
+          svg += `<text x="0" y="${y + 16}" fill="#0f172a" font-weight="600">${esc(st.name)}</text>`;
+          svg += `<rect x="195" y="${y + 4}" width="200" height="16" rx="3" fill="#e2e8f0"/>`;
+          if (w > 0) svg += `<rect x="195" y="${y + 4}" width="${w.toFixed(1)}" height="16" rx="3" fill="${st.color}"/>`;
+          svg += `<text x="403" y="${y + 16}" fill="#0f172a" font-weight="700" font-variant-numeric="tabular-nums">${fmtInt(st.count)} (${st.pct.toFixed(2)}%)</text>`;
+        });
+        svg += '</svg>';
+        return `<div class="cache-box">
+          <h3 style="margin-top:0">${esc(trName(tr))} (${esc(proto)}) · ${fmtInt(row.nominal_on_time)} / ${fmtInt(row.offered)} on time (${Number(row.nominal_goodput_rps).toFixed(4)} req/s)</h3>
+          <div class="chart-wrap">${svg}</div>
+          <div class="note">Continuous vs. reset at matched IDs: +${fmtInt(hist.continuous_minus_reset_gained)} gained / -${fmtInt(hist.continuous_minus_reset_lost)} lost (net ${Number(hist.net) >= 0 ? '+' : ''}${fmtInt(hist.net)}, ${fmtSigned(hist.delta_goodput_rps, 4)} req/s). ${proto === 'continuous' && Number(hist.incomplete_continuous) > 0 ? `${fmtInt(hist.incomplete_continuous)} incomplete (${fmtInt(hist.without_token_continuous)} without first token).` : 'All measured responses completed.'}</div>
+        </div>`;
+      }).join('');
+
+      // 4B. 104 paired blocks strip plot
+      const seriesList = [];
+      for (const tr of traces) {
+        for (const pr of ['reset', 'continuous']) seriesList.push({ tr, pr });
+      }
+      const bH = 38 + seriesList.length * 46;
+      let bSvg = `<svg class="svg-w-lg" viewBox="0 0 880 ${bH}" role="img" aria-label="Held-out 26-block paired deltas" font-family="system-ui,sans-serif" font-size="11.5">`;
+      const bL = 168, bStep = 26.5;
+      seriesList.forEach((s, idx) => {
+        const cy = 32 + idx * 46;
+        bSvg += `<text x="6" y="${cy + 4}" fill="#0f172a" font-weight="700">${esc(trName(s.tr))} (${esc(s.pr)})</text>`;
+        bSvg += `<line x1="${bL - 8}" y1="${cy - 12}" x2="${bL + 25 * bStep + 10}" y2="${cy - 12}" stroke="#e2e8f0" stroke-dasharray="3 3"/>`;
+        bSvg += `<line x1="${bL - 8}" y1="${cy}" x2="${bL + 25 * bStep + 10}" y2="${cy}" stroke="#94a3b8"/>`;
+        bSvg += `<line x1="${bL - 8}" y1="${cy + 12}" x2="${bL + 25 * bStep + 10}" y2="${cy + 12}" stroke="#e2e8f0" stroke-dasharray="3 3"/>`;
+        if (idx === 0) {
+          bSvg += `<text x="${bL + 25 * bStep + 14}" y="${cy - 8}" fill="#64748b" font-size="10">+0.1/s</text>`;
+          bSvg += `<text x="${bL + 25 * bStep + 14}" y="${cy + 4}" fill="#0f172a" font-size="10">0</text>`;
+          bSvg += `<text x="${bL + 25 * bStep + 14}" y="${cy + 16}" fill="#64748b" font-size="10">-0.1/s</text>`;
+        }
+        const blks = DATA.replication.blocks.filter(r => r.trace === s.tr && r.protocol === s.pr);
+        blks.forEach((blk, j) => {
+          const cx = bL + j * bStep;
+          bSvg += `<circle cx="${cx.toFixed(1)}" cy="${cy}" r="4" fill="#334155"><title>${esc(trName(s.tr))} ${esc(s.pr)} block ${fmtInt(blk.block)}: ${Number(blk.delta_goodput_rps).toFixed(3)} req/s (${fmtInt(blk.nominal_on_time)}/${fmtInt(blk.offered)} on time)</title></circle>`;
+        });
+      });
+      for (const n of [1, 5, 10, 15, 20, 26]) {
+        const cx = bL + (n - 1) * bStep;
+        bSvg += `<text x="${cx.toFixed(1)}" y="${bH - 6}" text-anchor="middle" fill="#475569">Blk ${n}</text>`;
+      }
+      bSvg += '</svg>';
+      document.getElementById('repl-blocks-svg').innerHTML = bSvg;
+
+      // 4C. Continuous Matrix 12 Single-Factor Contrasts Dot Plot
+      const pairs = DATA.trace_matrix.pooled_pairs;
+      const labels12 = pairs.filter(r => r.trace === 'conversation').map(r => ({ factor: r.factor, held_fixed: r.held_fixed, is_primary: r.is_primary }));
+      const mL = 290, mR = 840;
+      const mx = (v) => mL + ((v + 0.008) / 0.118) * (mR - mL);
+      let mSvg = `<svg class="svg-w-xl" viewBox="0 0 880 398" role="img" aria-label="12 single-factor paired goodput contrasts" font-family="system-ui,sans-serif" font-size="12">`;
+      for (const tk of [0, 0.025, 0.05, 0.075, 0.1]) {
+        const gx = mx(tk);
+        const isThresh = tk === 0.1;
+        mSvg += `<line x1="${gx.toFixed(1)}" y1="22" x2="${gx.toFixed(1)}" y2="352" stroke="${isThresh ? '#c2410c' : tk === 0 ? '#64748b' : '#e2e8f0'}" stroke-width="${isThresh ? '1.8' : '1'}" ${isThresh ? 'stroke-dasharray="5 3"' : ''}/>`;
+        mSvg += `<text x="${gx.toFixed(1)}" y="368" text-anchor="middle" fill="${isThresh ? '#c2410c' : '#475569'}" font-weight="${isThresh ? '700' : '500'}">${tk === 0 ? '0' : '+' + tk.toFixed(3)}</text>`;
+      }
+      mSvg += `<text x="${mx(0.1).toFixed(1)}" y="14" text-anchor="end" fill="#c2410c" font-size="11" font-weight="700">Registered +0.1 req/s threshold</text>`;
+      labels12.forEach((lbl, idx) => {
+        const y = 38 + idx * 27;
+        if (lbl.is_primary) mSvg += `<rect x="4" y="${y - 12}" width="872" height="24" rx="4" fill="#e6f5f3"/>`;
+        mSvg += `<text x="10" y="${y + 4}" fill="#0f172a" font-weight="${lbl.is_primary ? '800' : '600'}">${esc(lbl.factor)} | ${esc(lbl.held_fixed)}${lbl.is_primary ? ' (primary)' : ''}</text>`;
+        mSvg += `<line x1="${mL}" y1="${y}" x2="${mR}" y2="${y}" stroke="#f1f5f9"/>`;
+        for (const tr of traces) {
+          const p = pairs.find(r => r.trace === tr && r.factor === lbl.factor && r.held_fixed === lbl.held_fixed);
+          const cx = mx(Number(p.delta_goodput_rps));
+          const dy = traces.length === 2 ? (tr === 'conversation' ? -4 : 4) : 0;
+          const col = tr === 'conversation' ? '#1d4ed8' : '#c2410c';
+          mSvg += `<circle cx="${cx.toFixed(1)}" cy="${(y + dy).toFixed(1)}" r="5" fill="${col}" stroke="#ffffff" stroke-width="1.2"><title>${esc(trName(tr))} ${esc(lbl.factor)} (${esc(lbl.held_fixed)}): ${fmtSigned(p.delta_goodput_rps, 5)} req/s (${fmtInt(p.gained)} gained / ${fmtInt(p.lost)} lost, ${fmtSigned(p.delta_receipt_gib, 3)} GiB)</title></circle>`;
+        }
+      });
+      mSvg += `<text x="10" y="390" fill="#475569" font-size="11">Blue dot = Conversation (2,920 offered / 1,560 s). Amber dot = Tool/agent (8,238 offered / 1,560 s). Expand below for exact counts and GiB.</text>`;
+      mSvg += '</svg>';
+      document.getElementById('matrix-contrasts-svg').innerHTML = mSvg;
+
+      // Matrix 4-row table (nominal == aware)
+      const cells4 = [['longest', 'serial'], ['budgeted', 'serial'], ['longest', 'scheduler-aware'], ['budgeted', 'scheduler-aware']];
+      let tHtml = `<table class="data-table"><thead><tr><th>Menu / Compute (Nom = Aware)</th>`;
+      if (traces.includes('conversation')) tHtml += `<th class="num">Conv On-Time</th><th class="num">Conv Int.</th><th class="num">Conv GiB (C/W)</th>`;
+      if (traces.includes('toolagent')) tHtml += `<th class="num">Tool On-Time</th><th class="num">Tool Int.</th><th class="num">Tool GiB (C/W)</th>`;
+      tHtml += `</tr></thead><tbody>`;
+      for (const [menu, comp] of cells4) {
+        const cConv = DATA.trace_matrix.pooled_cells.find(r => r.trace === 'conversation' && r.menu === menu && r.compute === comp && r.link === 'aware');
+        const cTool = DATA.trace_matrix.pooled_cells.find(r => r.trace === 'toolagent' && r.menu === menu && r.compute === comp && r.link === 'aware');
+        const hi = menu === 'budgeted' && comp === 'scheduler-aware';
+        tHtml += `<tr class="${hi ? 'row-hi' : ''}"><td><strong>${esc(menu)}</strong> / ${esc(comp)}</td>`;
+        if (traces.includes('conversation')) {
+          tHtml += `<td class="num">${fmtInt(cConv.on_time)} / 2,920</td><td class="num">${fmtInt(cConv.interior)}/${fmtInt(cConv.eligible)}</td><td class="num">${Number(cConv.cohort_receipt_gib).toFixed(2)} / ${Number(cConv.whole_receipt_gib).toFixed(2)}</td>`;
+        }
+        if (traces.includes('toolagent')) {
+          tHtml += `<td class="num">${fmtInt(cTool.on_time)} / 8,238</td><td class="num">${fmtInt(cTool.interior)}/${fmtInt(cTool.eligible)}</td><td class="num">${Number(cTool.cohort_receipt_gib).toFixed(2)} / ${Number(cTool.whole_receipt_gib).toFixed(2)}</td>`;
+        }
+        tHtml += `</tr>`;
+      }
+      tHtml += `</tbody></table>`;
+      document.getElementById('matrix-cells-table').innerHTML = tHtml;
+
+      // Detailed 12-contrast table
+      let pTbl = `<table class="data-table"><thead><tr><th>Factor</th><th>Held Fixed</th>`;
+      for (const tr of traces) pTbl += `<th class="num">${esc(trName(tr))} &Delta;req/s (G/L)</th><th class="num">${esc(trName(tr))} &Delta;GiB</th>`;
+      pTbl += `</tr></thead><tbody>`;
+      for (const lbl of labels12) {
+        pTbl += `<tr class="${lbl.is_primary ? 'row-hi' : ''}"><td><strong>${esc(lbl.factor)}</strong></td><td>${esc(lbl.held_fixed)}</td>`;
+        for (const tr of traces) {
+          const p = pairs.find(r => r.trace === tr && r.factor === lbl.factor && r.held_fixed === lbl.held_fixed);
+          pTbl += `<td class="num">${fmtSigned(p.delta_goodput_rps, 5)} (${fmtInt(p.gained)}/${fmtInt(p.lost)})</td><td class="num">${fmtSigned(p.delta_receipt_gib, 3)}</td>`;
+        }
+        pTbl += `</tr>`;
+      }
+      pTbl += `</tbody></table>`;
+      document.getElementById('matrix-pairs-table').innerHTML = pTbl;
+
+      // Same-Action Calibration SVG
+      const calRows = [];
+      for (const tr of traces) {
+        const shortT = tr === 'conversation' ? 'Conv' : 'Tool';
+        const ser = DATA.trace_matrix.calibration.find(r => r.trace === tr && r.model === 'serial');
+        const sch = DATA.trace_matrix.calibration.find(r => r.trace === tr && r.model === 'scheduler');
+        calRows.push({ label: `${shortT}: Serial median abs`, val: Number(ser.median_abs_error_ms), col: '#c2410c', p95: Number(ser.p95_abs_error_ms), miss: Number(ser.without_first_token) });
+        calRows.push({ label: `${shortT}: Sched-aware median abs`, val: Number(sch.median_abs_error_ms), col: '#0f766e', p95: Number(sch.p95_abs_error_ms), miss: Number(sch.without_first_token) });
+      }
+      const maxCal = Math.max(...calRows.map(r => r.val), 1000);
+      let calSvg = `<svg class="svg-w-sm" viewBox="0 0 540 ${26 + calRows.length * 42}" role="img" aria-label="Same-action TTFT calibration error comparison" font-family="system-ui,sans-serif" font-size="11.5">`;
+      calRows.forEach((r, i) => {
+        const y = 10 + i * 42;
+        const w = Math.max(4, (r.val / maxCal) * 205);
+        calSvg += `<text x="0" y="${y + 13}" fill="#0f172a" font-weight="700">${esc(r.label)}</text>`;
+        calSvg += `<text x="0" y="${y + 27}" fill="#64748b" font-size="10.5">p95 abs: ${fmt(r.p95, 1)} ms${r.miss ? ` · ${fmtInt(r.miss)} absent` : ''}</text>`;
+        calSvg += `<rect x="218" y="${y + 4}" width="${w.toFixed(1)}" height="18" rx="3" fill="${r.col}"/>`;
+        calSvg += `<text x="${(226 + w).toFixed(1)}" y="${y + 17}" fill="#0f172a" font-weight="800" font-variant-numeric="tabular-nums">${fmt(r.val, 1)} ms</text>`;
+      });
+      calSvg += '</svg>';
+      document.getElementById('calibration-svg').innerHTML = calSvg;
+
+      // Laptop Scoring Cost Microbenchmark (attributed snapshot)
+      const sc = DATA.scoring;
+      document.getElementById('scoring-meta').textContent = `${sc.host}; ${sc.affinity}. Snapshot from ${sc.source_doc}.`;
+      const keyPolicies = [
+        'Longest / serial / aware',
+        'Budgeted / serial / aware',
+        'Longest / scheduler-aware / aware',
+        'Budgeted / scheduler-aware / aware',
+      ];
+      const scRows = [];
+      for (const tr of traces) {
+        for (const kp of keyPolicies) {
+          const row = sc[tr].rows.find(r => r.policy === kp);
+          scRows.push({ tr, ...row });
+        }
+      }
+      const maxUs = Math.max(...scRows.map(r => Number(r.p95_us)), 20);
+      let scSvg = `<svg class="svg-w-md" viewBox="0 0 568 ${22 + scRows.length * 28}" role="img" aria-label="Wall-clock laptop scoring latency in microseconds" font-family="system-ui,sans-serif" font-size="11">`;
+      scRows.forEach((r, i) => {
+        const y = 8 + i * 28;
+        const wMed = Math.max(3, (Number(r.median_us) / maxUs) * 165);
+        const wP95 = Math.max(3, (Number(r.p95_us) / maxUs) * 165);
+        const shortName = `${r.tr === 'conversation' ? 'Conv' : 'Tool'}: ${String(r.policy).replace(' / aware', '').replace('scheduler-aware', 'sched')}`;
+        scSvg += `<text x="0" y="${y + 15}" fill="#0f172a" font-weight="600">${esc(shortName)}</text>`;
+        scSvg += `<rect x="174" y="${y + 3}" width="${wP95.toFixed(1)}" height="15" rx="3" fill="${r.group === 'scheduler' ? '#cab6f7' : '#cbd5e1'}"/>`;
+        scSvg += `<rect x="174" y="${y + 3}" width="${wMed.toFixed(1)}" height="15" rx="3" fill="${r.group === 'scheduler' ? '#6d28d9' : '#1d4ed8'}"/>`;
+        scSvg += `<text x="348" y="${y + 15}" fill="#0f172a" font-variant-numeric="tabular-nums">${Number(r.median_us).toFixed(2)} / ${Number(r.p95_us).toFixed(2)} &micro;s${Number(r.fallbacks) ? ` (${fmtInt(r.fallbacks)} fb)` : ''}</text>`;
+      });
+      scSvg += `<text x="0" y="${18 + scRows.length * 28}" fill="#475569" font-size="10">Dark bar = median &micro;s; Light bar = p95 &micro;s. Tool/agent budgeted/sched has 2 fallbacks (0.024%).</text>`;
+      scSvg += '</svg>';
+      document.getElementById('scoring-svg').innerHTML = scSvg;
+
+      let scTbl = `<table class="data-table"><thead><tr><th>Trace · Policy</th><th class="num">Med / p95 (&micro;s)</th><th class="num">Cands (Mean/Max)</th><th class="num">Phases (Mean/Max)</th><th class="num">FB</th></tr></thead><tbody>`;
+      for (const tr of traces) {
+        for (const r of sc[tr].rows) {
+          scTbl += `<tr class="${Number(r.fallbacks) ? 'row-sel' : ''}"><td>${tr === 'conversation' ? 'Conv' : 'Tool'}: ${esc(r.policy)}</td><td class="num">${Number(r.median_us).toFixed(3)} / ${Number(r.p95_us).toFixed(3)}</td><td class="num">${Number(r.cand_mean).toFixed(2)} / ${fmtInt(r.cand_max)}</td><td class="num">${Number(r.phases_mean).toFixed(1)} / ${fmtInt(r.phases_max)}</td><td class="num">${fmtInt(r.fallbacks)}</td></tr>`;
+        }
+      }
+      scTbl += `</tbody></table>`;
+      document.getElementById('scoring-table').innerHTML = scTbl;
+
+      // 4D. Registered Placement Regret Table
+      const regRows = DATA.placement_regret.filter(r => traces.includes(r.trace));
+      document.getElementById('regret-table').innerHTML = `
+        <table class="data-table">
+          <thead><tr>
+            <th>Trace · Block</th><th class="num">Req ID (Offered)</th><th>Nom. Worker</th>
+            <th class="num">Forced A TTFT</th><th class="num">Forced B TTFT</th>
+            <th class="num">Nominal Regret</th><th class="num">Other Measured Net (G/L)</th>
+          </tr></thead>
+          <tbody>
+            ${regRows.map(r => {
+              const aBest = Number(r.forced_a_ttft_ms) < Number(r.forced_b_ttft_ms);
+              const otherNet = Number(r.other_net);
+              const netCls = otherNet < 0 ? 'color:var(--amber);font-weight:700' : otherNet > 0 ? 'color:var(--teal);font-weight:700' : '';
+              return `<tr class="${Number(r.nominal_regret_ms) > 0 ? 'row-sel' : ''}">
+                <td><strong>${esc(trName(r.trace))}</strong> · Block ${fmtInt(r.reset_block)}</td>
+                <td class="num">${fmtInt(r.request_id)} (${fmtInt(r.measured_offered)})</td>
+                <td>Worker ${esc(r.nominal_worker)} (${fmtInt(r.local_prefix_blocks_a_b[0])}/${fmtInt(r.local_prefix_blocks_a_b[1])} local blk)</td>
+                <td class="num">${aBest ? '<strong>' : ''}${fmt(r.forced_a_ttft_ms, 3)} ms${aBest ? '</strong>' : ''}</td>
+                <td class="num">${!aBest ? '<strong>' : ''}${fmt(r.forced_b_ttft_ms, 3)} ms${!aBest ? '</strong>' : ''}</td>
+                <td class="num">${Number(r.nominal_regret_ms) > 0 ? `<strong>${fmt(r.nominal_regret_ms, 3)} ms</strong>` : '0 ms'}</td>
+                <td class="num" style="${netCls}">${otherNet > 0 ? '+' : ''}${fmtInt(otherNet)} (${fmtInt(r.other_gained)} / ${fmtInt(r.other_lost)})</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    document.getElementById('trace-filter-group').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-trace-filter]'); if (!btn) return;
+      traceViewState.filter = btn.dataset.traceFilter;
+      for (const b of document.querySelectorAll('#trace-filter-group .seg-btn')) b.setAttribute('aria-pressed', String(b === btn));
+      renderTraceTab();
+    });
+    document.getElementById('repl-protocol-group').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-repl-proto]'); if (!btn) return;
+      traceViewState.replProto = btn.dataset.replProto;
+      for (const b of document.querySelectorAll('#repl-protocol-group .seg-btn')) b.setAttribute('aria-pressed', String(b === btn));
+      renderTraceTab();
+    });
+    renderTraceTab();
+
+    // =========================================================================
+    // TAB 5: A100 OVERLAP & SOURCE-QUEUE CROSSOVER
+    // =========================================================================
+    const ovState = {
+      sub: 'source',
+      levelFilter: 'all',
+      renderedLevelsKey: '',
+      selectedCellIdx: DATA.overlap_source.cells.findIndex(c => c.source_level === 'four_fifths' && c.busy_prompt_tokens === 4096 && c.rate_gib_s === 0.375),
+      showForecast: true,
+      designedFactor: 'menu',
+    };
+    if (ovState.selectedCellIdx < 0) ovState.selectedCellIdx = 0;
+
+    const levelMeta = {
+      original: { title: 'original (1,126.2 ms A marker)', add: '+0 ms added A work' },
+      two_fifths: { title: 'two_fifths (1,586.9 ms A marker)', add: '+460.7 ms added A work' },
+      four_fifths: { title: 'four_fifths (2,046.9 ms A marker)', add: '+920.7 ms added A work' },
+    };
+
+    function renderSourceGrid() {
+      const levels = ovState.levelFilter === 'all' ? ['original', 'two_fifths', 'four_fifths'] : [ovState.levelFilter];
+      const levelsKey = levels.join(',');
+      const cont = document.getElementById('source-grid-container');
+
+      // When visible levels did not change, update aria-pressed in place to preserve keyboard focus
+      if (ovState.renderedLevelsKey === levelsKey) {
+        for (const btn of cont.querySelectorAll('[data-ov-idx]')) {
+          btn.setAttribute('aria-pressed', String(Number(btn.dataset.ovIdx) === ovState.selectedCellIdx));
+        }
+        return;
+      }
+
+      const activeInside = cont.contains(document.activeElement);
+      ovState.renderedLevelsKey = levelsKey;
+      cont.className = levels.length === 3 ? 'grid-3' : '';
+      const prompts = [128, 1536, 4096];
+      const rates = [0.375, 0.5, 0.625, 0.875, 1.25, 12.5];
+
+      cont.innerHTML = levels.map(lvl => {
+        const meta = levelMeta[lvl] || { title: String(lvl) };
+        let html = `<div class="cache-box"><h3 style="margin-top:0">${esc(meta.title)}</h3><div class="matrix-scroll"><table class="hm-table"><thead><tr><th class="row-hdr">GiB/s \\ B</th>`;
+        for (const p of prompts) html += `<th>${p} tok</th>`;
+        html += '</tr></thead><tbody>';
+        for (const rt of rates) {
+          html += `<tr><th class="row-hdr">${rt}</th>`;
+          for (const p of prompts) {
+            const idx = DATA.overlap_source.cells.findIndex(c => c.source_level === lvl && c.busy_prompt_tokens === p && c.rate_gib_s === rt);
+            const c = DATA.overlap_source.cells[idx];
+            const sel = idx === ovState.selectedCellIdx;
+            let cls = 'hm-w';
+            if (c.practical_global_win) cls = 'hm-int';
+            else if (c.fastest_label === 'A/12') cls = 'hm-a12';
+            else if (c.fastest_label === 'B/0') cls = 'hm-r';
+            html += `<td><button type="button" class="hm-cell ${cls}" data-ov-idx="${idx}" aria-pressed="${sel}" aria-label="${esc(lvl)} B ${p} tokens ${rt} GiB/s fastest ${esc(c.fastest_label)} coverage ${esc(c.overlap_category)}">
+              <span>${esc(c.fastest_label)}</span>
+              <span class="hm-sub">${esc(c.overlap_category)}</span>
+            </button></td>`;
+          }
+          html += '</tr>';
+        }
+        html += '</tbody></table></div></div>';
+        return html;
+      }).join('');
+
+      if (activeInside) {
+        const focusedTarget = cont.querySelector(`[data-ov-idx="${ovState.selectedCellIdx}"]`);
+        if (focusedTarget) focusedTarget.focus({ preventScroll: true });
+      }
+    }
+
+    function renderSourceInspector() {
+      const c = DATA.overlap_source.cells[ovState.selectedCellIdx];
+      const p = c.paired;
+      document.getElementById('source-inspector-badges').innerHTML = `
+        <span class="badge badge-grid">${esc(c.source_level)} · B ${fmtInt(c.busy_prompt_tokens)} tok · ${esc(c.rate_gib_s)} GiB/s</span>
+        <span class="badge badge-info">Coverage: ${esc(c.overlap_category)} (${fmtInt(c.covered_b_cuts)} covered B cuts)</span>
+        ${c.practical_global_win ? '<span class="badge badge-trace">PRACTICAL GLOBAL INTERIOR WIN (&ge; 20 ms)</span>' : '<span class="badge badge-info">ENDPOINT FASTEST</span>'}
+      `;
+      document.getElementById('source-inspector-title').textContent =
+        `Cell Inspector: Fastest forced ${c.fastest_label} (${fmt(c.fastest_ttft_ms, 3)} ms)`;
+
+      // 14-branch forced cut curve (B/0..B/12 vs A/12 horizontal line)
+      const a12 = c.branches.find(b => b.worker === 'A');
+      const bCuts = c.branches.filter(b => b.worker === 'B').sort((x, y) => x.cut - y.cut);
+      const allY = [
+        Number(a12.forced_ttft_ms),
+        ...bCuts.map(b => Number(b.forced_ttft_ms)),
+        ...(ovState.showForecast ? bCuts.map(b => b.budgeted_pred_ms).filter(v => v !== null).map(Number) : []),
+        1000,
+      ];
+      const minY = Math.max(0, Math.floor((Math.min(...allY) - 120) / 200) * 200);
+      const maxY = Math.ceil((Math.max(...allY) + 120) / 200) * 200;
+      const L = 58, R = 590, T = 26, B = 228;
+      const sx = (k) => L + (k / 12) * (R - L);
+      const sy = (ms) => B - ((ms - minY) / (maxY - minY)) * (B - T);
+
+      let svg = `<svg class="svg-w-md" viewBox="0 0 620 278" role="img" aria-label="14-branch forced cut curve for selected cell" font-family="system-ui,sans-serif" font-size="11.5">`;
+      const ySteps = 5;
+      for (let i = 0; i <= ySteps; i++) {
+        const yv = minY + ((maxY - minY) * i) / ySteps;
+        const yy = sy(yv);
+        svg += `<line x1="${L}" y1="${yy.toFixed(1)}" x2="${R}" y2="${yy.toFixed(1)}" stroke="#e2e8f0"/>`;
+        svg += `<text x="${L - 7}" y="${(yy + 4).toFixed(1)}" text-anchor="end" fill="#475569">${Math.round(yv)}</text>`;
+      }
+      if (1000 >= minY && 1000 <= maxY) {
+        const ty = sy(1000);
+        svg += `<line x1="${L}" y1="${ty.toFixed(1)}" x2="${R}" y2="${ty.toFixed(1)}" stroke="#c2410c" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+        svg += `<text x="${R - 2}" y="${(ty - 4).toFixed(1)}" text-anchor="end" fill="#c2410c" font-size="10.5" font-weight="700">1,000 ms TTFT target</text>`;
+      }
+      const ay = sy(Number(a12.forced_ttft_ms));
+      svg += `<line x1="${L}" y1="${ay.toFixed(1)}" x2="${R}" y2="${ay.toFixed(1)}" stroke="#6d28d9" stroke-width="2" stroke-dasharray="6 4"/>`;
+      svg += `<text x="${R}" y="15" text-anchor="end" fill="#6d28d9" font-weight="700">Dashed purple = A/12 local reuse (${fmt(a12.forced_ttft_ms, 1)} ms)</text>`;
+
+      if (ovState.showForecast) {
+        const fPts = bCuts.filter(b => b.budgeted_pred_ms !== null).map(b => `${sx(Number(b.cut)).toFixed(1)},${sy(Number(b.budgeted_pred_ms)).toFixed(1)}`).join(' ');
+        svg += `<polyline points="${fPts}" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-dasharray="3 3"/>`;
+      }
+      const oPts = bCuts.map(b => `${sx(Number(b.cut)).toFixed(1)},${sy(Number(b.forced_ttft_ms)).toFixed(1)}`).join(' ');
+      svg += `<polyline points="${oPts}" fill="none" stroke="#0f766e" stroke-width="2.6"/>`;
+
+      bCuts.forEach(b => {
+        const cutNum = Number(b.cut);
+        const cx = sx(cutNum);
+        const cy = sy(Number(b.forced_ttft_ms));
+        const isEndpoint = cutNum === 0 || cutNum === 12;
+        const isWin = b.label === c.fastest_label;
+        const fill = isWin && !isEndpoint ? '#0f766e' : cutNum === 0 ? '#c2410c' : cutNum === 12 ? '#1d4ed8' : '#ffffff';
+        const stroke = isWin ? '#0f172a' : isEndpoint ? fill : '#0f766e';
+        svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isWin ? 6.5 : isEndpoint ? 5.5 : 4}" fill="${fill}" stroke="${stroke}" stroke-width="2"><title>${esc(b.label)}: forced ${fmt(b.forced_ttft_ms, 3)} ms, forecast ${b.budgeted_pred_ms !== null ? fmt(b.budgeted_pred_ms, 3) + ' ms' : 'n/a'}, drain ${fmtInt(b.drain_mib)} MiB</title></circle>`;
+        if (isWin && !isEndpoint) {
+          svg += `<rect x="${(cx - 56).toFixed(1)}" y="${(cy + 10).toFixed(1)}" width="112" height="17" rx="3" fill="#ffffff" fill-opacity="0.92"/>`;
+          svg += `<text x="${cx.toFixed(1)}" y="${(cy + 22).toFixed(1)}" text-anchor="middle" fill="#0f766e" font-weight="800">${esc(b.label)}: ${fmt(b.forced_ttft_ms, 1)} ms</text>`;
+        }
+        svg += `<text x="${cx.toFixed(1)}" y="${B + 16}" text-anchor="middle" fill="${isWin ? '#0f172a' : '#475569'}" font-weight="${isWin ? '800' : '500'}">${cutNum}</text>`;
+      });
+      svg += `<text x="${(L + R) / 2}" y="264" text-anchor="middle" fill="#475569">Forced B cut k (0 = cold recompute, 1 to 11 = interior partial copy, 12 = full copy)</text>`;
+      svg += `<text x="14" y="${(T + B) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(T + B) / 2})" fill="#475569">Probe TTFT (ms)</text>`;
+      svg += '</svg>';
+      document.getElementById('source-curve-svg').innerHTML = svg;
+
+      // Forced vs Paired Audit Box (strict epistemic separation, zero internal step codes)
+      const marginText = c.is_interior_winner
+        ? `Interior <strong>${esc(c.fastest_label)}</strong> beats the fastest endpoint by <strong>${fmt(c.margin_vs_best_endpoint_ms, 3)} ms</strong> (${c.practical_global_win ? 'clears' : 'below'} 20 ms rule).`
+        : `Endpoint <strong>${esc(c.fastest_label)}</strong> is fastest (${fmt(c.fastest_ttft_ms, 3)} ms). No interior win.`;
+
+      document.getElementById('source-audit-box').innerHTML = `
+        <div class="callout callout-plum" style="margin-top:0">
+          <div class="badge-row"><span class="badge badge-cf">1. FORCED CONTINUATION (14 BRANCHES)</span></div>
+          <p class="small">${marginText}</p>
+          <p class="small">A setup marker: +${fmt(c.source_busy_after_probe_ms, 1)} ms · B busy marker: +${fmt(c.b_busy_after_probe_ms, 1)} ms.</p>
+          <p class="small">Forced <code>${esc(p.budgeted_label)}</code> branch drain traffic (longest continuation): <strong>${fmtInt(p.forced_budgeted_cut_drain_mib)} MiB</strong>.</p>
+        </div>
+        <div class="callout callout-teal">
+          <div class="badge-row"><span class="badge badge-grid">2. INDEPENDENT PAIRED POLICY</span></div>
+          <p class="small">Longest menu chose <strong>${esc(p.longest_label)}</strong> (pred ${fmt(p.longest_pred_ms, 1)} ms, actual ${fmt(p.longest_ttft_ms, 3)} ms).</p>
+          <p class="small">Budgeted menu chose <strong>${esc(p.budgeted_label)}</strong> (pred ${fmt(p.budgeted_pred_ms, 1)} ms, actual ${fmt(p.budgeted_ttft_ms, 3)} ms).</p>
+          <div class="grid-2" style="gap:8px;margin-top:8px">
+            <div class="kpi-card" style="padding:8px 10px">
+              <span class="kpi-label">Focal &Delta; TTFT / &Delta; TPOT</span>
+              <span class="kpi-val" style="font-size:1rem">${fmtSigned(p.probe_ttft_change_ms, 3)} ms</span>
+              <span class="kpi-sub">TPOT ${fmtSigned(p.probe_tpot_change_ms, 3)} ms</span>
+            </div>
+            <div class="kpi-card" style="padding:8px 10px">
+              <span class="kpi-label">Paired Drain Traffic</span>
+              <span class="kpi-val" style="font-size:1rem">${fmtInt(p.longest_drain_mib)} &rarr; ${fmtInt(p.budgeted_drain_mib)} MiB</span>
+              <span class="kpi-sub">Delta ${Number(p.drain_change_mib) > 0 ? '+' : ''}${fmtInt(p.drain_change_mib)} MiB · Neighbor p95 ${fmtSigned(p.neighbor_p95_change_ms, 3)} ms</span>
+            </div>
+          </div>
+          ${Number(p.forced_budgeted_cut_drain_mib) !== Number(p.budgeted_drain_mib) ? `<p class="note" style="margin-top:8px">Notice: forced <code>${esc(p.budgeted_label)}</code> drained ${fmtInt(p.forced_budgeted_cut_drain_mib)} MiB under longest continuation, whereas independent budgeted routing drained ${fmtInt(p.budgeted_drain_mib)} MiB because later arrivals also adapted!</p>` : ''}
+        </div>
+      `;
+    }
+
+    function renderSourceTradeoffsAndTables() {
+      const changed = DATA.overlap_source.cells.filter(c => c.paired.changed);
+      let svg = `<svg class="svg-w-md" viewBox="0 0 560 ${44 + changed.length * 36}" role="img" aria-label="Focal TTFT saved vs drain MiB saved across 7 changed cells" font-family="system-ui,sans-serif" font-size="11.5">`;
+      svg += `<text x="205" y="14" fill="#0f766e" font-weight="700">TTFT saved (ms)</text>`;
+      svg += `<text x="385" y="14" fill="#1d4ed8" font-weight="700">Drain MiB saved</text>`;
+      changed.forEach((c, i) => {
+        const y = 26 + i * 36;
+        const savedMs = -Number(c.paired.probe_ttft_change_ms);
+        const savedMib = -Number(c.paired.drain_change_mib);
+        const wMs = (savedMs / 340) * 125;
+        const wMib = (Math.abs(savedMib) / 480) * 90;
+        const mibZero = 415;
+        svg += `<text x="0" y="${y + 13}" fill="#0f172a" font-weight="700">${esc(c.source_level === 'two_fifths' ? '2/5' : c.source_level === 'four_fifths' ? '4/5' : c.source_level)} · ${fmtInt(c.busy_prompt_tokens)} / ${esc(c.rate_gib_s)}</text>`;
+        svg += `<text x="0" y="${y + 26}" fill="#64748b" font-size="10.5">${esc(c.paired.longest_label)} &rarr; ${esc(c.paired.budgeted_label)}</text>`;
+        svg += `<rect x="175" y="${y + 4}" width="${wMs.toFixed(1)}" height="16" rx="3" fill="#0f766e"/>`;
+        svg += `<text x="${(180 + wMs).toFixed(1)}" y="${y + 16}" fill="#0f172a" font-weight="700" font-variant-numeric="tabular-nums">${savedMs.toFixed(1)}</text>`;
+        svg += `<line x1="${mibZero}" y1="${y}" x2="${mibZero}" y2="${y + 24}" stroke="#94a3b8"/>`;
+        if (savedMib >= 0) {
+          svg += `<rect x="${mibZero}" y="${y + 4}" width="${wMib.toFixed(1)}" height="16" rx="3" fill="#1d4ed8"/>`;
+          svg += `<text x="${(mibZero + wMib + 5).toFixed(1)}" y="${y + 16}" fill="#0f172a" font-weight="700" font-variant-numeric="tabular-nums">${savedMib === 0 ? '0' : '+' + fmtInt(savedMib)}</text>`;
+        } else {
+          svg += `<rect x="${(mibZero - wMib).toFixed(1)}" y="${y + 4}" width="${wMib.toFixed(1)}" height="16" rx="3" fill="#c2410c"/>`;
+          svg += `<text x="${(mibZero - wMib - 5).toFixed(1)}" y="${y + 16}" text-anchor="end" fill="#9a3412" font-weight="700" font-variant-numeric="tabular-nums">${fmtInt(savedMib)}</text>`;
+        }
+      });
+      svg += '</svg>';
+      document.getElementById('source-tradeoffs-svg').innerHTML = svg;
+
+      // Rollup table
+      const roll = DATA.overlap_source.rollup;
+      const rList = [
+        { ...roll.baseline, short: 'Baseline (18)' },
+        { ...roll.primary_slice, short: 'Elev. some (18)' },
+        { ...roll.grid, short: 'Full grid (54)' },
+      ];
+      document.getElementById('source-rollup-table').innerHTML = `
+        <table class="data-table">
+          <thead><tr><th>Slice</th><th class="num">Wins</th><th class="num">Mean &Delta;TTFT</th><th class="num">Drain (MiB)</th><th class="num">On-time</th></tr></thead>
+          <tbody>
+            ${rList.map((s, idx) => `<tr class="${idx === 1 ? 'row-hi' : ''}">
+              <td><strong>${esc(s.short)}</strong></td>
+              <td class="num">${fmtInt(s.wins)}/${fmtInt(s.cells)}</td>
+              <td class="num">${fmtSigned(s.mean_ttft_change_ms, 3)} ms</td>
+              <td class="num">${fmtInt(s.longest_drain_mib)}&rarr;${fmtInt(s.budgeted_drain_mib)}</td>
+              <td class="num">${fmtInt(s.on_time)}/${fmtInt(s.offered)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+
+      // 9 detailed slices
+      document.getElementById('source-slices-table').innerHTML = `
+        <table class="data-table">
+          <thead><tr><th>Level / Coverage</th><th class="num">Cells</th><th class="num">W / T / L</th><th class="num">Mean &Delta;TTFT (ms)</th><th class="num">On-time / Off</th><th class="num">Drain MiB (L / B)</th></tr></thead>
+          <tbody>
+            ${DATA.overlap_source.slices.map(s => `<tr class="${Number(s.wins) > 0 ? 'row-hi' : ''}">
+              <td><code>${esc(s.label)}</code></td>
+              <td class="num">${fmtInt(s.cells)}</td>
+              <td class="num">${fmtInt(s.wins)} / ${fmtInt(s.ties)} / ${fmtInt(s.losses)}</td>
+              <td class="num">${fmtSigned(s.mean_ttft_change_ms, 3)}</td>
+              <td class="num">${fmtInt(s.on_time)} / ${fmtInt(s.offered)} (${Number(s.goodput_rps).toFixed(3)}/s)</td>
+              <td class="num">${fmtInt(s.longest_drain_mib)} / ${fmtInt(s.budgeted_drain_mib)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderDesignedAtlas() {
+      const panel = DATA.designed.panels.find(p => p.factor === ovState.designedFactor);
+      document.getElementById('designed-panel-box').innerHTML = `
+        <h3 style="margin-top:0">${esc(panel.title)}</h3>
+        <p class="note">All three family ordering seeds (11, 23, 47) collapsed to identical deltas per cell. Positive values mean the higher factor level increased the metric.</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr>
+              <th>Link (GiB/s)</th><th>Traffic Regime</th><th>Probe Cut (L &rarr; R)</th>
+              <th class="num">Net On-Time (/9)</th><th class="num">&Delta; Goodput (/s)</th>
+              <th class="num">Paired Med &Delta;TTFT</th><th class="num">Paired p95 &Delta;TTFT</th>
+              <th class="num">&Delta; Neighbor p95</th><th class="num">&Delta; Routed MiB</th>
+            </tr></thead>
+            <tbody>
+              ${panel.cells.map(r => {
+                const netMin = Number(r.net_on_time_min);
+                const dMib = Number(r.delta_routed_mib);
+                const changed = netMin !== 0 || dMib !== 0 || Number(r.median_ttft_delta_ms) !== 0 || Number(r.p95_ttft_delta_ms) !== 0;
+                return `<tr class="${changed ? 'row-sel' : ''}">
+                  <td><strong>${esc(r.rate_gib_s)} GiB/s</strong></td>
+                  <td><code>${esc(r.traffic)}</code></td>
+                  <td><code>${esc(r.left_cut)}</code> &rarr; <code>${esc(r.right_cut)}</code></td>
+                  <td class="num">${netMin > 0 ? '+' : ''}${fmtInt(netMin)}</td>
+                  <td class="num">${fmtSigned(r.delta_goodput_rps, 3)}</td>
+                  <td class="num">${fmtSigned(r.median_ttft_delta_ms, 3)} ms</td>
+                  <td class="num">${fmtSigned(r.p95_ttft_delta_ms, 3)} ms</td>
+                  <td class="num">${fmtSigned(r.delta_neighbor_p95_ms, 3)} ms</td>
+                  <td class="num">${dMib > 0 ? '+' : ''}${fmtInt(dMib)} MiB</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    document.getElementById('overlap-subview-group').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-ov-sub]'); if (!btn) return;
+      ovState.sub = btn.dataset.ovSub;
+      for (const b of document.querySelectorAll('#overlap-subview-group .seg-btn')) b.setAttribute('aria-pressed', String(b === btn));
+      document.getElementById('ov-sub-source').hidden = ovState.sub !== 'source';
+      document.getElementById('ov-sub-designed').hidden = ovState.sub !== 'designed';
+    });
+    document.getElementById('source-level-group').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-src-lvl]'); if (!btn) return;
+      ovState.levelFilter = btn.dataset.srcLvl;
+      for (const b of document.querySelectorAll('#source-level-group .seg-btn')) b.setAttribute('aria-pressed', String(b === btn));
+      // Sync selectedCellIdx to a visible cell matching the same (busy_prompt_tokens, rate_gib_s)
+      if (ovState.levelFilter !== 'all') {
+        const cur = DATA.overlap_source.cells[ovState.selectedCellIdx];
+        if (!cur || cur.source_level !== ovState.levelFilter) {
+          const matchedIdx = DATA.overlap_source.cells.findIndex(
+            c => c.source_level === ovState.levelFilter
+              && c.busy_prompt_tokens === cur.busy_prompt_tokens
+              && c.rate_gib_s === cur.rate_gib_s
+          );
+          if (matchedIdx >= 0) {
+            ovState.selectedCellIdx = matchedIdx;
+          } else {
+            const firstIdx = DATA.overlap_source.cells.findIndex(c => c.source_level === ovState.levelFilter);
+            if (firstIdx >= 0) ovState.selectedCellIdx = firstIdx;
+          }
+        }
+      }
+      renderSourceGrid();
+      renderSourceInspector();
+    });
+    document.getElementById('source-grid-container').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-ov-idx]'); if (!btn) return;
+      ovState.selectedCellIdx = Number(btn.dataset.ovIdx);
+      renderSourceGrid();
+      renderSourceInspector();
+    });
+    document.getElementById('source-show-forecast').addEventListener('change', (e) => {
+      ovState.showForecast = e.target.checked;
+      renderSourceInspector();
+    });
+    document.getElementById('designed-factor-group').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-des-fac]'); if (!btn) return;
+      ovState.designedFactor = btn.dataset.desFac;
+      for (const b of document.querySelectorAll('#designed-factor-group .seg-btn')) b.setAttribute('aria-pressed', String(b === btn));
+      renderDesignedAtlas();
+    });
+
+    renderSourceGrid();
+    renderSourceInspector();
+    renderSourceTradeoffsAndTables();
+    renderDesignedAtlas();
+
+    // =========================================================================
+    // TAB 6: MODEL, REPRODUCIBILITY & AUDIT
+    // =========================================================================
+    function renderPipelineSvg() {
+      const steps = [
+        { title: '1. Arrival Stream', sub: 'Verified JSONL / Grid', fill: '#f1f5f9', stroke: '#64748b' },
+        { title: '2. Prefix Matcher', sub: '512-tok block hashes', fill: '#e8f0fe', stroke: '#1d4ed8' },
+        { title: '3. RouterView', sub: 'Immutable state snapshot', fill: '#f1ebfe', stroke: '#6d28d9' },
+        { title: '4. Policy Scorer', sub: 'Menu x Compute x Link', fill: '#fff1e8', stroke: '#c2410c' },
+        { title: '5. Event Clock', sub: 'Vidur A100 + Shared Link', fill: '#e6f5f3', stroke: '#0f766e' },
+        { title: '6. Ledger & Audit', sub: 'TTFT / TPOT / Receipts', fill: '#f1f5f9', stroke: '#0f172a' },
+      ];
+      let svg = `<svg class="svg-w-xl" viewBox="0 0 980 108" role="img" aria-label="Conceptual simulator pipeline diagram" font-family="system-ui,sans-serif">`;
+      steps.forEach((s, i) => {
+        const x = 8 + i * 162;
+        svg += `<rect x="${x}" y="18" width="144" height="66" rx="9" fill="${s.fill}" stroke="${s.stroke}" stroke-width="1.8"/>`;
+        svg += `<text x="${x + 72}" y="44" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="800">${esc(s.title)}</text>`;
+        svg += `<text x="${x + 72}" y="64" text-anchor="middle" fill="#334155" font-size="11">${esc(s.sub)}</text>`;
+        if (i < steps.length - 1) {
+          svg += `<path d="M${x + 144} 51 H${x + 159} M${x + 153} 46 L${x + 159} 51 L${x + 153} 56" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>`;
+        }
+      });
+      svg += `<text x="8" y="101" fill="#475569" font-size="11">Strict information boundary: Steps 3 and 4 never access recorded future output lengths or later arrivals.</text>`;
+      svg += '</svg>';
+      document.getElementById('pipeline-svg').innerHTML = svg;
+    }
+    renderPipelineSvg();
+
+    // Provenance table
+    document.getElementById('provenance-table').innerHTML = `
+      <table class="data-table">
+        <thead><tr><th>Pinned File Path</th><th>Verified SHA-256 Digest</th></tr></thead>
+        <tbody>
+          ${DATA.provenance.pinned_inputs.map(p => `<tr><td><code>${esc(p.path)}</code></td><td><code style="font-size:0.79rem;word-break:break-all">${esc(p.sha256)}</code></td></tr>`).join('')}
+        </tbody>
+      </table>
+    `;
+
+    // Copy buttons (honest async clipboard error handling)
+    document.addEventListener('click', async (e) => {
+      const btn = e.target.closest('.copy-btn');
+      if (!btn) return;
+      const pre = document.getElementById(btn.dataset.copy);
+      if (!pre) return;
+      const text = pre.textContent;
+      const origLabel = btn.dataset.origLabel || btn.textContent;
+      btn.dataset.origLabel = origLabel;
+      const setStatus = (label) => {
+        btn.textContent = label;
+        clearTimeout(Number(btn.dataset.timerId || 0));
+        const tid = setTimeout(() => { btn.textContent = origLabel; }, 1600);
+        btn.dataset.timerId = String(tid);
+      };
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(text);
+          setStatus('Copied');
+        } else {
+          setStatus('Copy failed');
+        }
+      } catch (_) {
+        setStatus('Copy failed');
+      }
+    });
+
+    // Client-side Blob downloads (works standalone offline!)
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-download]');
+      if (!btn) return;
+      const content = DATA.exports[btn.dataset.download];
+      if (!content) return;
+      const blob = new Blob([content], { type: btn.dataset.mime || 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = btn.dataset.filename || 'export.txt';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    // Initialize active tab from URL hash
+    const initialHash = location.hash.replace(/^#/, '');
+    activateTab(TABS.includes(initialHash) ? initialHash : 'overview', { pushHash: false });
+
+    // Only hide static fallback and show interactive app AFTER validation & all 6 initializers succeed!
+    if (staticFallback) staticFallback.hidden = true;
+    if (appRoot) appRoot.hidden = false;
+  } catch (err) {
+    console.error('Interactive demo boot failed:', err);
+    showBootFailure(err && err.message ? err.message : String(err));
+  }
+})();
+</script>
+</body>
+</html>

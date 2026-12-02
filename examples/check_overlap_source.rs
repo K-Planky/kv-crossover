@@ -1,4 +1,4 @@
-//! S36 registration witness. No scoring, probe service or continuation.
+//! Source-queue overlap registration witness. No scoring, probe service or continuation.
 #[path = "overlap_source/setup.rs"]
 #[allow(
     dead_code,

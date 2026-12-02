@@ -1,56 +1,96 @@
-# Continuous 1× trace matrix: compute forecasts helped more than extra cuts
+# Continuous 1x Trace Matrix: Compute Forecasts Helped More Than Extra Cuts
 
-This is the registered [v1 trace matrix](followup-v1.md#continuous-trace-matrix-and-interventions-s28s29), not the [reset replication](replication-results.md) or the [designed workload](designed-results.md). Each of eight policies replays each trace once from empty state at original speed and drains after the final arrival. All 16 runs use the same physical scheduler, cache, and 12.5 GiB/s link. We reran the four S18 continuous cells with the matrix instrumentation; their ledgers and physical totals match S18. The 26 fixed 60 s cohorts per trace contain 2,920 conversation and 8,238 tool/agent arrivals. The rest of the arrivals still affect state. The replay includes only the qualified A100 subset: for example, conversation retains just 14.95% of original reusable prefix tokens under the unlimited-history audit. These blocks are not independent deployments.
+> **Summary (Paired continuous trace replay on the qualified A100 subset, full 2 x 2 x 2 factorial = 16 runs):**
+> - **Largest gain came from compute forecasting:** Replacing the serial backlog proxy with scheduler-aware compute projection gained **+0.049 / +0.046 on-time requests/s** (Conversation / Tool/agent) at fixed longest menu and **+0.049 / +0.051/s** at fixed budgeted menu, while slashing same-action median absolute TTFT error from **9,298.0 to 15.5 ms** (Conversation) and **14,469.5 to 126.2 ms** (Tool/agent).
+> - **Registered primary contrast (budgeted minus longest at scheduler-aware / aware):** Widening the copy menu saved **2.375 / 6.188 GiB** of physical receipt traffic inside the measured cohorts, yet netted only **+1** (`+0.00064/s`) and **+8** (`+0.00513/s`) on-time requests; strict interior cuts occurred on just **3/2,920** and **1/8,238** measured arrivals.
+> - **Link forecast had zero executed effect:** Switching between nominal and contention-aware link forecasts produced **identical executed ledgers and receipt ticks** at all four fixed menu/compute settings on both traces.
+> - **Useful-gain threshold:** No single-factor pooled gain cleared the predeclared **+0.1 on-time requests/s** scale (`156` extra successes).
 
-![Pooled high-minus-low goodput changes, holding the other two factors fixed. All points lie below +0.1 on-time requests/s.](trace-matrix-contrasts.svg)
+This report presents the registered [continuous trace matrix](followup-v1.md#continuous-trace-matrix-and-interventions-s28s29), distinct from the [held-out reset replication](replication-results.md), the [designed contention atlas](designed-results.md), and the [primary load sweep](primary-results.md). Each of the eight policies (`menu x compute x link`) replays each trace once from empty state at original (`1x`) speed and drains after the final arrival. All 16 runs share the same physical scheduler, 48 GiB per-worker KV cache, and 12.5 GiB/s link. The four serial / longest continuous cells were rerun with matrix instrumentation and match the held-out replication ledgers and physical totals identically.
+
+The 26 fixed 60 s cohorts per trace (`1,560` measured seconds) contain **2,920** Conversation and **8,238** Tool/agent arrivals; intervening arrivals still update simulator state. Only the [qualified A100 subset](../profiles/qualification.md) is replayed (Conversation retains just **14.95%** of original reusable prefix tokens under the unlimited-history audit). These 26 blocks are not independent deployments.
+
+![Pooled high-minus-low single-factor goodput contrasts across both traces; all points lie below +0.1 on-time requests/s](figures/trace-matrix-contrasts.svg)
+
+---
 
 ## Goodput and physical work
 
-Each numerator below counts completed requests meeting both applicable targets. The denominator is 1,560 measured seconds per trace. Aware and nominal link forecasts have **identical executed ledgers and receipt ticks** at all four fixed menu/compute settings on both traces, so they share a table row. This does not mean that their predictions or projection work were identical.
+Each on-time numerator counts completed requests meeting both applicable latency targets (`TTFT <= 1,000 ms`, `TPOT <= 100 ms`); divide by **1,560 measured seconds** per trace for pooled goodput. Because `aware` and `nominal` link forecasts produced **identical executed ledgers and physical receipt ticks** at all four fixed menu/compute combinations on both traces, they share a row below. That does not imply their internal forecasts or projection work were identical.
 
-| Menu | Compute | Conversation on time | Tool/agent on time | Conversation receipt GiB (cohorts / whole) | Tool/agent receipt GiB (cohorts / whole) |
+| Menu | Compute | Conversation on time (2,920 offered) | Tool/agent on time (8,238 offered) | Conversation receipt GiB (cohorts / whole) | Tool/agent receipt GiB (cohorts / whole) |
 | --- | --- | ---: | ---: | ---: | ---: |
 | Longest | Serial | 1,386 | 1,799 | 60.81 / 156.12 | 52.94 / 134.88 |
 | Budgeted | Serial | 1,386 | 1,799 | 60.81 / 156.12 | 52.94 / 134.88 |
 | Longest | Scheduler-aware | 1,462 | 1,870 | 61.56 / 135.44 | 63.19 / 136.81 |
 | Budgeted | Scheduler-aware | 1,463 | 1,878 | 59.19 / 128.25 | 57.00 / 128.06 |
 
-**Registered primary contrast: budgeted minus longest at scheduler-aware/aware.** Conversation gained 63 on-time IDs and lost 62, net **+0.00064 on-time requests/s**. Tool/agent gained 96 and lost 88, net **+0.00513/s**. The block deltas ranged from −0.100 to +0.067/s (8 negative, 9 zero, 9 positive) and from −0.133 to +0.183/s (6 negative, 13 zero, 7 positive), respectively. Only 3 / 2,920 and 1 / 8,238 decisions chose strict interior cuts, or 3 / 352 and 1 / 315 among eligible measured arrivals. Eligible means a feasible interior extension on at least one worker. Interior means beyond the resident prefix but shorter than the largest feasible extension on the *chosen* worker. All other menu/compute settings had zero strict interior selections, except the corresponding budgeted/scheduler-aware/nominal cells, which chose the same cuts.
+### Single-factor contrasts and interactions
 
-The scheduler-aware-minus-serial effect was **+0.049 / +0.046/s** (conversation / tool/agent) at fixed longest, and **+0.049 / +0.051/s** at fixed budgeted, with either link forecast. At longest, 273 gains and 197 losses in conversation and 396 gains and 325 losses in tool/agent underlie those net changes. The only nonzero pooled two-factor interaction is menu × compute (+1 / +8 net on-time, for *each* fixed link forecast). Every interaction involving link, including the three-way interaction, is zero. None of the pooled effects reaches the predeclared **+0.1/s** scale (156 extra successes); this is a decision threshold, not a significance test. These are closed-loop policy contrasts: a changed cut can alter subsequent cache state, and the net differences do not identify the effect of one individual cut.
+- **Registered primary contrast (budgeted minus longest at scheduler-aware / aware):**
+  - **Conversation:** Gained **63** on-time IDs and lost **62**, net **+1** (**+0.00064 on-time requests/s**). Block deltas ranged from **-0.100 to +0.067/s** (**8** negative, **9** zero, **9** positive).
+  - **Tool/agent:** Gained **96** on-time IDs and lost **88**, net **+8** (**+0.00513/s**). Block deltas ranged from **-0.133 to +0.183/s** (**6** negative, **13** zero, **7** positive).
+  - **Strict interior cuts:** Chosen on only **3 / 2,920** (Conversation) and **1 / 8,238** (Tool/agent) measured decisions, or **3 / 352** and **1 / 315** among eligible measured arrivals. Here *eligible* means a feasible interior extension existed on at least one worker, and *interior* means strictly beyond the resident prefix yet shorter than the largest feasible extension on the *chosen* worker. All other menu/compute cells had zero strict interior selections, except the matching budgeted / scheduler-aware / nominal cells, which selected the exact same cuts.
+- **Scheduler-aware compute main effect (scheduler-aware minus serial):**
+  - At fixed longest menu: **+0.049 / +0.046/s** (Conversation / Tool/agent) with either link forecast, backed by **273 gains / 197 losses** in Conversation and **396 gains / 325 losses** in Tool/agent.
+  - At fixed budgeted menu: **+0.049 / +0.051/s** with either link forecast.
+- **Factor interactions and threshold:**
+  - The only nonzero pooled two-factor interaction is **menu x compute** (**+1 / +8** net on-time requests for *each* fixed link forecast). Every interaction involving the link forecast, including the three-way interaction, is zero.
+  - None of the pooled effects reaches the predeclared **+0.1/s** scale (`156` extra successes); this is a decision threshold rather than a significance test.
+  - Because these are closed-loop policy contrasts, a single changed cut can alter subsequent cache and queue state; net differences do not identify the isolated effect of one individual cut.
 
-Among paired token recipients at fixed longest, scheduler-aware changes median TTFT by −5.2 / −66.7 ms; among pairs with at least two tokens in each run it changes median TPOT by +0.46 / +0.64 ms. At scheduler-aware/aware, switching to budgeted gives zero median paired shifts for both metrics on both traces, while reducing physical receipts in the measured intervals by 2.375 / 6.188 GiB. Bytes are counted once by **each block's receipt tick** in `[start, end)`, regardless of when its request arrived; the whole-stream total also includes off-window and post-arrival drain receipts. A request's target outcome instead belongs to its arrival cohort, even if it emits later.
+### Paired latency shifts, physical bytes, failures, and fallbacks
 
-Every measured conversation arrival completed. In tool/agent, the serial rows had 35 rejections and 19 decode capacity failures; scheduler-aware had 26 and 33 at longest, 29 and 22 at budgeted. None is credited on time. No first token: 35, 26 and 29 respectively. Only the budgeted/scheduler-aware cells used the phase-cap fallback: per link arm, 0 measured / 1 whole-stream in conversation and 2 measured / 7 whole-stream in tool/agent.
+- **Paired latency shifts:** Among paired token recipients at fixed longest menu, scheduler-aware changes median TTFT by **-5.2 / -66.7 ms** (Conversation / Tool/agent); among pairs with at least two tokens in both runs, it changes median TPOT by **+0.46 / +0.64 ms**. At scheduler-aware / aware, switching from longest to budgeted produces **zero** median paired shift for both TTFT and TPOT on both traces while reducing physical receipts inside the measured intervals by **2.375 / 6.188 GiB**.
+- **Byte vs. cohort attribution:** Physical bytes are counted once at **each block's receipt tick** inside `[start, end)`, regardless of when the requesting arrival occurred; whole-stream totals also include off-window and post-arrival drain receipts. By contrast, a request's latency target outcome belongs to its arrival cohort even if it finishes later.
+- **Rejections and decode capacity failures:** Every measured Conversation arrival completed. In Tool/agent, serial rows had **35** rejections and **19** decode capacity failures (**35** without a first token); scheduler-aware had **26** rejections and **33** decode capacity failures at longest (**26** without a first token), and **29** rejections and **22** decode capacity failures at budgeted (**29** without a first token). None is credited on time.
+- **Phase-cap fallbacks (4,096-phase budget):** Only the budgeted / scheduler-aware cells triggered fallback: per link arm, **0 measured / 1 whole-stream** in Conversation and **2 measured / 7 whole-stream** in Tool/agent. For the wall-clock CPU cost of scheduler projection and budgeted menus on fixed snapshots, see the [laptop scoring benchmark](scoring-results.md).
+
+---
 
 ## Same-view, same-action calibration
 
-At each serial/longest/nominal reference arrival, run the scheduler-aware scorer on the same immutable view with the same menu and link forecast. Compare both scores for **the reference placement that actually ran**, not the shadow winner. Neither scorer sees future arrivals or recorded output lengths. The result tests prediction of reference TTFT, not whether the scheduler-aware policy picked the fastest action.
+At every serial / longest / nominal reference arrival, the scheduler-aware scorer evaluates the exact same immutable `RouterView` with the same menu and nominal link forecast. Both predicted TTFTs are compared against the observed TTFT of **the reference placement that actually ran**, not the shadow winner. Neither scorer sees future arrivals or recorded output lengths. This tests forecast accuracy on the reference action, not whether scheduler-aware chose the fastest action.
 
-| Trace | First token / absent | Median signed error, serial → scheduler (ms) | Median absolute error, serial → scheduler (ms) | p95 absolute error, serial → scheduler (ms) |
+| Trace | First token / absent | Median signed error, serial -> scheduler (ms) | Median absolute error, serial -> scheduler (ms) | p95 absolute error, serial -> scheduler (ms) |
 | --- | ---: | ---: | ---: | ---: |
-| Conversation | 2,920 / 0 | +9,298.0 → −14.5 | 9,298.0 → 15.5 | 25,312.0 → 354.0 |
-| Tool/agent | 8,203 / 35 | +14,469.5 → −123.3 | 14,469.5 → 126.2 | 56,275.7 → 441.3 |
+| Conversation | 2,920 / 0 | +9,298.0 -> -14.5 | 9,298.0 -> 15.5 | 25,312.0 -> 354.0 |
+| Tool/agent | 8,203 / 35 | +14,469.5 -> -123.3 | 14,469.5 -> 126.2 | 56,275.7 -> 441.3 |
 
-Errors are predicted minus observed, including partial responses with a token and excluding absent TTFT. No measured reference shadow fell back. Scheduler-aware was much closer here but generally predicted too early; knowing the scheduler is not knowing future workload or output lengths.
+Errors are `predicted minus observed`, including partial responses that emitted a first token and excluding arrivals without a first token. Zero measured reference shadows fell back to serial. Scheduler-aware projection reduced error by two orders of magnitude (see Panel B of [the funnel and calibration figure](figures/trace-funnel-calibration.svg)), yet generally predicted slightly too early: modeling the local scheduler does not reveal future arrivals or unknown output lengths.
 
-## Rebuild and audit
+---
 
-From the repository root (pinned Rust toolchain, Python 3.11+ standard library):
+## Rebuild, audit, and schema
+
+From the repository root with the pinned Rust toolchain and Python 3.11+ (standard library only):
 
 ```sh
 mkdir -p target/followup-v1
 cargo run --release --locked -- run-trace-matrix --config experiments/followup-v1.toml \
-  > target/followup-v1/trace-matrix.json &&
-python3 experiments/trace_matrix.py target/followup-v1/trace-matrix.json \
+  > target/followup-v1/trace-matrix.pending.json &&
+mv -f target/followup-v1/trace-matrix.pending.json target/followup-v1/trace-matrix.json &&
+python3 experiments/scripts/trace_matrix.py target/followup-v1/trace-matrix.json \
   target/followup-v1/trace-matrix
 ```
 
-The output directory must not exist; move any prior result aside before regenerating. On an i5-12500H the built replay takes about 12 s and emits about 59 MiB of audit JSON; reporting takes about 2.5 s. Nothing writes into `target/paper/` or executes reset windows. The reporter independently checks source IDs, original ticks, cohort bounds and token counts and produces:
+The report output directory must not already exist; move any prior output aside before regenerating. On an Intel Core i5-12500H, the built replay takes about 12 s and writes about 59 MiB of audit JSON, and report generation takes about 2.5 s. Neither command writes into `target/paper/` or executes reset windows.
 
-- `cells.csv`: all eight policy cells per trace/block and pooled, with targets, failures, interior cuts and their denominators, fallback, latency and receipt bytes.
-- `pairs.csv`: all 12 single-factor contrasts per trace/block and pooled, with gained and lost IDs counted separately, net rates, threshold check, per-ID latency differences and missing-pair counts.
-- `interactions.csv`: six two-factor conditional differences of differences and one three-factor difference, per trace/block and pooled. The order is high minus low for each named factor, with the remaining factor fixed where applicable. No averaging over factor levels.
-- `calibration.csv`: both errors against one executed action, with absent-token and fallback counts. `runs.csv`: whole-stream arrivals, fallbacks and byte scope. `pooled-contrasts.svg`: the figure above.
+`experiments/scripts/trace_matrix.py` independently verifies source line IDs, original timestamps, cohort bounds, and token counts, and emits:
 
-Latency medians use the middle observation(s); p95 is nearest rank. For paired latency, take the difference for each shared ID *before* computing percentiles. One-token responses have no TPOT; partial responses contribute to TTFT/TPOT summaries if enough tokens were received and still count as failed for goodput. Empty latency samples are blank, not zero. The full audit retains each arrival's ledger and cut-menu evidence, per-block physical receipt ticks and the action-keyed reference calibration. These results concern two released trace streams under this replay model, not fleet-wide goodput or an online experiment.
+- `cells.csv`: All eight policy cells per trace/block and pooled, with targets, failures, strict interior cuts and their denominators, fallbacks, latency summaries, and receipt bytes.
+- `pairs.csv`: All 12 single-factor contrasts per trace/block and pooled, recording gained and lost IDs separately, net goodput deltas, useful-gain threshold checks, per-ID paired latency differences, and missing-pair counts.
+- `interactions.csv`: Six two-factor conditional differences of differences and one three-factor difference per trace/block and pooled. Each factor is ordered high minus low with remaining factors held fixed (no averaging over factor levels).
+- `calibration.csv`: Serial and scheduler-aware forecast errors against the single executed reference action, with absent-token and fallback counts.
+- `runs.csv`: Whole-stream arrivals, fallbacks, and byte scope.
+- `pooled-contrasts.svg`: Matches the checked-in `figures/trace-matrix-contrasts.svg`.
+
+### Statistical and scope conventions
+
+Latency medians average the two middle observations when even; p95 uses nearest rank. For paired latency contrasts, differences are computed per shared request ID *before* taking percentiles. One-token responses have no TPOT; partial responses contribute to TTFT/TPOT summaries when enough tokens emitted while still counting as failed for goodput. Empty latency samples are written blank, never zero. The full audit JSON retains every arrival's ledger and cut-menu evidence, per-block physical receipt ticks, and action-keyed reference calibration. These results describe two released Mooncake trace streams under this replay model, not fleet-wide goodput or an online serving deployment.
+
+To run the trace-matrix reconciliation unit tests:
+
+```sh
+PYTHONPATH=experiments/scripts python3 -m unittest test_trace_matrix
+```

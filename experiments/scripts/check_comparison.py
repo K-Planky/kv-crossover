@@ -1,14 +1,23 @@
 """Independent post-run reconciliation of the frozen experiment (Python 3.11+)."""
+import argparse
 import csv
 import json
 import math
 from pathlib import Path
 import tomllib
 
-ROOT = Path(__file__).resolve().parent
-config = tomllib.loads((ROOT / 'paper.toml').read_text())
+EXP_DIR = Path(__file__).resolve().parents[1]
+config = tomllib.loads((EXP_DIR / 'paper.toml').read_text())
 p = config['protocol']
-out = ROOT / config['crossover']['output_dir']
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument(
+    '--paper-dir',
+    type=Path,
+    default=EXP_DIR / config['crossover']['output_dir'],
+    help='directory containing reproduced paper outputs',
+)
+out = parser.parse_args().paper_dir
 policies = ['shortest', 'local', 'nominal', 'aware']
 
 
@@ -30,7 +39,7 @@ deltas = keyed('deltas', window_key)
 pooled = keyed('pooled', ['trace', 'load', 'policy'])
 runs = 0
 for trace in ['conversation', 'toolagent']:
-    with (ROOT / config['mooncake'][trace]['path']).open() as f:
+    with (EXP_DIR / config['mooncake'][trace]['path']).open() as f:
         source = [(i, json.loads(line)) for i, line in enumerate(f, 1)]
     ticks = sorted({r['timestamp'] for _, r in source})
     gaps = [b - a for a, b in zip(ticks, ticks[1:])]

@@ -1,32 +1,58 @@
-# A100 pilot: cost of one worker phase
+# A100 Service-Time Profile: Cost of One Worker Phase
 
-`a100.csv` is a table of **predictions**, not end-to-end measurements. It uses
-[Vidur's published MLP and attention profiles](https://github.com/microsoft/vidur/tree/abae7f63aa857300f5cdc6f5e0d27860cd24721b/data/profiling/compute/a100/meta-llama/Meta-Llama-3-8B)
-for the original Llama 3 8B on **one A100** (TP=PP=1). Vidur fits per-operation
-models to medians, then combines transformer block costs across 32 layers.
-The export calls `get_execution_time` on single-phase batches and rounds its
-seconds to the nearest nanosecond. It excludes CPU scheduling and sampling,
-embedding and final softmax, queueing, and transfers. The 16-token attention
-kernel block is not the trace's 512-token unit of reuse.
+> **Summary (Model Predictions, Not End-to-End GPU Measurements):**
+> - [`a100.csv`](a100.csv) is a lookup table of **Vidur predicted durations** (in nanoseconds) for single transformer compute phases of original Llama 3 8B on **one A100** (`TP = PP = 1`), **not** end-to-end serving latency measurements.
+> - Upstream profiling inputs come from [Vidur's published A100 MLP and attention profiles](https://github.com/microsoft/vidur/tree/abae7f63aa857300f5cdc6f5e0d27860cd24721b/data/profiling/compute/a100/meta-llama/Meta-Llama-3-8B) pinned at commit `abae7f63aa857300f5cdc6f5e0d27860cd24721b`.
+> - For coverage boundaries, H200 comparison, and the simulator's lookup charging rules, see [hardware qualification](qualification.md).
+
+---
+
+## What the Predictor Models (and Excludes)
+
+Vidur fits per-operation random-forest models to median kernel timings and sums transformer block costs across all **32 layers**. [`export_a100.py`](export_a100.py) queries `get_execution_time` on single-phase batches and rounds the predicted seconds to the nearest nanosecond.
+
+- **Included:** Single-phase transformer layer compute (attention and MLP work) across 32 layers for Llama 3 8B on one A100 (`TP = PP = 1`).
+- **Excluded:** CPU scheduling and sampling overhead, token embedding and final softmax, queueing delays, and KV-cache network transfers.
+- **Block-size distinction:** Vidur's internal 16-token attention kernel block is unrelated to the Mooncake trace's 512-token unit of prefix reuse.
+
+---
+
+## Exported Lookup Domain (`a100.csv`)
+
+Each row in [`a100.csv`](a100.csv) uses the schema `phase,batch_size,cached_bucket_tokens,new_tokens_per_request,predicted_ns`:
 
 | Phase | Batch and new tokens | Cached-context key (tokens already processed) |
 | --- | --- | --- |
-| Prefill | One request, exact chunk of 1–128 tokens | Round context **up** to a multiple of 64 (zero stays zero); exported only if bucket + chunk ≤ 8192. |
-| Decode | 1–8 requests, one token each | Take the integer floor of the mean processed tokens across the batch, then round **up** to a multiple of 64; buckets 64–8192. |
+| **Prefill** | 1 request, exact chunk of `1` to `128` new tokens | Round processed context **up** to a multiple of `64` (`0` stays `0`); exported only when `cached_bucket_tokens + new_tokens_per_request <= 8,192`. |
+| **Decode** | `1` to `8` requests, `1` token each | Take the integer floor of the mean processed tokens across the batch, then round **up** to a multiple of `64`; buckets span `64` to `8,192`. |
 
-For instance, active contexts 512 and 1536 share the same prediction as two
-1024-token contexts. This loses information about imbalance; it is Vidur's
-feature, not evidence that arbitrary mixes run equally fast. The value is the
-elapsed time for the **whole batch**, not per request. Respect individual
-model context limits too. Missing keys have no pilot value. The grid is a
-predictor domain, not proof of measurement coverage: for example, the released
-attention prefill samples start at 32 new tokens. Hardware/subset qualification
-must check coverage before using these predictions for workload comparisons.
+### Interpretation and Coverage Caveats
 
-## Regenerate and check (CPU only)
+- **Whole-batch duration:** `predicted_ns` is the elapsed time for the **entire batch**, not a per-request duration.
+- **Mean-context collapsing:** Under Vidur's decode bucketing, an unequal pair of active contexts (`512` and `1,536` tokens) maps to the exact same key (`1,024`) and prediction as two equal `1,024`-token contexts. This discards context skew; it is a property of Vidur's mean feature, not evidence that arbitrary skewed mixes execute at the same speed.
+- **Hard domain boundaries:** Respect individual model context limits (`8,192` tokens). Missing keys have no value in the table (no extrapolation or clamping to boundary rows).
+- **Predictor domain vs. measurement coverage:** Exporting a grid row does not prove direct hardware profiling at that exact point (for example, Vidur's released A100 attention prefill samples start at `32` new tokens). [Hardware qualification](qualification.md) audits upstream sample coverage and defines how the simulator charges short prefill tails and decode batches within sampled ranges.
 
-From the project root, with Git, `uv` and CPython 3.12 (tested on Linux x86-64
-with 3.12.3):
+---
+
+## Random-Forest Predictor Settings
+
+To keep CPU-only regeneration fast and deterministic, [`export_a100.py`](export_a100.py) trains Vidur's random forest from scratch in a temporary cache using one fixed hyperparameter configuration rather than Vidur's full tuning grid:
+
+| Setting | Value |
+| --- | --- |
+| Trees (`num_estimators`) | `32` |
+| Max depth (`max_depth`) | `16` |
+| Minimum split (`min_samples_split`) | `2` |
+| Cross-validation folds (`k_fold_cv_splits`) | `2` |
+| Training threads (`num_training_job_threads`) | `1` (serial fits) |
+| NumPy seed | `42` |
+
+---
+
+## Regenerate and Verify (CPU Only)
+
+From the repository root with Git, `uv`, and CPython 3.12 (tested on Linux x86-64 with CPython 3.12.3):
 
 ```sh
 work=$(mktemp -d)
@@ -39,13 +65,15 @@ cmp profiles/a100.csv "$work/a100.csv"
 "$work/env/bin/python" -B profiles/check_a100.py "$work/vidur"
 ```
 
-After setup the exporter needs neither network access nor model weights. The
-[manifest](../experiments/paper.toml) records source and table digests. Each
-run fits from scratch in a temporary cache. To bound regeneration cost, we
-use Vidur's random forest with one fixed configuration (32 trees, depth 16,
-minimum split 2, two folds, serial fits, NumPy seed 42), not its full tuning
-grid. `check_a100.py` calls the predictor on a 128-token chunk after 6144
-processed tokens and on the unequal-context decode pair above. The shipped
-rows are **18,696,410 ns** and **10,884,036 ns**, within half a nanosecond of
-the unrounded predictions. These are predictor consistency checks, not GPU
-validation or routing outcomes.
+After cloning and installing dependencies from [`requirements.txt`](requirements.txt), the exporter requires neither network access nor Llama model weights. Source file and output table SHA-256 digests are recorded in [`../experiments/paper.toml`](../experiments/paper.toml).
+
+### Consistency Verification (`check_a100.py`)
+
+[`check_a100.py`](check_a100.py) compares two shipped rows against fresh calls to the pinned predictor:
+
+| Checked phase | Batch shape | Shipped `a100.csv` value | Tolerance vs. unrounded prediction |
+| --- | --- | ---: | --- |
+| Prefill | 1 request, `128`-token chunk after `6,144` processed tokens | **18,696,410 ns** | Within `0.5 ns` |
+| Decode | 2 requests, unequal contexts `512` and `1,536` (mean `1,024`), 1 token each | **10,884,036 ns** | Within `0.5 ns` |
+
+These checks verify exporter and predictor consistency only; they are **not** hardware GPU validation or routing outcomes.

@@ -1,4 +1,5 @@
-//! S37: re-use the S34 intervention on the setup-qualified source ladder.
+//! Source-queue forced-cut comparison: reuse the destination-overlap forced-cut
+//! intervention on the setup-qualified source ladder.
 use super::{
     Registration, check, forced,
     replays::{Cell, CopyAtArrival, Placement, Run, delta},
@@ -263,8 +264,9 @@ pub(super) fn run(r: &Registration, profile: &Profile) -> Result<Vec<u8>, String
                 link_forecast: r.comparison.link_forecast()?,
             };
             let audit = self::measure(&cell, &witness)?;
-            // Reuse the complete S34 schema so the original level can be
-            // extracted and directly compared without filtering events or IDs.
+            // Reuse the complete destination-overlap forced-cut schema so the
+            // original level can be extracted and directly compared without
+            // filtering events or IDs.
             let summary = summarize(&audit, &cell)?;
             if index > 0 {
                 out.push(b',');

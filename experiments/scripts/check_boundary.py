@@ -1,12 +1,21 @@
 """Check 1x controls against matched ledgers; derive an isolated A100 decision boundary."""
+import argparse
 import csv
 from pathlib import Path
 import tomllib
 
-root = Path(__file__).resolve().parent
-cfg = tomllib.loads((root / 'paper.toml').read_text())
+EXP_DIR = Path(__file__).resolve().parents[1]
+cfg = tomllib.loads((EXP_DIR / 'paper.toml').read_text())
 p = cfg['protocol']
-out = root / cfg['crossover']['output_dir']
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument(
+    '--paper-dir',
+    type=Path,
+    default=EXP_DIR / cfg['crossover']['output_dir'],
+    help='directory containing reproduced paper outputs',
+)
+out = parser.parse_args().paper_dir
 
 
 def rows(path):
@@ -49,7 +58,7 @@ for trace in ('conversation', 'toolagent'):
 # Isolated decision, B free, A unavailable for one 512-token cold service time.
 # No queue simulation: common service after prefix arrival cancels in the comparison.
 grid = {(r['phase'], int(r['cached_bucket_tokens']), int(r['new_tokens_per_request'])): int(r['predicted_ns'])
-        for r in rows(root / cfg['vidur_a100']['path']) if r['batch_size'] == '1'}
+        for r in rows(EXP_DIR / cfg['vidur_a100']['path']) if r['batch_size'] == '1'}
 chunk = p['prefill_chunk_tokens']
 saved = sum(grid['prefill', c, chunk] for c in range(0, 6144, chunk))
 backlog = sum(grid['prefill', c, chunk] for c in range(0, 512, chunk)) + grid['decode', 512, 1]

@@ -1,4 +1,4 @@
-"""Small independent S28 arithmetic and boundary fixtures."""
+"""Small independent trace-matrix arithmetic and boundary fixtures."""
 import unittest
 
 from trace_matrix import BLOCK_BYTES, NS_PER_MS, POLICIES, calibration_stats, compare, contrasts, receipt_bytes

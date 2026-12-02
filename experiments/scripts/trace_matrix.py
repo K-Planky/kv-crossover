@@ -219,57 +219,144 @@ def collect(raw, config_path):
 
 
 def render(pairs):
+    from xml.sax.saxutils import escape
+
     pooled = {(r["trace"], r["factors"], r["held_fixed"]): r["delta_goodput_rps"]
               for r in pairs if r["block"] == "pooled"}
     labels = [(r["factors"], r["held_fixed"]) for r in pairs
               if r["trace"] == TRACES[0] and r["block"] == "pooled"]
     lo = min(-.005, min(pooled.values()) - .005)
-    hi = max(.105, max(pooled.values()) + .005)
+    hi = max(.108, max(pooled.values()) + .008)
+
+    font = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    width, height = 1040, 596
+    plot_left, plot_right = 408, 992
+    row_h = 32
+    top_y = 148
 
     def x(delta):
-        return 390 + 600 * (delta - lo) / (hi - lo)
+        return plot_left + (plot_right - plot_left) * (delta - lo) / (hi - lo)
 
-    def label(x, y, text, size=14, style=""):
-        return f'<text x="{x}" y="{y}" font-size="{size}" {style}>{text}</text>'
+    def text(tx, ty, s, size=12, weight=400, fill="#334155", anchor="start"):
+        return (f'<text x="{tx:.2f}" y="{ty:.2f}" font-size="{size}" font-weight="{weight}" '
+                f'fill="{fill}" text-anchor="{anchor}">{escape(s)}</text>')
 
-    out = ['<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="518" viewBox="0 0 1020 518" '
-           'role="img" aria-labelledby="title description">',
-           '<title id="title">Continuous trace matrix: paired goodput changes</title>',
-           '<desc id="description">Twelve high-minus-low contrasts, each holding the remaining two factors fixed. '
-           'One dot per trace, matched across 26 cohorts. Dashed line marks the +0.1 useful-gain scale.</desc>',
-           '<rect width="1020" height="518" fill="white"/>',
-           '<g font-family="sans-serif" fill="#18242e">',
-           label(20, 33, 'Continuous trace matrix: paired goodput changes', 22),
-           label(20, 59, 'Original replay speed · 26 matched cohorts per trace · qualified A100 subset'),
-           label(20, 95, 'Factor ↑  |  other factors held fixed', style='font-weight="bold"')]
+    out = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">',
+        '<title id="title">Continuous trace matrix: paired goodput contrasts</title>',
+        '<desc id="desc">Twelve pooled high-minus-low single-factor goodput contrasts on the qualified A100 trace '
+        'subset at 1x continuous replay across 26 matched 60 s cohorts per trace. Conversation is shown in sapphire '
+        'blue and Tool/agent in burnt amber; the dashed line marks the +0.1 requests/s useful-gain scale.</desc>',
+        f'<rect width="{width}" height="{height}" rx="12" fill="#ffffff"/>',
+        f'<rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="11.25" '
+        'fill="none" stroke="#dce4ee" stroke-width="1.5"/>',
+        f'<g font-family="{font}">',
+        text(28, 36, "Continuous 1x trace matrix: paired goodput contrasts", 20, 700, "#0f172a"),
+        text(28, 57, "Qualified A100 trace subset · 26 matched 60 s cohorts/trace (1,560 s) · high minus low holding other factors fixed",
+             12.5, 500, "#475569"),
+    ]
+
+    # Top legend row
+    ly = 82
+    out.append(f'<circle cx="34" cy="{ly - 4}" r="4.8" fill="#1d4ed8"/>')
+    out.append(text(45, ly, "Conversation", 12, 600, "#1d4ed8"))
+    out.append(f'<circle cx="152" cy="{ly - 4}" r="4.8" fill="#c2410c"/>')
+    out.append(text(163, ly, "Tool/agent", 12, 600, "#c2410c"))
+    out.append(f'<rect x="260" y="{ly - 12}" width="16" height="14" rx="3" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.2"/>')
+    out.append(text(283, ly, "Registered primary contrast", 12, 500, "#475569"))
+    out.append(f'<line x1="482" y1="{ly - 4}" x2="510" y2="{ly - 4}" stroke="#c2410c" stroke-width="2" stroke-dasharray="5 3"/>')
+    out.append(text(518, ly, "+0.1 req/s useful-gain scale", 12, 500, "#475569"))
+
+    # Table / plot outer card
+    card_top = 98
+    card_bottom = card_top + 34 + row_h * len(labels) + 8
+    out.append(f'<rect x="24" y="{card_top}" width="992" height="{card_bottom - card_top}" rx="10" '
+               'fill="#ffffff" stroke="#dce4ee" stroke-width="1"/>')
+    out.append(f'<path d="M34 {card_top} H1006 Q1016 {card_top} 1016 {card_top + 10} V{card_top + 34} H24 '
+               f'V{card_top + 10} Q24 {card_top} 34 {card_top} Z" fill="#f8fafc"/>')
+    out.append(f'<line x1="24" y1="{card_top + 34}" x2="1016" y2="{card_top + 34}" stroke="#dce4ee" stroke-width="1"/>')
+    out.append(text(40, card_top + 22, "Factor", 12, 700, "#334155"))
+    out.append(text(124, card_top + 22, "Other factors held fixed", 12, 700, "#334155"))
+    out.append(text((plot_left + plot_right) / 2.0, card_top + 22, "Pooled delta on-time goodput (req/s)", 12, 700, "#334155", "middle"))
+
+    # Alternating row bands and primary highlight
     for j, key in enumerate(labels):
-        y = 119 + 28 * j
-        if key == ("menu", "scheduler-aware / aware"):
-            out.append(f'<rect x="12" y="{y-13}" width="987" height="27" fill="#e7f1f9"/>')
-        out.append(label(20, y + 5, '  |  '.join(key)))
+        y0 = top_y + row_h * j - row_h / 2.0
+        yc = top_y + row_h * j
+        is_primary = key == ("menu", "scheduler-aware / aware")
+        if is_primary:
+            out.append(f'<rect x="25" y="{y0:.2f}" width="990" height="{row_h}" fill="#eff6ff"/>')
+            out.append(f'<rect x="25" y="{y0:.2f}" width="4" height="{row_h}" fill="#1d4ed8"/>')
+            out.append(f'<line x1="25" y1="{y0:.2f}" x2="1015" y2="{y0:.2f}" stroke="#bfdbfe" stroke-width="1"/>')
+            out.append(f'<line x1="25" y1="{y0 + row_h:.2f}" x2="1015" y2="{y0 + row_h:.2f}" stroke="#bfdbfe" stroke-width="1"/>')
+        elif j % 2 == 1:
+            out.append(f'<rect x="25" y="{y0:.2f}" width="990" height="{row_h}" fill="#f8fafc"/>')
+
+        factor_lbl, fixed_lbl = key
+        out.append(text(40, yc + 4, factor_lbl, 12.5, 700, "#1d4ed8" if is_primary else "#0f172a"))
+        out.append(text(124, yc + 4, fixed_lbl, 12, 600 if is_primary else 400, "#1e3a8a" if is_primary else "#334155"))
+        if is_primary:
+            out.append(f'<rect x="314" y="{yc - 9:.2f}" width="66" height="18" rx="9" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>')
+            out.append(text(347, yc + 3.5, "PRIMARY", 9.5, 700, "#1d4ed8", "middle"))
+
+    # Vertical gridlines & threshold
+    grid_top = card_top + 34
+    grid_bottom = card_bottom
     for tick in (0, .025, .05, .075, USEFUL_GAIN):
         xx = x(tick)
-        color, dash = ('#88411b', ' stroke-dasharray="4 3"') if tick == USEFUL_GAIN else ('#b9c4cc', '')
-        out.extend([f'<line x1="{xx}" y1="105" x2="{xx}" y2="443" stroke="{color}"{dash}/>',
-                    label(xx, 462, f'{tick:g}', 12, 'text-anchor="middle"')])
+        if tick == USEFUL_GAIN:
+            out.append(f'<line x1="{xx:.2f}" y1="{grid_top}" x2="{xx:.2f}" y2="{grid_bottom}" '
+                       'stroke="#c2410c" stroke-width="2" stroke-dasharray="5 4"/>')
+            out.append(f'<rect x="{xx - 134:.2f}" y="{grid_top + 8}" width="126" height="22" rx="11" '
+                       'fill="#fff7ed" stroke="#fdba74" stroke-width="1"/>')
+            out.append(text(xx - 71, grid_top + 23, "+0.1 useful-gain scale", 10.5, 700, "#c2410c", "middle"))
+        elif tick == 0:
+            out.append(f'<line x1="{xx:.2f}" y1="{grid_top}" x2="{xx:.2f}" y2="{grid_bottom}" '
+                       'stroke="#64748b" stroke-width="1.5"/>')
+        else:
+            out.append(f'<line x1="{xx:.2f}" y1="{grid_top}" x2="{xx:.2f}" y2="{grid_bottom}" '
+                       'stroke="#e2e8f0" stroke-width="1"/>')
+        tick_lbl = f"+{tick:g}" if tick > 0 else "0"
+        out.append(text(xx, card_bottom + 20, tick_lbl, 11.5, 600 if tick in (0, USEFUL_GAIN) else 500,
+                        "#c2410c" if tick == USEFUL_GAIN else "#475569", "middle"))
+
+    # Lollipop stems, dots, and direct non-zero labels
+    x0 = x(0)
     for j, key in enumerate(labels):
-        for trace, dy, color in zip(TRACES, (-5, 5), ('#0072b2', '#a44213'), strict=True):
+        yc = top_y + row_h * j
+        for trace, dy, color in zip(TRACES, (-6.5, 6.5), ("#1d4ed8", "#c2410c"), strict=True):
             delta = pooled[trace, *key]
-            out.append(f'<circle cx="{x(delta)}" cy="{119+28*j+dy}" r="4" fill="{color}">'
-                       f'<title>{trace}: {delta:+.6f} on-time requests/s</title></circle>')
-    out.extend([label(20, 490, '● Conversation', style='fill="#0072b2"'),
-                label(155, 490, '● Tool/agent', style='fill="#a44213"'),
-                label(20, 509, 'Shading: registered primary menu contrast', 12),
-                label(690, 490, 'Δ on-time requests/s (high − low)', style='text-anchor="middle"'),
-                label(990, 509, 'Dashed: +0.1 useful-gain scale', 12, 'text-anchor="end"'), '</g></svg>'])
-    return '\n'.join(out) + '\n'
+            xd = x(delta)
+            yd = yc + dy
+            if abs(delta) > 1e-9:
+                out.append(f'<line x1="{x0:.2f}" y1="{yd:.2f}" x2="{xd:.2f}" y2="{yd:.2f}" '
+                           f'stroke="{color}" stroke-width="2.2" stroke-opacity="0.75"/>')
+            out.append(
+                f'<circle cx="{xd:.2f}" cy="{yd:.2f}" r="4.6" fill="{color}" stroke="#ffffff" stroke-width="1.3">'
+                f'<title>{escape(trace)} ({escape(key[0])} | {escape(key[1])}): {delta:+.6f} on-time requests/s</title></circle>'
+            )
+            if abs(delta) >= 0.0005:
+                lbl_x = xd + 8 if delta >= 0 else xd - 8
+                anchor = "start" if delta >= 0 else "end"
+                out.append(text(lbl_x, yd + 3.5, f"{delta:+.3f}", 10, 600, color, anchor))
+
+    out.append(text((plot_left + plot_right) / 2.0, card_bottom + 48,
+                    "Delta on-time requests/s (high minus low)", 12.5, 600, "#334155", "middle"))
+    out.append(text(28, card_bottom + 48, "All 24 pooled points lie below +0.1 req/s.", 11.5, 500, "#64748b"))
+    out.append("</g></svg>")
+    return "\n".join(out) + "\n"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("audit_json", type=Path)
     parser.add_argument("output_dir", type=Path, help="must not exist; parent must exist")
-    parser.add_argument("--config", type=Path, default=Path(__file__).with_name("followup-v1.toml"))
+    parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path(__file__).resolve().parents[1] / "followup-v1.toml",
+    )
     args = parser.parse_args()
     try:
         require(not args.output_dir.exists() and not args.output_dir.is_symlink(),

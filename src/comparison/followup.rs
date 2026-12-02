@@ -12,8 +12,9 @@ use kv_crossover::{
 use std::io::{self, Write as _};
 
 const NS_PER_MS: u64 = 1_000_000;
-// S17 (3a35ede) froze these bytes before any held-out execution. This also
-// pins the baseline digest, without relying on the call-site config path.
+// Follow-up v1 registration (frozen at commit 3a35ede) before any held-out
+// execution. This also pins the baseline digest, without relying on the
+// call-site config path.
 const REGISTRATION_SHA256: &str =
     "e282f56e115927bb00eee1b0d4029aa54a002cc14eff0858a4caf4e0d8e6c466";
 
