@@ -51,7 +51,25 @@ TOOL_TRACE = "data/mooncake/toolagent_trace.jsonl"
 PAIR_EXAMPLE = "examples/mooncake-pair.jsonl"
 
 DISPLAY_FONT = "demo/fonts/barlow-semi-condensed-latin-800.woff2"
+BODY_FONT_400 = "demo/fonts/go-latin-400.woff2"
+BODY_FONT_500 = "demo/fonts/go-latin-500.woff2"
+BODY_FONT_700 = "demo/fonts/go-latin-700.woff2"
+MONO_FONT_400 = "demo/fonts/noto-sans-mono-latin-400.woff2"
+MONO_FONT_700 = "demo/fonts/noto-sans-mono-latin-700.woff2"
 FONT_LICENSE = "demo/fonts/OFL.txt"
+BODY_FONT_LICENSE = "demo/fonts/GO-LICENSE.txt"
+MONO_FONT_LICENSE = "demo/fonts/NOTO-OFL.txt"
+EMBEDDED_FONT_ASSETS = (
+    DISPLAY_FONT,
+    BODY_FONT_400,
+    BODY_FONT_500,
+    BODY_FONT_700,
+    MONO_FONT_400,
+    MONO_FONT_700,
+    FONT_LICENSE,
+    BODY_FONT_LICENSE,
+    MONO_FONT_LICENSE,
+)
 
 PINNED_SHA256 = {
     PAPER_CONFIG: "3a1544d0e3c3b8e96e63fa2687e6849a7a1bf226448d7038722f7974308c3352",
@@ -247,7 +265,7 @@ def compute_simulator_fingerprint(root: Path = ROOT) -> str:
 
 def compute_source_fingerprint(root: Path = ROOT) -> str:
     """Deterministic SHA-256 over consumed pinned inputs, Rust sources, and demo builder/template."""
-    tracked = sorted(set(_tracked_simulator_relpaths(root) + ["demo/build.py", "demo/template.html", DISPLAY_FONT, FONT_LICENSE]))
+    tracked = sorted(set(_tracked_simulator_relpaths(root) + ["demo/build.py", "demo/template.html", *EMBEDDED_FONT_ASSETS]))
     h = hashlib.sha256()
     for rel in tracked:
         path = root / rel
@@ -2682,35 +2700,39 @@ def render_comparison_svg(branches: list[Branch]) -> str:
     height = 126 + (len(branches) - 1) * 52 + 120
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 {height}" role="img" '
-        f'aria-label="{escape(title)}" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#161812">',
+        f'aria-label="{escape(title)}" font-family="\'Go\', \'Segoe UI\', system-ui, -apple-system, \'Liberation Sans\', sans-serif" font-size="14" fill="#161812">',
         f"<title>{escape(title)}</title>",
         '<rect width="1000" height="' + str(height) + '" fill="#fff"/>',
         '<path d="M0 2h1000" stroke="#161812" stroke-width="4"/><path d="M0 2h104" stroke="#d2f344" stroke-width="4"/>',
-        f'<text x="20" y="34" font-size="23" font-weight="700">{escape(title)}</text>',
-        '<text x="20" y="58" fill="#50594b">TTFT (ms): Bars show observed forced replay. Diamonds mark the serial forecast (nominal and aware agree).</text>',
-        '<text x="706" y="92" font-weight="700" fill="#343930">Observed / forecast (ms) · new MiB</text>',
+        f'<text x="20" y="34" font-size="22" font-weight="700">{escape(title)}</text>',
+        '<text x="20" y="58" fill="#4a5245">TTFT (ms): Solid olive bars show observed forced replay. Hollow blue diamonds mark the serial forecast (nominal and aware agree).</text>',
+        '<text x="706" y="92" font-weight="700" fill="#292e25">Observed / forecast (ms) · new MiB</text>',
     ]
+    axis_y = 124 + (len(branches) - 1) * 52 + 26
+    if is_trace and limit >= TTFT_TARGET_NS:
+        target_x = left + TTFT_TARGET_NS * (right - left) / limit
+        parts.append(f'<line x1="{target_x:.2f}" y1="98" x2="{target_x:.2f}" y2="{axis_y}" stroke="#a23c13" stroke-width="1.5" stroke-dasharray="4 3"/>')
+        parts.append(f'<text x="{target_x + 4:.2f}" y="92" fill="#a23c13" font-size="12" font-weight="700">1,000 ms TTFT target</text>')
     for i, b in enumerate(branches):
         y = 124 + i * 52
         obs_w = b.actual_ttft_ns * (right - left) / limit
         pred_x = left + b.nominal_ttft_ns * (right - left) / limit
         parts.append(f'<path d="M20 {y + 21}H980" stroke="#dce0d5"/>')
-        parts.append(f'<text x="20" y="{y + 5}" font-weight="600">{escape(b.label)}</text>')
+        parts.append(f'<text x="20" y="{y + 5}" font-weight="500">{escape(b.label)}</text>')
         parts.append(f'<rect x="{left}" y="{y - 9}" width="{obs_w:.2f}" height="18" fill="#436014"/>')
-        parts.append(f'<path d="M{pred_x:.2f} {y - 8}l8 8-8 8-8-8Z" fill="#125c83" stroke="#ffffff" stroke-width="1.5"/>')
+        parts.append(f'<path d="M{pred_x:.2f} {y - 8}l8 8-8 8-8-8Z" fill="#ffffff" stroke="#125c83" stroke-width="2.2"/>')
         parts.append(
             f'<text x="706" y="{y + 5}" font-variant-numeric="tabular-nums">'
             f"{ms_str(b.actual_ttft_ns)} / {ms_str(b.nominal_ttft_ns)} · {b.new_bytes // MIB}</text>"
         )
-    axis_y = 124 + (len(branches) - 1) * 52 + 26
-    parts.append(f'<path d="M{left} {axis_y}H{right}" stroke="#555d50"/>')
+    parts.append(f'<path d="M{left} {axis_y}H{right}" stroke="#4a5245"/>')
     for i in range(steps + 1):
         x = left + (right - left) * i / steps
         val = limit * i / steps / MS
-        parts.append(f'<path d="M{x:.2f} {axis_y}v5" stroke="#555d50"/>')
-        parts.append(f'<text x="{x:.2f}" y="{axis_y + 20}" text-anchor="middle" fill="#50594b">{val:,.0f}</text>')
+        parts.append(f'<path d="M{x:.2f} {axis_y}v5" stroke="#4a5245"/>')
+        parts.append(f'<text x="{x:.2f}" y="{axis_y + 20}" text-anchor="middle" fill="#4a5245">{val:,.0f}</text>')
     fastest = " / ".join(f"{b.worker}/{b.cut}" for b in branches if b.actual_ttft_ns == min(observed))
-    parts.append(f'<text x="20" y="{axis_y + 48}" font-weight="600">Fastest measured: {escape(fastest)}.</text>')
+    parts.append(f'<text x="20" y="{axis_y + 48}" font-weight="700">Fastest measured: {escape(fastest)}.</text>')
     if is_trace:
         ref = next(b for b in branches if b.reference)
         note = (
@@ -2719,7 +2741,7 @@ def render_comparison_svg(branches: list[Branch]) -> str:
         )
     else:
         note = "Only B cuts are measured while A has 119 ms left. The endpoints B/0 and B/4 tie at 90 ms."
-    parts.append(f'<text x="20" y="{axis_y + 72}" fill="#50594b">{escape(note)}</text>')
+    parts.append(f'<text x="20" y="{axis_y + 72}" fill="#4a5245">{escape(note)}</text>')
     parts.append("</svg>")
     return "".join(parts)
 
@@ -2764,20 +2786,20 @@ def render_static_fallback_html(payload: dict[str, object], hand_svg: str, trace
     <strong>Static fallback view:</strong> Interactive controls require JavaScript. Below are the verified static summary charts and reconciled results embedded directly in this file.
   </div>
   <section class="panel">
-    <div class="badge badge-syn">SYNTHETIC FIXTURE · CONSTRUCTED COSTS (NOT A100)</div>
-    <h2>Partial-copy hand fixture (Request 3, cuts B/0 to B/4)</h2>
+    <h2 class="topic-title">Partial-copy hand fixture (Request 3, cuts B/0 to B/4)</h2>
+    <div class="badge-row"><span class="badge badge-syn">SYNTHETIC FIXTURE</span><span class="badge">Constructed costs (not A100)</span></div>
     <p>Observed TTFT across forced cuts B/0 to B/4 is 90, 80, <strong>70</strong>, 80, 90 ms (physical copy 0 to 256 MiB). Two blocks fit under worker B's 40 ms remaining phase; a third adds 20 ms of copy wait to save 10 ms of prefill.</p>
     <div class="fallback-svg">{hand_svg}</div>
   </section>
   <section class="panel">
-    <div class="badge badge-cf">TRACE COUNTERFACTUAL · POST-SELECTED TEACHING CASE (1x A100)</div>
-    <h2>Request 1076 counterfactual branches (Tool/agent, 1x nominal)</h2>
+    <h2 class="topic-title">Request 1076 counterfactual branches (Tool/agent, 1x nominal)</h2>
+    <div class="badge-row"><span class="badge badge-cf">TRACE COUNTERFACTUAL</span><span class="badge">Post-selected teaching case (1x A100)</span></div>
     <p>Serial forecasts predict 20.77 to 21.57 s, while forced observed TTFT is 1.66 to 4.60 s. All four placements miss the 1,000 ms TTFT target and leave the measured cohort at 133/325 on time (0 gained, 0 lost).</p>
     <div class="fallback-svg">{trace_svg}</div>
   </section>
   <section class="panel">
-    <div class="badge badge-trace">PAIRED TRACE REPLAY · QUALIFIED A100 SUBSET</div>
-    <h2>Mooncake trace findings (separate denominators: Conversation vs Tool/agent)</h2>
+    <h2 class="topic-title">Mooncake trace findings (separate denominators: Conversation vs Tool/agent)</h2>
+    <div class="badge-row"><span class="badge badge-trace">PAIRED TRACE REPLAY</span><span class="badge">Qualified A100 subset</span></div>
     <div class="table-scroll">
       <table class="data-table">
         <thead><tr><th>Study</th><th>Conversation</th><th>Tool/agent</th></tr></thead>
@@ -2791,8 +2813,8 @@ def render_static_fallback_html(payload: dict[str, object], hand_svg: str, trace
     </div>
   </section>
   <section class="panel">
-    <div class="badge badge-grid">DESIGNED A100 GRID · NOT TRACE PREVALENCE</div>
-    <h2>Source-queue overlap crossover (54 cells)</h2>
+    <h2 class="topic-title">Source-queue overlap crossover (54 cells)</h2>
+    <div class="badge-row"><span class="badge badge-grid">DESIGNED A100 GRID</span><span class="badge">Not trace prevalence</span></div>
     <p>Elevated <code>some</code> primary slice ({prim['cells']} cells): {prim['wins']}/{prim['cells']} interior wins, mean focal TTFT {prim['mean_ttft_change_ms']:+.3f} ms, mean drain traffic {prim['mean_drain_change_mib']:+.3f} MiB/cell, on-time {prim['on_time']}/{prim['offered']} ({prim['goodput_rps']:.3f} req/s each). Full 54-cell grid: {grid['wins']}/54 wins, mean focal TTFT {grid['mean_ttft_change_ms']:+.3f} ms, total drain saved {-grid['drain_change_mib']:,} MiB, on-time {grid['on_time']}/{grid['offered']} ({grid['goodput_rps']:.3f} req/s each).</p>
   </section>
 """.strip()
@@ -2946,13 +2968,22 @@ def assemble_bundle(raw: dict[str, object], root: Path = ROOT) -> dict[str, str]
     json_blob = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
 
     template = (root / "demo/template.html").read_text(encoding="utf-8")
+    font_licenses = "\n\n===========================================================\n\n".join(
+        (root / lic).read_text(encoding="utf-8").strip()
+        for lic in (FONT_LICENSE, BODY_FONT_LICENSE, MONO_FONT_LICENSE)
+    )
     html = (
         template.replace("@@SOURCE_FINGERPRINT@@", escape(source_fingerprint))
         .replace("@@DATA_FINGERPRINT@@", escape(data_fingerprint))
         .replace("@@BUILD_FINGERPRINT@@", escape(source_fingerprint))
         .replace("@@STATIC_FALLBACK@@", fallback_html)
         .replace("@@DISPLAY_FONT@@", base64.b64encode((root / DISPLAY_FONT).read_bytes()).decode("ascii"))
-        .replace("@@FONT_LICENSE@@", (root / FONT_LICENSE).read_text(encoding="utf-8"))
+        .replace("@@BODY_FONT_400@@", base64.b64encode((root / BODY_FONT_400).read_bytes()).decode("ascii"))
+        .replace("@@BODY_FONT_500@@", base64.b64encode((root / BODY_FONT_500).read_bytes()).decode("ascii"))
+        .replace("@@BODY_FONT_700@@", base64.b64encode((root / BODY_FONT_700).read_bytes()).decode("ascii"))
+        .replace("@@MONO_FONT_400@@", base64.b64encode((root / MONO_FONT_400).read_bytes()).decode("ascii"))
+        .replace("@@MONO_FONT_700@@", base64.b64encode((root / MONO_FONT_700).read_bytes()).decode("ascii"))
+        .replace("@@FONT_LICENSE@@", font_licenses)
         .replace("@@DEMO_JSON@@", json_blob)
     )
     require("@@" not in html, "unreplaced template marker in demo/template.html")
