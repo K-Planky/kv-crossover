@@ -1,92 +1,93 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="502" viewBox="0 0 1000 502" role="img" aria-labelledby="title desc">
 <title id="title">Paired-policy crossover: focal TTFT saved vs drain traffic saved</title>
 <desc id="desc">Two-column diverging bar chart for the 7 changed paired-policy cells on the source-queue grid. Every changed cell saves 95.5 to 317.7 ms of focal TTFT; five save 192 to 448 MiB of drain traffic, one ties at 0 MiB, and one spends 128 MiB more. Primary 18-cell slice averages -76.7 ms TTFT and -78.2 MiB/cell with 0 extra on-time probes.</desc>
-<rect width="1000" height="502" rx="12" fill="#ffffff"/>
-<rect x="0.75" y="0.75" width="998.5" height="500.5" rx="11.25" fill="none" stroke="#dce4ee" stroke-width="1.5"/>
-<g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
-<text x="28.00" y="36.00" font-size="19.5" font-weight="700" fill="#0f172a" text-anchor="start">Paired-policy crossover: focal TTFT saved vs drain traffic saved</text>
-<text x="28.00" y="58.00" font-size="12" font-weight="500" fill="#475569" text-anchor="start">Synthetic A100 paired-policy source-queue grid · 7 changed probe cells of 54 (47 tie) · positive bars favor budgeted menu</text>
-<rect x="24.0" y="78.0" width="952.0" height="354.0" rx="10" fill="#ffffff" stroke="#dce4ee" stroke-width="1"/>
-<path d="M34 78.0 H966 Q976 78.0 976 88.0 V112.0 H24 V88.0 Q24 78.0 34 78.0 Z" fill="#f8fafc"/>
-<line x1="24" y1="112.0" x2="976" y2="112.0" stroke="#dce4ee" stroke-width="1"/>
-<text x="38.00" y="100.00" font-size="12" font-weight="700" fill="#334155" text-anchor="start">B setup · link</text>
-<text x="214.00" y="100.00" font-size="12" font-weight="700" fill="#334155" text-anchor="start">Cut transition</text>
-<text x="464.00" y="100.00" font-size="12" font-weight="700" fill="#334155" text-anchor="middle">Focal TTFT saved (ms)</text>
-<text x="790.00" y="100.00" font-size="12" font-weight="700" fill="#334155" text-anchor="middle">Drain traffic saved (MiB)</text>
-<line x1="342.00" y1="112.0" x2="342.00" y2="400.0" stroke="#94a3b8" stroke-width="1.4"/>
-<text x="342.00" y="418.00" font-size="11" font-weight="600" fill="#64748b" text-anchor="middle">0</text>
-<line x1="411.71" y1="112.0" x2="411.71" y2="400.0" stroke="#e2e8f0" stroke-width="1"/>
-<text x="411.71" y="418.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">100</text>
-<line x1="481.43" y1="112.0" x2="481.43" y2="400.0" stroke="#e2e8f0" stroke-width="1"/>
-<text x="481.43" y="418.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">200</text>
-<line x1="551.14" y1="112.0" x2="551.14" y2="400.0" stroke="#e2e8f0" stroke-width="1"/>
-<text x="551.14" y="418.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">300</text>
-<line x1="658.88" y1="112.0" x2="658.88" y2="400.0" stroke="#e2e8f0" stroke-width="1"/>
-<text x="658.88" y="418.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">−128</text>
-<line x1="715.20" y1="112.0" x2="715.20" y2="400.0" stroke="#94a3b8" stroke-width="1.4"/>
-<text x="715.20" y="418.00" font-size="11" font-weight="600" fill="#64748b" text-anchor="middle">0</text>
-<line x1="771.52" y1="112.0" x2="771.52" y2="400.0" stroke="#e2e8f0" stroke-width="1"/>
-<text x="771.52" y="418.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">+128</text>
-<line x1="827.84" y1="112.0" x2="827.84" y2="400.0" stroke="#e2e8f0" stroke-width="1"/>
-<text x="827.84" y="418.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">+256</text>
-<line x1="884.16" y1="112.0" x2="884.16" y2="400.0" stroke="#e2e8f0" stroke-width="1"/>
-<text x="884.16" y="418.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">+384</text>
-<line x1="940.48" y1="112.0" x2="940.48" y2="400.0" stroke="#e2e8f0" stroke-width="1"/>
-<text x="940.48" y="418.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">+512</text>
-<rect x="25" y="112.0" width="950" height="24" fill="#f8fafc"/>
-<text x="38.00" y="128.00" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="start">Added A wait: +461 ms (two_fifths)</text>
-<text x="38.00" y="159.00" font-size="12" font-weight="600" fill="#334155" text-anchor="start">1,536 tok · 0.375 GiB/s</text>
-<rect x="212" y="145.0" width="98" height="21" rx="10.5" fill="#fff7ed" stroke="#fdba74" stroke-width="1"/>
-<text x="261.00" y="159.00" font-size="11" font-weight="700" fill="#c2410c" text-anchor="middle">A/12 → B/2</text>
-<rect x="342.00" y="146.0" width="66.60" height="18" rx="4" fill="#0f766e"/>
-<text x="415.60" y="159.00" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="start">+95.5</text>
-<rect x="658.88" y="146.0" width="56.32" height="18" rx="4" fill="#c2410c"/>
-<text x="652.88" y="159.00" font-size="11.5" font-weight="700" fill="#c2410c" text-anchor="end">−128</text>
-<text x="38.00" y="191.00" font-size="12" font-weight="600" fill="#334155" text-anchor="start">1,536 tok · 0.5 GiB/s</text>
-<rect x="212" y="177.0" width="98" height="21" rx="10.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
-<text x="261.00" y="191.00" font-size="11" font-weight="700" fill="#0f766e" text-anchor="middle">B/12 → B/3</text>
-<rect x="342.00" y="178.0" width="153.04" height="18" rx="4" fill="#0f766e"/>
-<text x="502.04" y="191.00" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="start">+219.5</text>
-<rect x="715.20" y="178.0" width="197.12" height="18" rx="4" fill="#0f766e"/>
-<text x="919.32" y="191.00" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="start">+448</text>
-<text x="38.00" y="223.00" font-size="12" font-weight="600" fill="#334155" text-anchor="start">4,096 tok · 0.5 GiB/s</text>
-<rect x="212" y="209.0" width="98" height="21" rx="10.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
-<text x="261.00" y="223.00" font-size="11" font-weight="700" fill="#0f766e" text-anchor="middle">B/12 → B/7</text>
-<rect x="342.00" y="210.0" width="112.95" height="18" rx="4" fill="#0f766e"/>
-<text x="461.95" y="223.00" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="start">+162.0</text>
-<rect x="715.20" y="210.0" width="84.48" height="18" rx="4" fill="#0f766e"/>
-<text x="806.68" y="223.00" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="start">+192</text>
-<rect x="25" y="244.0" width="950" height="24" fill="#f8fafc"/>
-<text x="38.00" y="260.00" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="start">Added A wait: +921 ms (four_fifths)</text>
-<text x="38.00" y="291.00" font-size="12" font-weight="600" fill="#334155" text-anchor="start">1,536 tok · 0.375 GiB/s</text>
-<rect x="212" y="277.0" width="98" height="21" rx="10.5" fill="#f1f5f9" stroke="#dce4ee" stroke-width="1"/>
-<text x="261.00" y="291.00" font-size="11" font-weight="700" fill="#475569" text-anchor="middle">B/0 → B/2</text>
-<rect x="342.00" y="278.0" width="142.95" height="18" rx="4" fill="#0f766e"/>
-<text x="491.95" y="291.00" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="start">+205.1</text>
-<circle cx="715.20" cy="287.0" r="4.2" fill="#475569"/>
-<text x="724.20" y="291.00" font-size="11.5" font-weight="600" fill="#64748b" text-anchor="start">0 (tie)</text>
-<text x="38.00" y="323.00" font-size="12" font-weight="600" fill="#334155" text-anchor="start">1,536 tok · 0.5 GiB/s</text>
-<rect x="212" y="309.0" width="98" height="21" rx="10.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
-<text x="261.00" y="323.00" font-size="11" font-weight="700" fill="#0f766e" text-anchor="middle">B/12 → B/3</text>
-<rect x="342.00" y="310.0" width="153.04" height="18" rx="4" fill="#0f766e"/>
-<text x="502.04" y="323.00" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="start">+219.5</text>
-<rect x="715.20" y="310.0" width="197.12" height="18" rx="4" fill="#0f766e"/>
-<text x="919.32" y="323.00" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="start">+448</text>
-<text x="38.00" y="355.00" font-size="12" font-weight="600" fill="#334155" text-anchor="start">4,096 tok · 0.375 GiB/s</text>
-<rect x="212" y="341.0" width="98" height="21" rx="10.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
-<text x="261.00" y="355.00" font-size="11" font-weight="700" fill="#0f766e" text-anchor="middle">B/12 → B/5</text>
-<rect x="342.00" y="342.0" width="221.47" height="18" rx="4" fill="#0f766e"/>
-<text x="570.47" y="355.00" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="start">+317.7</text>
-<rect x="715.20" y="342.0" width="112.64" height="18" rx="4" fill="#0f766e"/>
-<text x="834.84" y="355.00" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="start">+256</text>
-<text x="38.00" y="387.00" font-size="12" font-weight="600" fill="#334155" text-anchor="start">4,096 tok · 0.5 GiB/s</text>
-<rect x="212" y="373.0" width="98" height="21" rx="10.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
-<text x="261.00" y="387.00" font-size="11" font-weight="700" fill="#0f766e" text-anchor="middle">B/12 → B/7</text>
-<rect x="342.00" y="374.0" width="112.95" height="18" rx="4" fill="#0f766e"/>
-<text x="461.95" y="387.00" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="start">+162.0</text>
-<rect x="715.20" y="374.0" width="84.48" height="18" rx="4" fill="#0f766e"/>
-<text x="806.68" y="387.00" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="start">+192</text>
-<rect x="24" y="444.0" width="952" height="40" rx="8" fill="#f8fafc" stroke="#dce4ee" stroke-width="1"/>
-<rect x="24" y="444.0" width="4.5" height="40" rx="2.25" fill="#0f766e"/>
-<text x="40.00" y="468.50" font-size="12.5" font-weight="600" fill="#0f172a" text-anchor="start">Primary 18-cell slice: -76.7 ms mean TTFT, -78.2 MiB/cell; 0 extra on-time probes (all 7 &gt; 1,000 ms)</text>
+<rect width="1000" height="502" fill="#fff"/>
+<path d="M0 2H1000" stroke="#161812" stroke-width="4"/>
+<path d="M0 2H104" stroke="#d2f344" stroke-width="4"/>
+<g font-family="Arial, Helvetica, sans-serif" font-variant-numeric="tabular-nums">
+<text x="28.00" y="36.00" font-size="19.5" font-weight="700" fill="#161812" text-anchor="start">Paired-policy crossover: focal TTFT saved vs drain traffic saved</text>
+<text x="28.00" y="58.00" font-size="12" font-weight="500" fill="#50594b" text-anchor="start">Synthetic A100 paired-policy source-queue grid · 7 changed probe cells of 54 (47 tie) · positive bars favor budgeted menu</text>
+<rect x="24.0" y="78.0" width="952.0" height="354.0" fill="#ffffff" stroke="#cbd0c3" stroke-width="1"/>
+<rect x="25" y="79.0" width="950" height="33" fill="#f5f6f1"/>
+<line x1="24" y1="112.0" x2="976" y2="112.0" stroke="#cbd0c3" stroke-width="1"/>
+<text x="38.00" y="100.00" font-size="12" font-weight="700" fill="#343930" text-anchor="start">B setup · link</text>
+<text x="214.00" y="100.00" font-size="12" font-weight="700" fill="#343930" text-anchor="start">Cut transition</text>
+<text x="464.00" y="100.00" font-size="12" font-weight="700" fill="#343930" text-anchor="middle">Focal TTFT saved (ms)</text>
+<text x="790.00" y="100.00" font-size="12" font-weight="700" fill="#343930" text-anchor="middle">Drain traffic saved (MiB)</text>
+<line x1="342.00" y1="112.0" x2="342.00" y2="400.0" stroke="#919789" stroke-width="1.4"/>
+<text x="342.00" y="418.00" font-size="11" font-weight="600" fill="#555d50" text-anchor="middle">0</text>
+<line x1="411.71" y1="112.0" x2="411.71" y2="400.0" stroke="#dce0d5" stroke-width="1"/>
+<text x="411.71" y="418.00" font-size="11" font-weight="500" fill="#555d50" text-anchor="middle">100</text>
+<line x1="481.43" y1="112.0" x2="481.43" y2="400.0" stroke="#dce0d5" stroke-width="1"/>
+<text x="481.43" y="418.00" font-size="11" font-weight="500" fill="#555d50" text-anchor="middle">200</text>
+<line x1="551.14" y1="112.0" x2="551.14" y2="400.0" stroke="#dce0d5" stroke-width="1"/>
+<text x="551.14" y="418.00" font-size="11" font-weight="500" fill="#555d50" text-anchor="middle">300</text>
+<line x1="658.88" y1="112.0" x2="658.88" y2="400.0" stroke="#dce0d5" stroke-width="1"/>
+<text x="658.88" y="418.00" font-size="11" font-weight="500" fill="#555d50" text-anchor="middle">−128</text>
+<line x1="715.20" y1="112.0" x2="715.20" y2="400.0" stroke="#919789" stroke-width="1.4"/>
+<text x="715.20" y="418.00" font-size="11" font-weight="600" fill="#555d50" text-anchor="middle">0</text>
+<line x1="771.52" y1="112.0" x2="771.52" y2="400.0" stroke="#dce0d5" stroke-width="1"/>
+<text x="771.52" y="418.00" font-size="11" font-weight="500" fill="#555d50" text-anchor="middle">+128</text>
+<line x1="827.84" y1="112.0" x2="827.84" y2="400.0" stroke="#dce0d5" stroke-width="1"/>
+<text x="827.84" y="418.00" font-size="11" font-weight="500" fill="#555d50" text-anchor="middle">+256</text>
+<line x1="884.16" y1="112.0" x2="884.16" y2="400.0" stroke="#dce0d5" stroke-width="1"/>
+<text x="884.16" y="418.00" font-size="11" font-weight="500" fill="#555d50" text-anchor="middle">+384</text>
+<line x1="940.48" y1="112.0" x2="940.48" y2="400.0" stroke="#dce0d5" stroke-width="1"/>
+<text x="940.48" y="418.00" font-size="11" font-weight="500" fill="#555d50" text-anchor="middle">+512</text>
+<rect x="25" y="112.0" width="950" height="24" fill="#f5f6f1"/>
+<text x="38.00" y="128.00" font-size="11.5" font-weight="700" fill="#436014" text-anchor="start">Added A wait: +461 ms (two_fifths)</text>
+<text x="38.00" y="159.00" font-size="12" font-weight="600" fill="#343930" text-anchor="start">1,536 tok · 0.375 GiB/s</text>
+<rect x="212" y="145.0" width="98" height="21" fill="#faf0e9" stroke="#d5a387" stroke-width="1"/>
+<text x="261.00" y="159.00" font-size="11" font-weight="700" fill="#a23c13" text-anchor="middle">A/12 → B/2</text>
+<rect x="342.00" y="146.0" width="66.60" height="18" fill="#436014"/>
+<text x="415.60" y="159.00" font-size="11.5" font-weight="700" fill="#436014" text-anchor="start">+95.5</text>
+<rect x="658.88" y="146.0" width="56.32" height="18" fill="#a23c13"/>
+<text x="652.88" y="159.00" font-size="11.5" font-weight="700" fill="#a23c13" text-anchor="end">−128</text>
+<text x="38.00" y="191.00" font-size="12" font-weight="600" fill="#343930" text-anchor="start">1,536 tok · 0.5 GiB/s</text>
+<rect x="212" y="177.0" width="98" height="21" fill="#f0f5e5" stroke="#95ae63" stroke-width="1"/>
+<text x="261.00" y="191.00" font-size="11" font-weight="700" fill="#436014" text-anchor="middle">B/12 → B/3</text>
+<rect x="342.00" y="178.0" width="153.04" height="18" fill="#436014"/>
+<text x="502.04" y="191.00" font-size="11.5" font-weight="700" fill="#436014" text-anchor="start">+219.5</text>
+<rect x="715.20" y="178.0" width="197.12" height="18" fill="#436014"/>
+<text x="919.32" y="191.00" font-size="11.5" font-weight="700" fill="#436014" text-anchor="start">+448</text>
+<text x="38.00" y="223.00" font-size="12" font-weight="600" fill="#343930" text-anchor="start">4,096 tok · 0.5 GiB/s</text>
+<rect x="212" y="209.0" width="98" height="21" fill="#f0f5e5" stroke="#95ae63" stroke-width="1"/>
+<text x="261.00" y="223.00" font-size="11" font-weight="700" fill="#436014" text-anchor="middle">B/12 → B/7</text>
+<rect x="342.00" y="210.0" width="112.95" height="18" fill="#436014"/>
+<text x="461.95" y="223.00" font-size="11.5" font-weight="700" fill="#436014" text-anchor="start">+162.0</text>
+<rect x="715.20" y="210.0" width="84.48" height="18" fill="#436014"/>
+<text x="806.68" y="223.00" font-size="11.5" font-weight="700" fill="#436014" text-anchor="start">+192</text>
+<rect x="25" y="244.0" width="950" height="24" fill="#f5f6f1"/>
+<text x="38.00" y="260.00" font-size="11.5" font-weight="700" fill="#16465e" text-anchor="start">Added A wait: +921 ms (four_fifths)</text>
+<text x="38.00" y="291.00" font-size="12" font-weight="600" fill="#343930" text-anchor="start">1,536 tok · 0.375 GiB/s</text>
+<rect x="212" y="277.0" width="98" height="21" fill="#ecefe6" stroke="#cbd0c3" stroke-width="1"/>
+<text x="261.00" y="291.00" font-size="11" font-weight="700" fill="#50594b" text-anchor="middle">B/0 → B/2</text>
+<rect x="342.00" y="278.0" width="142.95" height="18" fill="#436014"/>
+<text x="491.95" y="291.00" font-size="11.5" font-weight="700" fill="#436014" text-anchor="start">+205.1</text>
+<circle cx="715.20" cy="287.0" r="4.2" fill="#50594b"/>
+<text x="724.20" y="291.00" font-size="11.5" font-weight="600" fill="#555d50" text-anchor="start">0 (tie)</text>
+<text x="38.00" y="323.00" font-size="12" font-weight="600" fill="#343930" text-anchor="start">1,536 tok · 0.5 GiB/s</text>
+<rect x="212" y="309.0" width="98" height="21" fill="#f0f5e5" stroke="#95ae63" stroke-width="1"/>
+<text x="261.00" y="323.00" font-size="11" font-weight="700" fill="#436014" text-anchor="middle">B/12 → B/3</text>
+<rect x="342.00" y="310.0" width="153.04" height="18" fill="#436014"/>
+<text x="502.04" y="323.00" font-size="11.5" font-weight="700" fill="#436014" text-anchor="start">+219.5</text>
+<rect x="715.20" y="310.0" width="197.12" height="18" fill="#436014"/>
+<text x="919.32" y="323.00" font-size="11.5" font-weight="700" fill="#436014" text-anchor="start">+448</text>
+<text x="38.00" y="355.00" font-size="12" font-weight="600" fill="#343930" text-anchor="start">4,096 tok · 0.375 GiB/s</text>
+<rect x="212" y="341.0" width="98" height="21" fill="#f0f5e5" stroke="#95ae63" stroke-width="1"/>
+<text x="261.00" y="355.00" font-size="11" font-weight="700" fill="#436014" text-anchor="middle">B/12 → B/5</text>
+<rect x="342.00" y="342.0" width="221.47" height="18" fill="#436014"/>
+<text x="570.47" y="355.00" font-size="11.5" font-weight="700" fill="#436014" text-anchor="start">+317.7</text>
+<rect x="715.20" y="342.0" width="112.64" height="18" fill="#436014"/>
+<text x="834.84" y="355.00" font-size="11.5" font-weight="700" fill="#436014" text-anchor="start">+256</text>
+<text x="38.00" y="387.00" font-size="12" font-weight="600" fill="#343930" text-anchor="start">4,096 tok · 0.5 GiB/s</text>
+<rect x="212" y="373.0" width="98" height="21" fill="#f0f5e5" stroke="#95ae63" stroke-width="1"/>
+<text x="261.00" y="387.00" font-size="11" font-weight="700" fill="#436014" text-anchor="middle">B/12 → B/7</text>
+<rect x="342.00" y="374.0" width="112.95" height="18" fill="#436014"/>
+<text x="461.95" y="387.00" font-size="11.5" font-weight="700" fill="#436014" text-anchor="start">+162.0</text>
+<rect x="715.20" y="374.0" width="84.48" height="18" fill="#436014"/>
+<text x="806.68" y="387.00" font-size="11.5" font-weight="700" fill="#436014" text-anchor="start">+192</text>
+<rect x="24" y="444.0" width="952" height="40" fill="#f5f6f1" stroke="#cbd0c3" stroke-width="1"/>
+<rect x="24" y="444.0" width="4.5" height="40" fill="#436014"/>
+<text x="40.00" y="468.50" font-size="12.5" font-weight="600" fill="#161812" text-anchor="start">Primary 18-cell slice: -76.7 ms mean TTFT, -78.2 MiB/cell; 0 extra on-time probes (all 7 &gt; 1,000 ms)</text>
 </g></svg>

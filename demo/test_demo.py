@@ -195,6 +195,18 @@ class DemoShowcaseReconciliationTests(unittest.TestCase):
         self.assertIn("<svg ", fb.group(1))
         self.assertIn('class="table-scroll"', fb.group(1))
         self.assertIn('class="fallback-svg"', fb.group(1))
+        # Every entry in the reading index is a real, simultaneously visible section.
+        index = re.search(r'<nav class="index-band"[^>]*>(.*?)</nav>', self.html, re.DOTALL)
+        self.assertIsNotNone(index)
+        chapters = re.findall(r'<a href="#([^"]+)">', index.group(1))
+        self.assertEqual(chapters, ["overview", "hand-challenge", "trace-1076", "traces", "overlap", "reproduce"])
+        for chapter in chapters:
+            section = re.search(rf'<section id="{chapter}"([^>]*)>', self.html)
+            self.assertIsNotNone(section)
+            self.assertNotIn('hidden', section.group(1))
+        self.assertNotIn('role="tabpanel"', self.html)
+        self.assertIn('id="policy-atlas">', self.html)
+        self.assertIn('src: url(data:font/woff2;base64,', self.html)
         # Both source_fingerprint and data_fingerprint embedded visibly, plus simulator_fingerprint in JSON
         prov = self.data["provenance"]
         self.assertEqual(prov["simulator_fingerprint"], demo_build.EXPECTED_SIMULATOR_FINGERPRINT)

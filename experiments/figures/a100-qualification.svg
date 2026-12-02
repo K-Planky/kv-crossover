@@ -1,55 +1,56 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="940" height="420" viewBox="0 0 940 420" role="img" aria-labelledby="title desc">
 <title id="title">A100 qualification filter: request vs reusable prefix retention</title>
 <desc id="desc">Grouped horizontal bar chart comparing request retention and unlimited-history potential reusable prefix token retention under the A100 &lt;= 8,192 token filter. Conversation retains 53.70% of requests (6,461/12,031) but only 14.95% of reusable prefix tokens (8.08M/54.06M). Tool/agent retains 77.63% of requests (18,326/23,608) and 61.78% of reusable prefix tokens (71.51M/115.74M).</desc>
-<rect width="940" height="420" rx="12" fill="#ffffff"/>
-<rect x="0.75" y="0.75" width="938.5" height="418.5" rx="11.25" fill="none" stroke="#dce4ee" stroke-width="1.5"/>
-<g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
-<text x="28.00" y="36.00" font-size="19" font-weight="700" fill="#0f172a" text-anchor="start">A100 qualification filter: requests retained vs reusable prefix tokens retained</text>
-<text x="28.00" y="58.00" font-size="12" font-weight="500" fill="#475569" text-anchor="start">Mooncake FAST'25 trace audit · Llama 3 8B &lt;= 8,192 token filter (input + output) · unlimited-history potential reuse</text>
-<rect x="28" y="72.0" width="14" height="12" rx="3" fill="#1d4ed8"/>
-<text x="48.00" y="83.00" font-size="11.5" font-weight="600" fill="#1d4ed8" text-anchor="start">Requests retained</text>
-<rect x="200" y="72.0" width="14" height="12" rx="3" fill="#0f766e"/>
-<text x="220.00" y="83.00" font-size="11.5" font-weight="600" fill="#0f766e" text-anchor="start">Unlimited-history potential reusable prefix tokens retained</text>
-<rect x="614" y="72.0" width="14" height="12" rx="3" fill="#f1f5f9" stroke="#dce4ee" stroke-width="1"/>
-<text x="634.00" y="83.00" font-size="11.5" font-weight="500" fill="#64748b" text-anchor="start">Excluded (&gt; 8,192 tokens)</text>
-<rect x="24.0" y="98.0" width="892.0" height="246.0" rx="10" fill="#ffffff" stroke="#dce4ee" stroke-width="1"/>
-<line x1="166.0" y1="132.0" x2="166.0" y2="302.0" stroke="#94a3b8" stroke-width="1.4"/>
-<text x="166.00" y="320.00" font-size="11" font-weight="600" fill="#64748b" text-anchor="middle">0%</text>
-<line x1="266.0" y1="132.0" x2="266.0" y2="302.0" stroke="#e2e8f0" stroke-width="1"/>
-<text x="266.00" y="320.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">20%</text>
-<line x1="366.0" y1="132.0" x2="366.0" y2="302.0" stroke="#e2e8f0" stroke-width="1"/>
-<text x="366.00" y="320.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">40%</text>
-<line x1="466.0" y1="132.0" x2="466.0" y2="302.0" stroke="#e2e8f0" stroke-width="1"/>
-<text x="466.00" y="320.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">60%</text>
-<line x1="566.0" y1="132.0" x2="566.0" y2="302.0" stroke="#e2e8f0" stroke-width="1"/>
-<text x="566.00" y="320.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle">80%</text>
-<line x1="666.0" y1="132.0" x2="666.0" y2="302.0" stroke="#e2e8f0" stroke-width="1"/>
-<text x="666.00" y="320.00" font-size="11" font-weight="600" fill="#64748b" text-anchor="middle">100%</text>
-<text x="416.00" y="336.00" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">Share of full Mooncake trace retained under &lt;= 8,192 token limit</text>
-<text x="682.00" y="120.00" font-size="11" font-weight="700" fill="#64748b" text-anchor="start">Retained share &amp; exact count</text>
-<rect x="38" y="144.0" width="4" height="54" rx="2" fill="#1d4ed8"/>
-<text x="50.00" y="166.00" font-size="14" font-weight="700" fill="#0f172a" text-anchor="start">Conversation</text>
-<text x="50.00" y="184.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">12,031 total reqs</text>
-<rect x="166.0" y="144.0" width="500.0" height="22" rx="5" fill="#f1f5f9"/>
-<rect x="166.0" y="144.0" width="268.51" height="22" rx="5" fill="#1d4ed8"/>
-<text x="682.00" y="159.00" font-size="11.5" font-weight="700" fill="#1d4ed8" text-anchor="start">53.70%  (6,461 / 12,031)</text>
-<rect x="166.0" y="174.0" width="500.0" height="22" rx="5" fill="#f1f5f9"/>
-<rect x="166.0" y="174.0" width="74.73" height="22" rx="5" fill="#0f766e"/>
-<text x="682.00" y="189.00" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="start">14.95%  (8.08M / 54.06M)</text>
-<rect x="369.4" y="176.0" width="168" height="18" rx="9" fill="#fff7ed" stroke="#fdba74" stroke-width="1"/>
-<text x="453.37" y="188.50" font-size="10" font-weight="700" fill="#c2410c" text-anchor="middle">85.1% of reusable tokens excluded</text>
-<line x1="38" y1="212.0" x2="902" y2="212.0" stroke="#e2e8f0" stroke-width="1"/>
-<rect x="38" y="230.0" width="4" height="54" rx="2" fill="#c2410c"/>
-<text x="50.00" y="252.00" font-size="14" font-weight="700" fill="#0f172a" text-anchor="start">Tool/agent</text>
-<text x="50.00" y="270.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">23,608 total reqs</text>
-<rect x="166.0" y="230.0" width="500.0" height="22" rx="5" fill="#f1f5f9"/>
-<rect x="166.0" y="230.0" width="388.13" height="22" rx="5" fill="#1d4ed8"/>
-<text x="682.00" y="245.00" font-size="11.5" font-weight="700" fill="#1d4ed8" text-anchor="start">77.63%  (18,326 / 23,608)</text>
-<rect x="166.0" y="260.0" width="500.0" height="22" rx="5" fill="#f1f5f9"/>
-<rect x="166.0" y="260.0" width="308.91" height="22" rx="5" fill="#0f766e"/>
-<text x="682.00" y="275.00" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="start">61.78%  (71.51M / 115.74M)</text>
-<rect x="24" y="358.0" width="892" height="44" rx="8" fill="#f8fafc" stroke="#dce4ee" stroke-width="1"/>
-<rect x="24" y="358.0" width="4.5" height="44" rx="2.25" fill="#c2410c"/>
-<text x="40.00" y="376.00" font-size="11.5" font-weight="600" fill="#0f172a" text-anchor="start">Subset scope: qualified trace results apply only to requests with input + output &lt;= 8,192 tokens, not full Mooncake releases.</text>
-<text x="40.00" y="393.00" font-size="10.5" font-weight="400" fill="#475569" text-anchor="start">Reusable prefix audit counts ordered full 512-token prefix blocks shared with any earlier request from empty history (excluded requests are neither donors nor consumers).</text>
+<rect width="940" height="420" fill="#fff"/>
+<path d="M0 2H940" stroke="#161812" stroke-width="4"/>
+<path d="M0 2H104" stroke="#d2f344" stroke-width="4"/>
+<g font-family="Arial, Helvetica, sans-serif" font-variant-numeric="tabular-nums">
+<text x="28.00" y="36.00" font-size="19" font-weight="700" fill="#161812" text-anchor="start">A100 qualification filter: requests retained vs reusable prefix tokens retained</text>
+<text x="28.00" y="58.00" font-size="12" font-weight="500" fill="#50594b" text-anchor="start">Mooncake FAST'25 trace audit · Llama 3 8B &lt;= 8,192 token filter (input + output) · unlimited-history potential reuse</text>
+<rect x="28" y="72.0" width="14" height="12" fill="#125c83"/>
+<text x="48.00" y="83.00" font-size="11.5" font-weight="600" fill="#125c83" text-anchor="start">Requests retained</text>
+<rect x="200" y="72.0" width="14" height="12" fill="#436014"/>
+<text x="220.00" y="83.00" font-size="11.5" font-weight="600" fill="#436014" text-anchor="start">Unlimited-history potential reusable prefix tokens retained</text>
+<rect x="614" y="72.0" width="14" height="12" fill="#ecefe6" stroke="#cbd0c3" stroke-width="1"/>
+<text x="634.00" y="83.00" font-size="11.5" font-weight="500" fill="#555d50" text-anchor="start">Excluded (&gt; 8,192 tokens)</text>
+<rect x="24.0" y="98.0" width="892.0" height="246.0" fill="#ffffff" stroke="#cbd0c3" stroke-width="1"/>
+<line x1="166.0" y1="132.0" x2="166.0" y2="302.0" stroke="#919789" stroke-width="1.4"/>
+<text x="166.00" y="320.00" font-size="11" font-weight="600" fill="#555d50" text-anchor="middle">0%</text>
+<line x1="266.0" y1="132.0" x2="266.0" y2="302.0" stroke="#dce0d5" stroke-width="1"/>
+<text x="266.00" y="320.00" font-size="11" font-weight="500" fill="#555d50" text-anchor="middle">20%</text>
+<line x1="366.0" y1="132.0" x2="366.0" y2="302.0" stroke="#dce0d5" stroke-width="1"/>
+<text x="366.00" y="320.00" font-size="11" font-weight="500" fill="#555d50" text-anchor="middle">40%</text>
+<line x1="466.0" y1="132.0" x2="466.0" y2="302.0" stroke="#dce0d5" stroke-width="1"/>
+<text x="466.00" y="320.00" font-size="11" font-weight="500" fill="#555d50" text-anchor="middle">60%</text>
+<line x1="566.0" y1="132.0" x2="566.0" y2="302.0" stroke="#dce0d5" stroke-width="1"/>
+<text x="566.00" y="320.00" font-size="11" font-weight="500" fill="#555d50" text-anchor="middle">80%</text>
+<line x1="666.0" y1="132.0" x2="666.0" y2="302.0" stroke="#dce0d5" stroke-width="1"/>
+<text x="666.00" y="320.00" font-size="11" font-weight="600" fill="#555d50" text-anchor="middle">100%</text>
+<text x="416.00" y="336.00" font-size="11" font-weight="600" fill="#50594b" text-anchor="middle">Share of full Mooncake trace retained under &lt;= 8,192 token limit</text>
+<text x="682.00" y="120.00" font-size="11" font-weight="700" fill="#555d50" text-anchor="start">Retained share &amp; exact count</text>
+<rect x="38" y="144.0" width="4" height="54" fill="#125c83"/>
+<text x="50.00" y="166.00" font-size="14" font-weight="700" fill="#161812" text-anchor="start">Conversation</text>
+<text x="50.00" y="184.00" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">12,031 total reqs</text>
+<rect x="166.0" y="144.0" width="500.0" height="22" fill="#ecefe6"/>
+<rect x="166.0" y="144.0" width="268.51" height="22" fill="#125c83"/>
+<text x="682.00" y="159.00" font-size="11.5" font-weight="700" fill="#125c83" text-anchor="start">53.70%  (6,461 / 12,031)</text>
+<rect x="166.0" y="174.0" width="500.0" height="22" fill="#ecefe6"/>
+<rect x="166.0" y="174.0" width="74.73" height="22" fill="#436014"/>
+<text x="682.00" y="189.00" font-size="11.5" font-weight="700" fill="#436014" text-anchor="start">14.95%  (8,080,384 / 54,063,104)</text>
+<rect x="369.4" y="176.0" width="168" height="18" fill="#faf0e9" stroke="#d5a387" stroke-width="1"/>
+<text x="453.37" y="188.50" font-size="10" font-weight="700" fill="#a23c13" text-anchor="middle">85.1% of reusable tokens excluded</text>
+<line x1="38" y1="212.0" x2="902" y2="212.0" stroke="#dce0d5" stroke-width="1"/>
+<rect x="38" y="230.0" width="4" height="54" fill="#a23c13"/>
+<text x="50.00" y="252.00" font-size="14" font-weight="700" fill="#161812" text-anchor="start">Tool/agent</text>
+<text x="50.00" y="270.00" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">23,608 total reqs</text>
+<rect x="166.0" y="230.0" width="500.0" height="22" fill="#ecefe6"/>
+<rect x="166.0" y="230.0" width="388.13" height="22" fill="#125c83"/>
+<text x="682.00" y="245.00" font-size="11.5" font-weight="700" fill="#125c83" text-anchor="start">77.63%  (18,326 / 23,608)</text>
+<rect x="166.0" y="260.0" width="500.0" height="22" fill="#ecefe6"/>
+<rect x="166.0" y="260.0" width="308.91" height="22" fill="#436014"/>
+<text x="682.00" y="275.00" font-size="11.5" font-weight="700" fill="#436014" text-anchor="start">61.78%  (71,506,432 / 115,741,696)</text>
+<rect x="24" y="358.0" width="892" height="44" fill="#f5f6f1" stroke="#cbd0c3" stroke-width="1"/>
+<rect x="24" y="358.0" width="4.5" height="44" fill="#a23c13"/>
+<text x="40.00" y="376.00" font-size="11.5" font-weight="600" fill="#161812" text-anchor="start">Subset scope: qualified trace results apply only to requests with input + output &lt;= 8,192 tokens, not full Mooncake releases.</text>
+<text x="40.00" y="393.00" font-size="10.5" font-weight="400" fill="#50594b" text-anchor="start">Reusable prefix audit counts ordered full 512-token prefix blocks shared with any earlier request from empty history (excluded requests are neither donors nor consumers).</text>
 </g></svg>

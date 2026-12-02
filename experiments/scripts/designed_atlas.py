@@ -10,6 +10,8 @@ import tempfile
 from pathlib import Path
 from xml.sax.saxutils import escape
 
+import figure_style as plate
+
 SEEDS = {11: (1, 2, 3), 23: (2, 3, 1), 47: (3, 1, 2)}
 RATES = (536870912, 1073741824, 2147483648, 13421772800)
 TRAFFIC = ("no-injection", "independent", "joinable")
@@ -247,22 +249,16 @@ def render(atlas):
         ("link", ("longest", "serial", None),
          "Link forecast: contention-aware minus nominal", "held fixed: longest / serial"),
     ]
-    font = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
     width, height = 1120, 1280
-    svg = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-        f'viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">',
-        '<title id="title">Designed workload regime map on the registered A100 model</title>',
-        '<desc id="desc">Synthetic A100 designed workload (not Mooncake), 9 offered arrivals per run over a 3 s '
-        'measurement window across seeds 11, 23, and 47. Three one-factor contrast panels show probe cuts, paired '
-        'goodput, median paired TTFT, max neighbor gap, and physical routed MiB deltas.</desc>',
-        f'<rect width="{width}" height="{height}" rx="12" fill="#ffffff"/>',
-        f'<rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="11.25" '
-        'fill="none" stroke="#dce4ee" stroke-width="1.5"/>',
-        f'<g font-family="{font}">',
-    ]
+    svg = plate.svg_open(
+        width, height,
+        'Designed workload regime map on the registered A100 model',
+        'Synthetic A100 designed workload (not Mooncake), 9 offered arrivals per run over a 3 s '
+        'measurement window across seeds 11, 23, and 47. Three one-factor contrast panels show probe '
+        'cuts, paired goodput, median paired TTFT, max neighbor gap, and physical routed MiB deltas.',
+    )
 
-    def text(x, y, s, size=12, weight=400, fill="#334155", anchor="start"):
+    def text(x, y, s, size=12, weight=400, fill="#343930", anchor="start"):
         svg.append(
             f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" '
             f'fill="{fill}" text-anchor="{anchor}">{escape(s)}</text>'
@@ -278,74 +274,74 @@ def render(atlas):
         return result if len(values) == len(group) else f"{result} ({len(values)}/3)"
 
     # Header
-    text(28, 38, "Designed workload: observed changes on the registered A100 model", 21, 700, "#0f172a")
+    text(28, 38, "Designed workload: observed changes on the registered A100 model", 21, 700, plate.INK_TITLE)
     text(28, 60, "Synthetic A100 designed workload (not Mooncake) · 9 offered arrivals/run · 3 s window · seeds 11 / 23 / 47",
-         12.5, 500, "#475569")
+         12.5, 500, plate.SLATE)
 
     # Top legend swatch row
     legend = [
-        ("Gain", "#f0fdfa", "#0f766e", "#0f766e"),
-        ("Tie", "#f8fafc", "#94a3b8", "#475569"),
-        ("Loss", "#fff7ed", "#c2410c", "#c2410c"),
-        ("Mixed", "#f5f3ff", "#6d28d9", "#6d28d9"),
+        ("Gain", plate.GREEN_SOFT, plate.GREEN, plate.GREEN),
+        ("Tie", plate.SURFACE, plate.AXIS, plate.SLATE),
+        ("Loss", plate.AMBER_SOFT, plate.AMBER, plate.AMBER),
+        ("Mixed", plate.PLUM_SOFT, plate.PLUM, plate.PLUM),
     ]
     lx = 28
-    text(lx, 93, "Goodput outcome:", 12, 600, "#475569")
+    text(lx, 93, "Goodput outcome:", 12, 600, plate.SLATE)
     lx += 112
     for name, bg, border, fg in legend:
         w = 64 if name != "Mixed" else 70
-        svg.append(f'<rect x="{lx}" y="78" width="{w}" height="22" rx="11" fill="{bg}" stroke="{border}" stroke-width="1.2"/>')
+        svg.append(f'<rect x="{lx}" y="78" width="{w}" height="22" fill="{bg}" stroke="{border}" stroke-width="1.2"/>')
         svg.append(f'<circle cx="{lx + 13}" cy="89" r="4" fill="{border}"/>')
         text(lx + 23, 93, name, 11.5, 600, fg)
         lx += w + 10
-    text(1092, 93, "Probe cut: worker/blocks (x = transfer, l = local)", 12, 500, "#64748b", "end")
+    text(1092, 93, "Probe cut: worker/blocks (x = transfer, l = local)", 12, 500, plate.INK_MUTED, "end")
 
     # Three panels
     for panel, (factor, settings, title, fixed_note) in enumerate(panels):
         top = 116 + 382 * panel
-        svg.append(f'<rect x="24" y="{top}" width="1072" height="366" rx="10" fill="#f8fafc" stroke="#dce4ee" stroke-width="1"/>')
-        text(42, top + 28, title, 15.5, 700, "#0f172a")
+        svg.append(f'<rect x="24" y="{top}" width="1072" height="366" fill="{plate.SURFACE}" stroke="{plate.BORDER}" stroke-width="1"/>')
+        text(42, top + 28, title, 15.5, 700, plate.INK_TITLE)
         pill_w = 248
-        svg.append(f'<rect x="{1078 - pill_w}" y="{top + 11}" width="{pill_w}" height="24" rx="12" '
-                   'fill="#ffffff" stroke="#dce4ee" stroke-width="1"/>')
-        text(1078 - pill_w / 2, top + 27, fixed_note, 11.5, 600, "#475569", "middle")
+        svg.append(f'<rect x="{1078 - pill_w}" y="{top + 11}" width="{pill_w}" height="24" '
+                   'fill="#ffffff" stroke="#cbd0c3" stroke-width="1"/>')
+        text(1078 - pill_w / 2, top + 27, fixed_note, 11.5, 600, plate.SLATE, "middle")
 
         for col, rate in enumerate(RATES):
             x = 152 + 234 * col
-            text(x + 112, top + 54, f"{rate / (1 << 30):g} GiB/s", 13, 700, "#334155", "middle")
+            text(x + 112, top + 54, f"{rate / (1 << 30):g} GiB/s", 13, 700, plate.INK_BODY, "middle")
             for row, traffic in enumerate(TRAFFIC):
                 y = top + 64 + row * 98
                 if col == 0:
-                    text(42, y + 42, traffic, 12.5, 700, "#334155")
+                    text(42, y + 42, traffic, 12.5, 700, plate.INK_BODY)
                     sub = {"no-injection": "idle link", "independent": "competing copy", "joinable": "shared prefix"}[traffic]
-                    text(42, y + 58, sub, 11, 400, "#64748b")
+                    text(42, y + 58, sub, 11, 400, plate.INK_MUTED)
                 group = atlas[rate, traffic, factor, settings]
                 net = [d["net_on_time"] for d in group]
                 if min(net) < 0 < max(net):
-                    bg, border, accent, gp_col = "#f5f3ff", "#c4b5fd", "#6d28d9", "#6d28d9"
+                    bg, border, accent, gp_col = plate.PLUM_SOFT, plate.PLUM_BORDER, plate.PLUM, plate.PLUM
                 elif min(net) < 0:
-                    bg, border, accent, gp_col = "#fff7ed", "#fdba74", "#c2410c", "#c2410c"
+                    bg, border, accent, gp_col = plate.AMBER_SOFT, plate.AMBER_BORDER, plate.AMBER, plate.AMBER
                 elif max(net) > 0:
-                    bg, border, accent, gp_col = "#f0fdfa", "#99f6e4", "#0f766e", "#0f766e"
+                    bg, border, accent, gp_col = plate.GREEN_SOFT, plate.GREEN_BORDER, plate.GREEN, plate.GREEN
                 else:
-                    bg, border, accent, gp_col = "#ffffff", "#dce4ee", "#94a3b8", "#475569"
+                    bg, border, accent, gp_col = "#ffffff", plate.BORDER, plate.AXIS, plate.SLATE
 
-                svg.append(f'<rect x="{x}" y="{y}" width="224" height="90" rx="7" fill="{bg}" stroke="{border}" stroke-width="1.1"/>')
-                svg.append(f'<rect x="{x}" y="{y}" width="4.5" height="90" rx="2.25" fill="{accent}"/>')
+                svg.append(f'<rect x="{x}" y="{y}" width="224" height="90" fill="{bg}" stroke="{border}" stroke-width="1.1"/>')
+                svg.append(f'<rect x="{x}" y="{y}" width="4.5" height="90" fill="{accent}"/>')
                 cuts = list(dict.fromkeys(d["left_probe_cut"] + " → " + d["right_probe_cut"] for d in group))
                 cut_changed = any(d["left_probe_cut"] != d["right_probe_cut"] for d in group)
-                text(x + 13, y + 18, "Probe: " + ", ".join(cuts), 11.5, 700, accent if cut_changed else "#0f172a")
+                text(x + 13, y + 18, "Probe: " + ", ".join(cuts), 11.5, 700, accent if cut_changed else plate.INK_TITLE)
                 svg.append(f'<line x1="{x + 12}" y1="{y + 24}" x2="{x + 214}" y2="{y + 24}" stroke="{border}" stroke-width="0.8"/>')
 
                 rows_data = [
                     ("Goodput Δ", f"{span(group, 'delta_goodput_rps', digits=2)} req/s", gp_col, 700 if min(net) != 0 or max(net) != 0 else 500),
-                    ("Med. TTFT Δ", f"{span(group, 'median_paired_ttft_delta_ns', 1e6)} ms", "#334155", 500),
-                    ("Max nbr gap Δ", f"{span(group, 'delta_neighbor_max_gap_ns', 1e6)} ms", "#334155", 500),
-                    ("Routed Δ", f"{span(group, 'delta_routed_mib')} MiB", "#334155", 500),
+                    ("Med. TTFT Δ", f"{span(group, 'median_paired_ttft_delta_ns', 1e6)} ms", plate.INK_BODY, 500),
+                    ("Max nbr gap Δ", f"{span(group, 'delta_neighbor_max_gap_ns', 1e6)} ms", plate.INK_BODY, 500),
+                    ("Routed Δ", f"{span(group, 'delta_routed_mib')} MiB", plate.INK_BODY, 500),
                 ]
                 for idx, (k_lbl, v_lbl, v_col, v_w) in enumerate(rows_data):
                     ry = y + 39 + idx * 15
-                    text(x + 13, ry, k_lbl, 11, 500, "#64748b")
+                    text(x + 13, ry, k_lbl, 11, 500, plate.INK_MUTED)
                     text(x + 214, ry, v_lbl, 11, v_w, v_col, "end")
 
     svg.append("</g></svg>")

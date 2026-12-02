@@ -1,172 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="980" height="540" viewBox="0 0 980 540" role="img" aria-labelledby="title desc">
-<title id="title">KV-prefix routing architecture overview</title>
-<desc id="desc">Conceptual architecture diagram of KV-prefix routing across two workers connected by a shared KV link. An incoming prompt with 12 shared 512-token prefix blocks (768 MiB) and an uncached tail arrives at the router, which chooses between waiting on warm Worker A, recomputing cold on Worker B, or copying k blocks from A to B in parallel with B's busy phase.</desc>
-<rect width="980" height="540" rx="12" fill="#ffffff"/>
-<rect x="0.75" y="0.75" width="978.5" height="538.5" rx="11.25" fill="none" stroke="#dce4ee" stroke-width="1.5"/>
-<g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
-<defs>
-<marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#475569"/></marker>
-<marker id="arr-sapphire" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#1d4ed8"/></marker>
-<marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#c2410c"/></marker>
-<marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#0f766e"/></marker>
-</defs>
-<text x="28.00" y="36.00" font-size="19.5" font-weight="700" fill="#0f172a" text-anchor="start">KV-prefix routing: compute queues, prefix locality, and shared link contention</text>
-<text x="28.00" y="57.00" font-size="12" font-weight="500" fill="#475569" text-anchor="start">Conceptual architecture diagram (not an audited replay trace) · two identical A100 workers sharing one KV link</text>
-<rect x="24" y="72" width="932" height="240" rx="10" fill="#f8fafc" stroke="#dce4ee" stroke-width="1"/>
-<rect x="42" y="106" width="212" height="170" rx="9" fill="#ffffff" stroke="#dce4ee" stroke-width="1.2"/>
-<rect x="42" y="106" width="212" height="28" rx="9" fill="#f1f5f9"/>
-<rect x="42" y="124" width="212" height="10" fill="#f1f5f9"/>
-<text x="56.00" y="125.00" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="start">Incoming Request</text>
-<text x="56.00" y="152.00" font-size="11.5" font-weight="700" fill="#6d28d9" text-anchor="start">12 shared prefix blocks</text>
-<text x="56.00" y="167.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">12 x 512 tokens = 768 MiB</text>
-<rect x="56" y="176" width="24" height="15" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<text x="68.00" y="187.00" font-size="9" font-weight="700" fill="#6d28d9" text-anchor="middle">1</text>
-<rect x="84" y="176" width="24" height="15" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<text x="96.00" y="187.00" font-size="9" font-weight="700" fill="#6d28d9" text-anchor="middle">2</text>
-<rect x="112" y="176" width="24" height="15" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<text x="124.00" y="187.00" font-size="9" font-weight="700" fill="#6d28d9" text-anchor="middle">3</text>
-<rect x="140" y="176" width="24" height="15" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<text x="152.00" y="187.00" font-size="9" font-weight="700" fill="#6d28d9" text-anchor="middle">4</text>
-<rect x="168" y="176" width="24" height="15" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<text x="180.00" y="187.00" font-size="9" font-weight="700" fill="#6d28d9" text-anchor="middle">5</text>
-<rect x="196" y="176" width="24" height="15" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<text x="208.00" y="187.00" font-size="9" font-weight="700" fill="#6d28d9" text-anchor="middle">6</text>
-<rect x="56" y="196" width="24" height="15" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<text x="68.00" y="207.00" font-size="9" font-weight="700" fill="#6d28d9" text-anchor="middle">7</text>
-<rect x="84" y="196" width="24" height="15" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<text x="96.00" y="207.00" font-size="9" font-weight="700" fill="#6d28d9" text-anchor="middle">8</text>
-<rect x="112" y="196" width="24" height="15" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<text x="124.00" y="207.00" font-size="9" font-weight="700" fill="#6d28d9" text-anchor="middle">9</text>
-<rect x="140" y="196" width="24" height="15" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<text x="152.00" y="207.00" font-size="9" font-weight="700" fill="#6d28d9" text-anchor="middle">10</text>
-<rect x="168" y="196" width="24" height="15" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<text x="180.00" y="207.00" font-size="9" font-weight="700" fill="#6d28d9" text-anchor="middle">11</text>
-<rect x="196" y="196" width="24" height="15" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<text x="208.00" y="207.00" font-size="9" font-weight="700" fill="#6d28d9" text-anchor="middle">12</text>
-<text x="56.00" y="232.00" font-size="11.5" font-weight="600" fill="#334155" text-anchor="start">Uncached prompt tail</text>
-<rect x="56" y="240" width="180" height="18" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
-<text x="146.00" y="253.00" font-size="10" font-weight="500" fill="#475569" text-anchor="middle">new suffix tokens (must prefill)</text>
-<line x1="254" y1="190" x2="294" y2="190" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
-<rect x="298" y="114" width="184" height="154" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
-<text x="390.00" y="140.00" font-size="14" font-weight="700" fill="#1e3a8a" text-anchor="middle">KV-Prefix Router</text>
-<line x1="314" y1="150" x2="466" y2="150" stroke="#93c5fd" stroke-width="1"/>
-<text x="314.00" y="171.00" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Scores candidate cuts:</text>
-<text x="314.00" y="191.00" font-size="11" font-weight="500" fill="#334155" text-anchor="start">• Compute queue forecast</text>
-<text x="314.00" y="209.00" font-size="11" font-weight="500" fill="#334155" text-anchor="start">• Shared link forecast</text>
-<text x="314.00" y="227.00" font-size="11" font-weight="500" fill="#334155" text-anchor="start">• Picks min predicted TTFT</text>
-<rect x="312" y="238" width="156" height="20" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1"/>
-<text x="390.00" y="251.50" font-size="10" font-weight="600" fill="#1d4ed8" text-anchor="middle">No future / output peek</text>
-<path d="M482 152 C510 152, 510 128, 542 128" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-sapphire)"/>
-<circle cx="512" cy="134" r="10" fill="#1d4ed8"/>
-<text x="512.00" y="138.00" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
-<path d="M482 222 C510 222, 510 242, 542 242" fill="none" stroke="#c2410c" stroke-width="2.2" marker-end="url(#arr-amber)"/>
-<circle cx="512" cy="238" r="10" fill="#c2410c"/>
-<text x="512.00" y="242.00" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
-<path d="M482 244 C512 244, 512 272, 542 272" fill="none" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-teal)"/>
-<circle cx="512" cy="268" r="10" fill="#0f766e"/>
-<text x="512.00" y="272.00" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
-<rect x="546" y="86" width="390" height="86" rx="9" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.3"/>
-<rect x="546" y="86" width="5" height="86" rx="2.5" fill="#6d28d9"/>
-<text x="562.00" y="107.00" font-size="13.5" font-weight="700" fill="#0f172a" text-anchor="start">Worker A</text>
-<rect x="634" y="94" width="128" height="18" rx="9" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1"/>
-<text x="698.00" y="106.50" font-size="10" font-weight="700" fill="#6d28d9" text-anchor="middle">Warm prefix holder</text>
-<text x="562.00" y="128.00" font-size="11" font-weight="600" fill="#6d28d9" text-anchor="start">KV cache: 12 resident blocks</text>
-<rect x="562" y="136" width="11.5" height="22" rx="2" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<rect x="576" y="136" width="11.5" height="22" rx="2" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<rect x="590" y="136" width="11.5" height="22" rx="2" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<rect x="604" y="136" width="11.5" height="22" rx="2" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<rect x="618" y="136" width="11.5" height="22" rx="2" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<rect x="632" y="136" width="11.5" height="22" rx="2" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<rect x="646" y="136" width="11.5" height="22" rx="2" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<rect x="660" y="136" width="11.5" height="22" rx="2" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<rect x="674" y="136" width="11.5" height="22" rx="2" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<rect x="688" y="136" width="11.5" height="22" rx="2" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<rect x="702" y="136" width="11.5" height="22" rx="2" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<rect x="716" y="136" width="11.5" height="22" rx="2" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.9"/>
-<text x="754.00" y="128.00" font-size="11" font-weight="600" fill="#1e3a8a" text-anchor="start">Compute queue: busy backlog</text>
-<rect x="754" y="136" width="166" height="22" rx="4" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
-<line x1="796" y1="137" x2="796" y2="157" stroke="#1d4ed8" stroke-width="0.8" stroke-dasharray="2 2" stroke-opacity="0.32"/>
-<line x1="838" y1="137" x2="838" y2="157" stroke="#1d4ed8" stroke-width="0.8" stroke-dasharray="2 2" stroke-opacity="0.32"/>
-<line x1="880" y1="137" x2="880" y2="157" stroke="#1d4ed8" stroke-width="0.8" stroke-dasharray="2 2" stroke-opacity="0.32"/>
-<text x="837.00" y="151.00" font-size="10" font-weight="600" fill="#1e3a8a" text-anchor="middle">queued prefills / decodes</text>
-<line x1="630" y1="174" x2="630" y2="210" stroke="#0f766e" stroke-width="2.4" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
-<rect x="650" y="180" width="286" height="24" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
-<text x="793.00" y="196.00" font-size="10.5" font-weight="600" fill="#0f766e" text-anchor="middle">Shared KV link (competing copies share BW)</text>
-<rect x="546" y="214" width="390" height="84" rx="9" fill="#ffffff" stroke="#99f6e4" stroke-width="1.3"/>
-<rect x="546" y="214" width="5" height="84" rx="2.5" fill="#0f766e"/>
-<text x="562.00" y="235.00" font-size="13.5" font-weight="700" fill="#0f172a" text-anchor="start">Worker B</text>
-<rect x="634" y="222" width="136" height="18" rx="9" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
-<text x="702.00" y="234.50" font-size="10" font-weight="700" fill="#0f766e" text-anchor="middle">Cold / lighter queue</text>
-<text x="562.00" y="256.00" font-size="11" font-weight="600" fill="#0f766e" text-anchor="start">KV cache: 0 blocks (or k copied)</text>
-<rect x="562" y="264" width="11.5" height="22" rx="2" fill="#ccfbf1" stroke="#0f766e" stroke-width="0.9"/>
-<rect x="576" y="264" width="11.5" height="22" rx="2" fill="#ccfbf1" stroke="#0f766e" stroke-width="0.9"/>
-<rect x="590" y="264" width="11.5" height="22" rx="2" fill="#ccfbf1" stroke="#0f766e" stroke-width="0.9"/>
-<rect x="604" y="264" width="11.5" height="22" rx="2" fill="#ffffff" stroke="#dce4ee" stroke-width="0.9" stroke-dasharray="2 2"/>
-<rect x="618" y="264" width="11.5" height="22" rx="2" fill="#ffffff" stroke="#dce4ee" stroke-width="0.9" stroke-dasharray="2 2"/>
-<rect x="632" y="264" width="11.5" height="22" rx="2" fill="#ffffff" stroke="#dce4ee" stroke-width="0.9" stroke-dasharray="2 2"/>
-<rect x="646" y="264" width="11.5" height="22" rx="2" fill="#ffffff" stroke="#dce4ee" stroke-width="0.9" stroke-dasharray="2 2"/>
-<rect x="660" y="264" width="11.5" height="22" rx="2" fill="#ffffff" stroke="#dce4ee" stroke-width="0.9" stroke-dasharray="2 2"/>
-<rect x="674" y="264" width="11.5" height="22" rx="2" fill="#ffffff" stroke="#dce4ee" stroke-width="0.9" stroke-dasharray="2 2"/>
-<rect x="688" y="264" width="11.5" height="22" rx="2" fill="#ffffff" stroke="#dce4ee" stroke-width="0.9" stroke-dasharray="2 2"/>
-<rect x="702" y="264" width="11.5" height="22" rx="2" fill="#ffffff" stroke="#dce4ee" stroke-width="0.9" stroke-dasharray="2 2"/>
-<rect x="716" y="264" width="11.5" height="22" rx="2" fill="#ffffff" stroke="#dce4ee" stroke-width="0.9" stroke-dasharray="2 2"/>
-<text x="754.00" y="256.00" font-size="11" font-weight="600" fill="#334155" text-anchor="start">Compute: short busy phase</text>
-<rect x="754" y="264" width="76" height="22" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="1"/>
-<text x="792.00" y="279.00" font-size="10" font-weight="600" fill="#9a3412" text-anchor="middle">B busy</text>
-<rect x="836" y="264" width="84" height="22" rx="4" fill="#ffffff" stroke="#dce4ee" stroke-width="1" stroke-dasharray="3 2"/>
-<text x="878.00" y="279.00" font-size="10" font-weight="500" fill="#64748b" text-anchor="middle">ready earlier</text>
-<rect x="24.0" y="328.0" width="298.0" height="176.0" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.2"/>
-<path d="M34.0 328.0 H312.0 Q322.0 328.0 322.0 334.0 V334.0 H24.0 V334.0 Q24.0 328.0 34.0 328.0 Z" fill="#1d4ed8"/>
-<circle cx="46.0" cy="356.0" r="11" fill="#1d4ed8"/>
-<text x="46.00" y="360.00" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
-<text x="64.00" y="360.00" font-size="13.5" font-weight="700" fill="#0f172a" text-anchor="start">Wait on Worker A</text>
-<rect x="38.0" y="372.0" width="270.0" height="21" rx="10.5" fill="#eff6ff" stroke="#93c5fd" stroke-width="0.9"/>
-<text x="173.00" y="386.00" font-size="10.5" font-weight="700" fill="#1d4ed8" text-anchor="middle">Local reuse · A/12</text>
-<text x="38.00" y="410.00" font-size="11" font-weight="600" fill="#334155" text-anchor="start">Reuse all 12 cached blocks locally on A.</text>
-<text x="38.00" y="426.00" font-size="10.5" font-weight="400" fill="#64748b" text-anchor="start">Sends 0 bytes; pays A's compute queue wait,</text>
-<text x="38.00" y="440.00" font-size="10.5" font-weight="400" fill="#64748b" text-anchor="start">then prefills only the uncached tail.</text>
-<rect x="38.0" y="454.0" width="270.0" height="38" rx="6" fill="#f8fafc" stroke="#dce4ee" stroke-width="0.8"/>
-<rect x="46.0" y="464.0" width="136" height="18" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
-<text x="114.00" y="476.50" font-size="9.5" font-weight="600" fill="#1e3a8a" text-anchor="middle">A queue wait</text>
-<rect x="186.0" y="464.0" width="46" height="18" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
-<text x="209.00" y="476.50" font-size="9.5" font-weight="700" fill="#ffffff" text-anchor="middle">tail</text>
-<text x="242.00" y="476.50" font-size="10" font-weight="700" fill="#1d4ed8" text-anchor="start">→ TTFT</text>
-<rect x="341.0" y="328.0" width="298.0" height="176.0" rx="10" fill="#ffffff" stroke="#fdba74" stroke-width="1.2"/>
-<path d="M351.0 328.0 H629.0 Q639.0 328.0 639.0 334.0 V334.0 H341.0 V334.0 Q341.0 328.0 351.0 328.0 Z" fill="#c2410c"/>
-<circle cx="363.0" cy="356.0" r="11" fill="#c2410c"/>
-<text x="363.00" y="360.00" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
-<text x="381.00" y="360.00" font-size="13.5" font-weight="700" fill="#0f172a" text-anchor="start">Recompute on Worker B</text>
-<rect x="355.0" y="372.0" width="270.0" height="21" rx="10.5" fill="#fff7ed" stroke="#fdba74" stroke-width="0.9"/>
-<text x="490.00" y="386.00" font-size="10.5" font-weight="700" fill="#c2410c" text-anchor="middle">Cold prefill · B/0</text>
-<text x="355.00" y="410.00" font-size="11" font-weight="600" fill="#334155" text-anchor="start">Skip KV transfer; send 0 bytes to B.</text>
-<text x="355.00" y="426.00" font-size="10.5" font-weight="400" fill="#64748b" text-anchor="start">Avoids A's queue and link contention; pays full cold</text>
-<text x="355.00" y="440.00" font-size="10.5" font-weight="400" fill="#64748b" text-anchor="start">prefill of prefix + tail on B.</text>
-<rect x="355.0" y="454.0" width="270.0" height="38" rx="6" fill="#f8fafc" stroke="#dce4ee" stroke-width="0.8"/>
-<rect x="363.0" y="464.0" width="46" height="18" rx="3" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
-<text x="386.00" y="476.50" font-size="9.5" font-weight="600" fill="#475569" text-anchor="middle">B busy</text>
-<rect x="413.0" y="464.0" width="144" height="18" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1"/>
-<text x="485.00" y="476.50" font-size="9.5" font-weight="600" fill="#9a3412" text-anchor="middle">cold prefill (12 + tail)</text>
-<text x="563.00" y="476.50" font-size="10" font-weight="700" fill="#c2410c" text-anchor="start">→ TTFT</text>
-<rect x="658.0" y="328.0" width="298.0" height="176.0" rx="10" fill="#ffffff" stroke="#99f6e4" stroke-width="1.2"/>
-<path d="M668.0 328.0 H946.0 Q956.0 328.0 956.0 334.0 V334.0 H658.0 V334.0 Q658.0 328.0 668.0 328.0 Z" fill="#0f766e"/>
-<circle cx="680.0" cy="356.0" r="11" fill="#0f766e"/>
-<text x="680.00" y="360.00" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
-<text x="698.00" y="360.00" font-size="13.5" font-weight="700" fill="#0f172a" text-anchor="start">Partial or Full Transfer A → B</text>
-<rect x="672.0" y="372.0" width="270.0" height="21" rx="10.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="0.9"/>
-<text x="807.00" y="386.00" font-size="10.5" font-weight="700" fill="#0f766e" text-anchor="middle">Prefix copy · B/k (1 &lt;= k &lt;= 12)</text>
-<text x="672.00" y="410.00" font-size="11" font-weight="600" fill="#334155" text-anchor="start">Copy k blocks over the shared link to B.</text>
-<text x="672.00" y="426.00" font-size="10.5" font-weight="400" fill="#64748b" text-anchor="start">Overlaps copy with B's busy phase; prefills only the</text>
-<text x="672.00" y="440.00" font-size="10.5" font-weight="400" fill="#64748b" text-anchor="start">remaining (12 - k) suffix + tail.</text>
-<rect x="672.0" y="454.0" width="270.0" height="38" rx="6" fill="#f8fafc" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="679.00" y="468.00" font-size="8.5" font-weight="600" fill="#0f766e" text-anchor="start">Link</text>
-<rect x="704.0" y="458.0" width="84" height="13" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1"/>
-<text x="746.00" y="467.50" font-size="8.5" font-weight="700" fill="#0f766e" text-anchor="middle">copy k blocks</text>
-<line x1="788.0" y1="471.0" x2="788.0" y2="475.0" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="2 1"/>
-<text x="679.00" y="485.00" font-size="8.5" font-weight="600" fill="#475569" text-anchor="start">GPU</text>
-<rect x="704.0" y="475.0" width="64" height="13" rx="3" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
-<text x="736.00" y="484.50" font-size="8.5" font-weight="600" fill="#475569" text-anchor="middle">B busy</text>
-<rect x="788.0" y="475.0" width="92" height="13" rx="3" fill="#0f766e" stroke="#0f766e" stroke-width="1"/>
-<text x="834.00" y="484.50" font-size="8.5" font-weight="700" fill="#ffffff" text-anchor="middle">(12-k) + tail</text>
-<text x="885.00" y="484.50" font-size="9.5" font-weight="700" fill="#0f766e" text-anchor="start">→ TTFT</text>
-<text x="28.00" y="526.00" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Conceptual architecture diagram (not an audited replay trace). A100 Llama 3 8B KV block = 512 tokens = 64 MiB (12 blocks = 768 MiB).</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="478" viewBox="0 0 980 478" role="img" aria-labelledby="title desc">
+<title id="title">One prefix, three routes</title>
+<desc id="desc">Conceptual architecture diagram of two identical single-A100 workers sharing one bidirectional link. A holds twelve matching blocks. B starts cold. The router forecasts time to first token for local reuse, cold recompute and contiguous prefix copies, using only the state at arrival.</desc>
+<rect width="980" height="478" fill="#fff"/>
+<path d="M0 2H980" stroke="#161812" stroke-width="4"/>
+<path d="M0 2H104" stroke="#d2f344" stroke-width="4"/>
+<g font-family="Arial, Helvetica, sans-serif" font-variant-numeric="tabular-nums">
+<text x="28.00" y="51.00" font-size="38" font-weight="700" fill="#161812" text-anchor="start">One prefix, three routes</text>
+<text x="950.00" y="48.00" font-size="12" font-weight="700" fill="#50594b" text-anchor="end">LLAMA 3 8B  /  TWO A100 WORKERS</text>
+<text x="30.00" y="76.00" font-size="14" font-weight="400" fill="#50594b" text-anchor="start">Conceptual architecture diagram · one arriving prompt · transfers use a shared bidirectional KV link</text>
+<rect x="28" y="96" width="278" height="288" fill="#d2f344"/>
+<text x="46.00" y="127.00" font-size="20" font-weight="700" fill="#161812" text-anchor="start">Prefix held on A</text>
+<text x="46.00" y="153.00" font-size="14" font-weight="400" fill="#161812" text-anchor="start">12 matching blocks</text>
+<path d="M76 296l96 -38 88 35 -96 38Z" fill="#f0ffac" stroke="#161812"/><path d="M76 296l88 35v4l-88 -35Z" fill="#161812"/><path d="M164 331l96 -38v4l-96 38Z" fill="#bdce70" stroke="#161812"/>
+<path d="M76 289l96 -38 88 35 -96 38Z" fill="#f0ffac" stroke="#161812"/><path d="M76 289l88 35v4l-88 -35Z" fill="#161812"/><path d="M164 324l96 -38v4l-96 38Z" fill="#bdce70" stroke="#161812"/>
+<path d="M76 282l96 -38 88 35 -96 38Z" fill="#f0ffac" stroke="#161812"/><path d="M76 282l88 35v4l-88 -35Z" fill="#161812"/><path d="M164 317l96 -38v4l-96 38Z" fill="#bdce70" stroke="#161812"/>
+<path d="M76 275l96 -38 88 35 -96 38Z" fill="#f0ffac" stroke="#161812"/><path d="M76 275l88 35v4l-88 -35Z" fill="#161812"/><path d="M164 310l96 -38v4l-96 38Z" fill="#bdce70" stroke="#161812"/>
+<path d="M76 268l96 -38 88 35 -96 38Z" fill="#f0ffac" stroke="#161812"/><path d="M76 268l88 35v4l-88 -35Z" fill="#161812"/><path d="M164 303l96 -38v4l-96 38Z" fill="#bdce70" stroke="#161812"/>
+<path d="M76 261l96 -38 88 35 -96 38Z" fill="#f0ffac" stroke="#161812"/><path d="M76 261l88 35v4l-88 -35Z" fill="#161812"/><path d="M164 296l96 -38v4l-96 38Z" fill="#bdce70" stroke="#161812"/>
+<path d="M76 254l96 -38 88 35 -96 38Z" fill="#f0ffac" stroke="#161812"/><path d="M76 254l88 35v4l-88 -35Z" fill="#161812"/><path d="M164 289l96 -38v4l-96 38Z" fill="#bdce70" stroke="#161812"/>
+<path d="M76 247l96 -38 88 35 -96 38Z" fill="#f0ffac" stroke="#161812"/><path d="M76 247l88 35v4l-88 -35Z" fill="#161812"/><path d="M164 282l96 -38v4l-96 38Z" fill="#bdce70" stroke="#161812"/>
+<path d="M76 240l96 -38 88 35 -96 38Z" fill="#f0ffac" stroke="#161812"/><path d="M76 240l88 35v4l-88 -35Z" fill="#161812"/><path d="M164 275l96 -38v4l-96 38Z" fill="#bdce70" stroke="#161812"/>
+<path d="M76 233l96 -38 88 35 -96 38Z" fill="#f0ffac" stroke="#161812"/><path d="M76 233l88 35v4l-88 -35Z" fill="#161812"/><path d="M164 268l96 -38v4l-96 38Z" fill="#bdce70" stroke="#161812"/>
+<path d="M76 226l96 -38 88 35 -96 38Z" fill="#f0ffac" stroke="#161812"/><path d="M76 226l88 35v4l-88 -35Z" fill="#161812"/><path d="M164 261l96 -38v4l-96 38Z" fill="#bdce70" stroke="#161812"/>
+<path d="M76 219l96 -38 88 35 -96 38Z" fill="#f0ffac" stroke="#161812"/><path d="M76 219l88 35v4l-88 -35Z" fill="#161812"/><path d="M164 254l96 -38v4l-96 38Z" fill="#bdce70" stroke="#161812"/>
+<text x="46.00" y="365.00" font-size="26" font-weight="700" fill="#161812" text-anchor="start">768 MiB</text>
+<text x="286.00" y="362.00" font-size="13" font-weight="600" fill="#161812" text-anchor="end">6,144 tokens</text>
+<text x="334.00" y="125.00" font-size="20" font-weight="700" fill="#161812" text-anchor="start">Router forecast</text>
+<text x="334.00" y="149.00" font-size="14" font-weight="400" fill="#343930" text-anchor="start">Score legal placements from queue, cache and link state at arrival.</text>
+<path d="M334 169H952" stroke="#cbd0c3"/>
+<text x="334.00" y="203.00" font-size="26" font-weight="700" fill="#125c83" text-anchor="start">A/12</text>
+<text x="430.00" y="197.00" font-size="18" font-weight="700" fill="#161812" text-anchor="start">Wait on the warm worker</text>
+<text x="430.00" y="220.00" font-size="14" font-weight="400" fill="#343930" text-anchor="start">Wait for A, then prefill the local tail. No new copy.</text>
+<path d="M334 241H952" stroke="#cbd0c3"/>
+<text x="334.00" y="275.00" font-size="26" font-weight="700" fill="#a23c13" text-anchor="start">B/0</text>
+<text x="430.00" y="269.00" font-size="18" font-weight="700" fill="#161812" text-anchor="start">Recompute on B</text>
+<text x="430.00" y="292.00" font-size="14" font-weight="400" fill="#343930" text-anchor="start">Prefill the entire prompt on B. No new copy.</text>
+<path d="M334 313H952" stroke="#cbd0c3"/>
+<text x="334.00" y="347.00" font-size="26" font-weight="700" fill="#436014" text-anchor="start">B/k</text>
+<text x="430.00" y="341.00" font-size="18" font-weight="700" fill="#161812" text-anchor="start">Copy 1 to 12 contiguous blocks from A to B</text>
+<text x="430.00" y="364.00" font-size="14" font-weight="400" fill="#343930" text-anchor="start">Overlap the copy with B's work. Prefill the rest once B and the blocks are ready.</text>
+<path d="M28 405H952" stroke="#161812"/>
+<text x="28.00" y="433.00" font-size="15" font-weight="700" fill="#161812" text-anchor="start">512 tokens = 64 MiB per block</text>
+<text x="326.00" y="433.00" font-size="15" font-weight="600" fill="#343930" text-anchor="start">Pick the lowest predicted TTFT. Measure the first token on the event clock.</text>
+<text x="28.00" y="460.00" font-size="13" font-weight="400" fill="#50594b" text-anchor="start">All routes compute the uncached tail. Recorded response lengths and future arrivals are unavailable to the router.</text>
 </g></svg>

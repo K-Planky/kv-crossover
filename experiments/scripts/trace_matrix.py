@@ -11,6 +11,8 @@ import tempfile
 import tomllib
 from pathlib import Path
 
+import figure_style as plate
+
 from replication import (BLOCKS, NS_PER_MS, TARGETS, TRACES, USEFUL_GAIN,
                          normalize, require, source, verified_file, write_csv)
 
@@ -228,7 +230,6 @@ def render(pairs):
     lo = min(-.005, min(pooled.values()) - .005)
     hi = max(.108, max(pooled.values()) + .008)
 
-    font = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
     width, height = 1040, 596
     plot_left, plot_right = 408, 992
     row_h = 32
@@ -237,48 +238,45 @@ def render(pairs):
     def x(delta):
         return plot_left + (plot_right - plot_left) * (delta - lo) / (hi - lo)
 
-    def text(tx, ty, s, size=12, weight=400, fill="#334155", anchor="start"):
+    def text(tx, ty, s, size=12, weight=400, fill="#343930", anchor="start"):
         return (f'<text x="{tx:.2f}" y="{ty:.2f}" font-size="{size}" font-weight="{weight}" '
                 f'fill="{fill}" text-anchor="{anchor}">{escape(s)}</text>')
 
-    out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-        f'viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">',
-        '<title id="title">Continuous trace matrix: paired goodput contrasts</title>',
-        '<desc id="desc">Twelve pooled high-minus-low single-factor goodput contrasts on the qualified A100 trace '
-        'subset at 1x continuous replay across 26 matched 60 s cohorts per trace. Conversation is shown in sapphire '
-        'blue and Tool/agent in burnt amber; the dashed line marks the +0.1 requests/s useful-gain scale.</desc>',
-        f'<rect width="{width}" height="{height}" rx="12" fill="#ffffff"/>',
-        f'<rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="11.25" '
-        'fill="none" stroke="#dce4ee" stroke-width="1.5"/>',
-        f'<g font-family="{font}">',
-        text(28, 36, "Continuous 1x trace matrix: paired goodput contrasts", 20, 700, "#0f172a"),
+    out = plate.svg_open(
+        width, height,
+        'Continuous trace matrix: paired goodput contrasts',
+        'Twelve pooled high-minus-low single-factor goodput contrasts on the qualified A100 trace subset '
+        'at 1x continuous replay across 26 matched 60 s cohorts per trace. Conversation is shown in '
+        'blue circles and Tool/agent in orange squares; the dashed line marks the +0.1 requests/s useful-gain '
+        'scale.',
+    )
+    out.extend([
+        text(28, 36, "Continuous 1x trace matrix: paired goodput contrasts", 20, 700, plate.INK_TITLE),
         text(28, 57, "Qualified A100 trace subset · 26 matched 60 s cohorts/trace (1,560 s) · high minus low holding other factors fixed",
-             12.5, 500, "#475569"),
-    ]
+             12.5, 500, plate.SLATE),
+    ])
 
     # Top legend row
     ly = 82
-    out.append(f'<circle cx="34" cy="{ly - 4}" r="4.8" fill="#1d4ed8"/>')
-    out.append(text(45, ly, "Conversation", 12, 600, "#1d4ed8"))
-    out.append(f'<circle cx="152" cy="{ly - 4}" r="4.8" fill="#c2410c"/>')
-    out.append(text(163, ly, "Tool/agent", 12, 600, "#c2410c"))
-    out.append(f'<rect x="260" y="{ly - 12}" width="16" height="14" rx="3" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.2"/>')
-    out.append(text(283, ly, "Registered primary contrast", 12, 500, "#475569"))
-    out.append(f'<line x1="482" y1="{ly - 4}" x2="510" y2="{ly - 4}" stroke="#c2410c" stroke-width="2" stroke-dasharray="5 3"/>')
-    out.append(text(518, ly, "+0.1 req/s useful-gain scale", 12, 500, "#475569"))
+    out.append(f'<circle cx="34" cy="{ly - 4}" r="4.8" fill="{plate.BLUE}"/>')
+    out.append(text(45, ly, "Conversation", 12, 600, plate.BLUE))
+    out.append(f'<rect x="147.5" y="{ly - 8.5}" width="9" height="9" fill="{plate.AMBER}"/>')
+    out.append(text(163, ly, "Tool/agent", 12, 600, plate.AMBER))
+    out.append(f'<rect x="260" y="{ly - 12}" width="16" height="14" fill="{plate.BLUE_SOFT}" stroke="{plate.BLUE}" stroke-width="1.2"/>')
+    out.append(text(283, ly, "Registered primary contrast", 12, 500, plate.SLATE))
+    out.append(f'<line x1="482" y1="{ly - 4}" x2="510" y2="{ly - 4}" stroke="{plate.AMBER}" stroke-width="2" stroke-dasharray="5 3"/>')
+    out.append(text(518, ly, "+0.1 req/s useful-gain scale", 12, 500, plate.SLATE))
 
     # Table / plot outer card
     card_top = 98
     card_bottom = card_top + 34 + row_h * len(labels) + 8
-    out.append(f'<rect x="24" y="{card_top}" width="992" height="{card_bottom - card_top}" rx="10" '
-               'fill="#ffffff" stroke="#dce4ee" stroke-width="1"/>')
-    out.append(f'<path d="M34 {card_top} H1006 Q1016 {card_top} 1016 {card_top + 10} V{card_top + 34} H24 '
-               f'V{card_top + 10} Q24 {card_top} 34 {card_top} Z" fill="#f8fafc"/>')
-    out.append(f'<line x1="24" y1="{card_top + 34}" x2="1016" y2="{card_top + 34}" stroke="#dce4ee" stroke-width="1"/>')
-    out.append(text(40, card_top + 22, "Factor", 12, 700, "#334155"))
-    out.append(text(124, card_top + 22, "Other factors held fixed", 12, 700, "#334155"))
-    out.append(text((plot_left + plot_right) / 2.0, card_top + 22, "Pooled delta on-time goodput (req/s)", 12, 700, "#334155", "middle"))
+    out.append(f'<rect x="24" y="{card_top}" width="992" height="{card_bottom - card_top}" '
+               'fill="#ffffff" stroke="#cbd0c3" stroke-width="1"/>')
+    out.append(f'<rect x="25" y="{card_top + 1}" width="990" height="33" fill="{plate.SURFACE}"/>')
+    out.append(f'<line x1="24" y1="{card_top + 34}" x2="1016" y2="{card_top + 34}" stroke="{plate.BORDER}" stroke-width="1"/>')
+    out.append(text(40, card_top + 22, "Factor", 12, 700, plate.INK_BODY))
+    out.append(text(124, card_top + 22, "Other factors held fixed", 12, 700, plate.INK_BODY))
+    out.append(text((plot_left + plot_right) / 2.0, card_top + 22, "Pooled delta on-time goodput (req/s)", 12, 700, plate.INK_BODY, "middle"))
 
     # Alternating row bands and primary highlight
     for j, key in enumerate(labels):
@@ -286,19 +284,19 @@ def render(pairs):
         yc = top_y + row_h * j
         is_primary = key == ("menu", "scheduler-aware / aware")
         if is_primary:
-            out.append(f'<rect x="25" y="{y0:.2f}" width="990" height="{row_h}" fill="#eff6ff"/>')
-            out.append(f'<rect x="25" y="{y0:.2f}" width="4" height="{row_h}" fill="#1d4ed8"/>')
-            out.append(f'<line x1="25" y1="{y0:.2f}" x2="1015" y2="{y0:.2f}" stroke="#bfdbfe" stroke-width="1"/>')
-            out.append(f'<line x1="25" y1="{y0 + row_h:.2f}" x2="1015" y2="{y0 + row_h:.2f}" stroke="#bfdbfe" stroke-width="1"/>')
+            out.append(f'<rect x="25" y="{y0:.2f}" width="990" height="{row_h}" fill="{plate.BLUE_SOFT}"/>')
+            out.append(f'<rect x="25" y="{y0:.2f}" width="4" height="{row_h}" fill="{plate.BLUE}"/>')
+            out.append(f'<line x1="25" y1="{y0:.2f}" x2="1015" y2="{y0:.2f}" stroke="{plate.BLUE_BORDER}" stroke-width="1"/>')
+            out.append(f'<line x1="25" y1="{y0 + row_h:.2f}" x2="1015" y2="{y0 + row_h:.2f}" stroke="{plate.BLUE_BORDER}" stroke-width="1"/>')
         elif j % 2 == 1:
-            out.append(f'<rect x="25" y="{y0:.2f}" width="990" height="{row_h}" fill="#f8fafc"/>')
+            out.append(f'<rect x="25" y="{y0:.2f}" width="990" height="{row_h}" fill="{plate.SURFACE}"/>')
 
         factor_lbl, fixed_lbl = key
-        out.append(text(40, yc + 4, factor_lbl, 12.5, 700, "#1d4ed8" if is_primary else "#0f172a"))
-        out.append(text(124, yc + 4, fixed_lbl, 12, 600 if is_primary else 400, "#1e3a8a" if is_primary else "#334155"))
+        out.append(text(40, yc + 4, factor_lbl, 12.5, 700, plate.BLUE if is_primary else plate.INK_TITLE))
+        out.append(text(124, yc + 4, fixed_lbl, 12, 600 if is_primary else 400, plate.BLUE_DARK if is_primary else plate.INK_BODY))
         if is_primary:
-            out.append(f'<rect x="314" y="{yc - 9:.2f}" width="66" height="18" rx="9" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>')
-            out.append(text(347, yc + 3.5, "PRIMARY", 9.5, 700, "#1d4ed8", "middle"))
+            out.append(f'<rect x="314" y="{yc - 9:.2f}" width="66" height="18" fill="{plate.BLUE_LIGHT}" stroke="{plate.BLUE_BORDER}" stroke-width="1"/>')
+            out.append(text(347, yc + 3.5, "PRIMARY", 9.5, 700, plate.BLUE, "middle"))
 
     # Vertical gridlines & threshold
     grid_top = card_top + 34
@@ -307,43 +305,44 @@ def render(pairs):
         xx = x(tick)
         if tick == USEFUL_GAIN:
             out.append(f'<line x1="{xx:.2f}" y1="{grid_top}" x2="{xx:.2f}" y2="{grid_bottom}" '
-                       'stroke="#c2410c" stroke-width="2" stroke-dasharray="5 4"/>')
-            out.append(f'<rect x="{xx - 134:.2f}" y="{grid_top + 8}" width="126" height="22" rx="11" '
-                       'fill="#fff7ed" stroke="#fdba74" stroke-width="1"/>')
-            out.append(text(xx - 71, grid_top + 23, "+0.1 useful-gain scale", 10.5, 700, "#c2410c", "middle"))
+                       'stroke="#a23c13" stroke-width="2" stroke-dasharray="5 4"/>')
+            out.append(f'<rect x="{xx - 134:.2f}" y="{grid_top + 8}" width="126" height="22" '
+                       'fill="#faf0e9" stroke="#d5a387" stroke-width="1"/>')
+            out.append(text(xx - 71, grid_top + 23, "+0.1 useful-gain scale", 10.5, 700, plate.AMBER, "middle"))
         elif tick == 0:
             out.append(f'<line x1="{xx:.2f}" y1="{grid_top}" x2="{xx:.2f}" y2="{grid_bottom}" '
-                       'stroke="#64748b" stroke-width="1.5"/>')
+                       'stroke="#555d50" stroke-width="1.5"/>')
         else:
             out.append(f'<line x1="{xx:.2f}" y1="{grid_top}" x2="{xx:.2f}" y2="{grid_bottom}" '
-                       'stroke="#e2e8f0" stroke-width="1"/>')
+                       'stroke="#dce0d5" stroke-width="1"/>')
         tick_lbl = f"+{tick:g}" if tick > 0 else "0"
         out.append(text(xx, card_bottom + 20, tick_lbl, 11.5, 600 if tick in (0, USEFUL_GAIN) else 500,
-                        "#c2410c" if tick == USEFUL_GAIN else "#475569", "middle"))
+                        plate.AMBER if tick == USEFUL_GAIN else plate.SLATE, "middle"))
 
     # Lollipop stems, dots, and direct non-zero labels
     x0 = x(0)
     for j, key in enumerate(labels):
         yc = top_y + row_h * j
-        for trace, dy, color in zip(TRACES, (-6.5, 6.5), ("#1d4ed8", "#c2410c"), strict=True):
+        for trace, dy, color in zip(TRACES, (-6.5, 6.5), (plate.BLUE, plate.AMBER), strict=True):
             delta = pooled[trace, *key]
             xd = x(delta)
             yd = yc + dy
             if abs(delta) > 1e-9:
                 out.append(f'<line x1="{x0:.2f}" y1="{yd:.2f}" x2="{xd:.2f}" y2="{yd:.2f}" '
                            f'stroke="{color}" stroke-width="2.2" stroke-opacity="0.75"/>')
-            out.append(
-                f'<circle cx="{xd:.2f}" cy="{yd:.2f}" r="4.6" fill="{color}" stroke="#ffffff" stroke-width="1.3">'
-                f'<title>{escape(trace)} ({escape(key[0])} | {escape(key[1])}): {delta:+.6f} on-time requests/s</title></circle>'
-            )
+            title = f"<title>{escape(trace)} ({escape(key[0])} | {escape(key[1])}): {delta:+.6f} on-time requests/s</title>"
+            if trace == "conversation":
+                out.append(f'<circle cx="{xd:.2f}" cy="{yd:.2f}" r="4.6" fill="{color}" stroke="white">{title}</circle>')
+            else:
+                out.append(f'<rect x="{xd - 4.5:.2f}" y="{yd - 4.5:.2f}" width="9" height="9" fill="{color}" stroke="white">{title}</rect>')
             if abs(delta) >= 0.0005:
                 lbl_x = xd + 8 if delta >= 0 else xd - 8
                 anchor = "start" if delta >= 0 else "end"
                 out.append(text(lbl_x, yd + 3.5, f"{delta:+.3f}", 10, 600, color, anchor))
 
     out.append(text((plot_left + plot_right) / 2.0, card_bottom + 48,
-                    "Delta on-time requests/s (high minus low)", 12.5, 600, "#334155", "middle"))
-    out.append(text(28, card_bottom + 48, "All 24 pooled points lie below +0.1 req/s.", 11.5, 500, "#64748b"))
+                    "Delta on-time requests/s (high minus low)", 12.5, 600, plate.INK_BODY, "middle"))
+    out.append(text(28, card_bottom + 48, "All 24 pooled points lie below +0.1 req/s.", 11.5, 500, plate.INK_MUTED))
     out.append("</g></svg>")
     return "\n".join(out) + "\n"
 

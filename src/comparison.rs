@@ -4,6 +4,7 @@ mod controls;
 pub mod designed;
 pub mod followup;
 pub mod inspect;
+use crate::figure;
 use kv_crossover::{
     ledger::{Ledger, Summary},
     profile::{self, Profile},
@@ -311,11 +312,14 @@ fn plot(dir: &Path, trace: &str, curves: &[Vec<(f64, f64)>; 4]) -> Result<(), St
     let path = dir.join(format!("{trace}-goodput.svg"));
     let canvas = SVGBackend::new(&path, (900, 660)).into_drawing_area();
     let err = |e| format!("{}: {e}", path.display());
-    canvas.fill(&WHITE).map_err(err)?;
+    figure::paper(&canvas).map_err(err)?;
     let canvas = canvas
         .titled(
             &format!("{trace}: on-time arrivals, pooled across windows"),
-            ("sans-serif", 25),
+            ("Arial", 25)
+                .into_font()
+                .style(FontStyle::Bold)
+                .color(&figure::INK),
         )
         .map_err(err)?;
     let (x, y) = curves
@@ -324,7 +328,7 @@ fn plot(dir: &Path, trace: &str, curves: &[Vec<(f64, f64)>; 4]) -> Result<(), St
         .fold((0.01f64, 0.01f64), |(x, y), &(a, b)| (x.max(a), y.max(b)));
     for ((points, name), panel) in curves.iter().zip(POLICIES).zip(canvas.split_evenly((2, 2))) {
         let mut chart = ChartBuilder::on(&panel)
-            .caption(name, ("sans-serif", 20))
+            .caption(name, ("Arial", 20).into_font().style(FontStyle::Bold))
             .margin(12)
             .x_label_area_size(40)
             .y_label_area_size(56)
@@ -332,6 +336,9 @@ fn plot(dir: &Path, trace: &str, curves: &[Vec<(f64, f64)>; 4]) -> Result<(), St
             .map_err(err)?;
         chart
             .configure_mesh()
+            .light_line_style(figure::GRID_LINE)
+            .bold_line_style(figure::GRID_LINE)
+            .axis_style(figure::INK)
             .x_labels(6)
             .y_labels(5)
             .x_desc("offered requests/s")
@@ -341,11 +348,15 @@ fn plot(dir: &Path, trace: &str, curves: &[Vec<(f64, f64)>; 4]) -> Result<(), St
         chart
             .draw_series(LineSeries::new(
                 points.iter().copied(),
-                BLUE.stroke_width(2),
+                figure::LEAF.stroke_width(3),
             ))
             .map_err(err)?;
         chart
-            .draw_series(points.iter().map(|&pt| Circle::new(pt, 4, BLUE.filled())))
+            .draw_series(
+                points
+                    .iter()
+                    .map(|&pt| Circle::new(pt, 4, figure::INK.filled())),
+            )
             .map_err(err)?;
     }
     canvas.present().map_err(err)

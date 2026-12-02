@@ -102,24 +102,41 @@ fn plot_timeline(out: &Path, policy: &str, marks: &[(f64, i32, String)]) -> Resu
     let path = out.join(format!("burst-{policy}.svg"));
     let err = |e| format!("{}: {e}", path.display());
     let root = SVGBackend::new(&path, (1000, 320)).into_drawing_area();
-    root.fill(&WHITE).map_err(err)?;
+    figure::paper(&root).map_err(err)?;
     let mut c = ChartBuilder::on(&root)
-        .caption(format!("Tool/agent at 1x: {policy}"), ("sans-serif", 23))
+        .caption(
+            format!("Tool/agent at 1x: {policy}"),
+            ("Arial", 23).into_font().style(FontStyle::Bold),
+        )
         .margin(15)
         .x_label_area_size(60)
         .y_label_area_size(95)
         .build_cartesian_2d(-500f64..5000., 0..5)
         .map_err(err)?;
-    c.configure_mesh().y_labels(6).y_label_formatter(&|i|match i {1=>"ID 935",2=>"ID 1061",3=>"ID 1076",4=>"KV received",_=>""}.into()).x_desc("ms from tied arrivals | black: arrival   orange: prefill chunk   blue: output token   green: received block").draw().map_err(err)?;
+    c.configure_mesh()
+        .light_line_style(figure::GRID_LINE)
+        .bold_line_style(figure::GRID_LINE)
+        .axis_style(figure::INK)
+        .y_labels(6)
+        .y_label_formatter(&|i| match i {
+            1 => "ID 935",
+            2 => "ID 1061",
+            3 => "ID 1076",
+            4 => "KV received",
+            _ => "",
+        }.into())
+        .x_desc("ms from tied arrivals | black: arrival   orange: prefill chunk   blue: output token   green: received block")
+        .draw()
+        .map_err(err)?;
     c.draw_series(marks.iter().map(|(t, l, k)| {
         Circle::new(
             (*t, *l),
             3,
             match k.as_str() {
-                "arrival" => BLACK,
-                "prefill" => RGBColor(215, 110, 0),
-                "decode" => BLUE,
-                "receive" => GREEN,
+                "arrival" => figure::INK,
+                "prefill" => figure::ORANGE,
+                "decode" => figure::PLOT_BLUE,
+                "receive" => figure::LEAF,
                 _ => RED,
             }
             .filled(),

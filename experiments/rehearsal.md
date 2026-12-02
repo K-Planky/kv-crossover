@@ -19,7 +19,7 @@ Keep `target/paper/` intact. For an exact before/after isolation check, copy `ta
 
 ### Step 2: Interactive demo rebuild and verified audit cache
 
-You can open the checked-in standalone [`../demo/index.html`](../demo/index.html) (`~492 KiB`, `504,206` bytes) directly in any browser without running a build. To rebuild the full bundle from locked Rust binaries into a fresh directory (isolated in a scratch workspace so `target/paper/` is never touched), atomically populate the complete verified `target/audit-cache` directory used by the shared figure renderer and cache-based demo tests, and verify byte identity against the tracked file:
+You can open the checked-in standalone [`../demo/index.html`](../demo/index.html) directly in any browser without running a build. To rebuild the full bundle from locked Rust binaries into a fresh directory (isolated in a scratch workspace so `target/paper/` is never touched), atomically populate the complete verified `target/audit-cache` directory used by the shared figure renderer and cache-based demo tests, and verify byte identity against the tracked file:
 
 ```sh
 python3 demo/build.py target/demo --save-cache target/audit-cache
@@ -69,7 +69,7 @@ python3 -m unittest discover -s demo -p 'test_*.py'
 Expected verified test counts:
 - **Rust (`72` tests):** `32` library unit tests, `5` binary unit tests, `23` integration tests (`clock`, `designed`, `inspect`, `placement_regret`, `prefix`), and `12` overlap example tests (`10` in `check_overlap`, `2` in `check_overlap_source`).
 - **Python scripts (`13` tests):** figure determinism/accessibility/em-dash checks (`test_figures.py`), replication ledger pairing (`test_replication.py`), and trace-matrix reconciliation (`test_trace_matrix.py`).
-- **Python demo (`36` tests):** end-to-end cache determinism, `--save-cache` round-trip, two-layer tamper rejection across all primary/follow-up/overlap inputs (including raw-byte LF-to-CR checks), standalone offline fallback, CSV/SVG export validity, data reconciliation across all six views, destination collision safety, zero step-code guard, and em-dash guard (`demo/test_demo.py`).
+- **Python demo (`36` tests):** end-to-end cache determinism, `--save-cache` round-trip, two-layer tamper rejection across all primary/follow-up/overlap inputs (including raw-byte LF-to-CR checks), standalone offline fallback, CSV/SVG export validity, data reconciliation across all six sections, destination collision safety, zero step-code guard, and em-dash guard (`demo/test_demo.py`).
 
 ---
 
@@ -99,21 +99,21 @@ In that clean-clone check, follow-up runs left all `152` primary files byte-iden
 Measured separately on the current layout (`demo/README.md`, warm release binaries built):
 - Full live rebuild (`python3 demo/build.py target/demo --save-cache target/audit-cache`): `~31 s` wall time (runs `reproduce` inside an isolated temporary workspace so `target/paper/` is untouched).
 - Cached rebuild (`python3 demo/build.py target/demo-cached --from-cache target/audit-cache`): `~6 s` wall time.
-- Standalone [`../demo/index.html`](../demo/index.html): `~492 KiB` (`504,206` bytes), byte-identical across live and cached builds, with offline keyboard flow and embedded static SVG fallback checked at `1280x720` and `320x640`.
+- Standalone [`../demo/index.html`](../demo/index.html): Byte-identical across live and cached builds, with offline keyboard flow and embedded static SVG fallback checked at `1280x720` and `320x640`.
 
 ---
 
 ## Five-Minute Walkthrough
 
-Open [`../demo/index.html`](../demo/index.html) offline (see [`../demo/README.md#at-the-projector-1280x720-walkthrough`](../demo/README.md#at-the-projector-1280x720-walkthrough) for tab keyboard navigation):
+Open [`../demo/index.html`](../demo/index.html) offline (see [`../demo/README.md#at-the-projector-1280x720-walkthrough`](../demo/README.md#at-the-projector-1280x720-walkthrough) for keyboard navigation):
 
-1. **Can a partial copy win? (Tabs 1 and 2)** Start with the `12`-block Mooncake pair (`6,144 tokens / 768 MiB`) and the synthetic `768 MiB` crossover map: at `12.5 GiB/s` and `100 ms` Worker A backlog, one independent equal copy slows transfer from `70` to `130 ms`, flipping the winner to `100 ms` cold recompute. Then switch to the synthetic four-block hand fixture, keep results hidden, and ask the audience to pick a cut from `B/0` to `B/4`. Reveal the measured times (`90, 80, 70, 80, 90 ms`): two blocks arrive inside Worker B's `40 ms` busy phase, while a third adds `20 ms` of exposed copy wait to save only `10 ms` of prefill.
-2. **Prediction is not execution. (Tab 3)** Switch to Tool/agent Request 1076, a post-selected simulated counterfactual. Show the `-50` to `+100 ms` decision zoom (or the saved callout below), then point to actual first tokens on the seconds-scale timeline. The serial forecast picked `A/14` at `20.774 s` predicted TTFT; actual executed TTFT was `4.466 s`, while the same-history forced `B/14` branch took `1.662 s` under nominal continuation. All four legal branches miss the `1,000 ms` TTFT target and leave the measured cohort unchanged at `133/325` on time.
-3. **Did contention tracking or extra cuts pay on traces, and when does partial copying cross over? (Tabs 4 and 5)** In the original `1x` windows, independent link overlap occurred on `0/274` Conversation and `1/845` Tool/agent arrivals; in the continuous held-out replication, `98/2,920` and `87/8,238` overlapped, yet `0` changed predicted TTFT and `0` flipped winners. In the continuous `2x2x2` trace matrix, scheduler-aware compute drove the largest pooled gains (`+0.049 / +0.046 req/s` at fixed longest menu), widening the menu netted just `+1` and `+8` on-time arrivals (saving `2.375` and `6.188 GiB`), and no contrast cleared `+0.1 on-time requests/s`. Remember the A100 `<= 8,192`-token caveat: Conversation retains only `14.95%` of its unlimited-history reusable prefix tokens. Finish on Tab 5 (the 54-cell A100 source-queue grid): pushing A's queue wait higher (`+460.7 ms`, `+920.7 ms`) produces `7/18` elevated-`some` cells where budgeted partial cuts beat all three endpoints (`95.5-317.7 ms` faster) and cut drain traffic (`-78.2 MiB/cell`), yet all `7` still miss `1,000 ms` TTFT so goodput stays tied (`243/270`, `1.800 req/s`).
+1. **Can a partial copy win? (sections 1 and 2)** Start with the `12`-block Mooncake pair (`6,144 tokens / 768 MiB`) and the synthetic `768 MiB` crossover map: at `12.5 GiB/s` and `100 ms` Worker A backlog, one independent equal copy slows transfer from `70` to `130 ms`, flipping the winner to `100 ms` cold recompute. Then switch to the synthetic four-block hand fixture, keep results hidden, and ask the audience to pick a cut from `B/0` to `B/4`. Reveal the measured times (`90, 80, 70, 80, 90 ms`): two blocks arrive inside Worker B's `40 ms` busy phase, while a third adds `20 ms` of exposed copy wait to save only `10 ms` of prefill.
+2. **Prediction is not execution. (section 3)** Switch to Tool/agent Request 1076, a post-selected simulated counterfactual. Show the `-50` to `+100 ms` decision zoom (or the saved callout below), then point to actual first tokens on the seconds-scale timeline. The serial forecast picked `A/14` at `20.774 s` predicted TTFT; actual executed TTFT was `4.466 s`, while the same-history forced `B/14` branch took `1.662 s` under nominal continuation. All four legal branches miss the `1,000 ms` TTFT target and leave the measured cohort unchanged at `133/325` on time.
+3. **Did contention tracking or extra cuts pay on traces, and when does partial copying cross over? (sections 4 and 5)** In the original `1x` windows, independent link overlap occurred on `0/274` Conversation and `1/845` Tool/agent arrivals; in the continuous held-out replication, `98/2,920` and `87/8,238` overlapped, yet `0` changed predicted TTFT and `0` flipped winners. In the continuous `2x2x2` trace matrix, scheduler-aware compute drove the largest pooled gains (`+0.049 / +0.046 req/s` at fixed longest menu), widening the menu netted just `+1` and `+8` on-time arrivals (saving `2.375` and `6.188 GiB`), and no contrast cleared `+0.1 on-time requests/s`. Remember the A100 `<= 8,192`-token caveat: Conversation retains only `14.95%` of its unlimited-history reusable prefix tokens. Finish on section 5 (the 54-cell A100 source-queue grid): pushing A's queue wait higher (`+460.7 ms`, `+920.7 ms`) produces `7/18` elevated-`some` cells where budgeted partial cuts beat all three endpoints (`95.5-317.7 ms` faster) and cut drain traffic (`-78.2 MiB/cell`), yet all `7` still miss `1,000 ms` TTFT so goodput stays tied (`243/270`, `1.800 req/s`).
 
 ### Saved callout: first 100 ms of the `A/14` reference branch
 
-Time zero is the common arrival tick of Requests `1061` and `1076`. These marks appear in Tab 3's `-50` to `+100 ms` decision zoom and are **not** first-token times:
+Time zero is the common arrival tick of Requests `1061` and `1076`. These marks appear in section 3's `-50` to `+100 ms` decision zoom and are **not** first-token times:
 
 | Mark | Offset from 1076's arrival | Evidence |
 | --- | ---: | --- |

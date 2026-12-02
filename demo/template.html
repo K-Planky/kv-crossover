@@ -3,207 +3,117 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KV Crossover: Interactive Research Showcase</title>
+<title>KV Crossover | A study of KV-prefix routing</title>
 <style>
-  :root {
-    --bg: #f6f8fb;
-    --surface: #ffffff;
-    --surface-alt: #f8fafc;
-    --surface-tint: #eef3f8;
-    --border: #dce4ee;
-    --border-strong: #b8c7d9;
-    --ink: #0f172a;
-    --ink-2: #334155;
-    --muted: #475569;
-    --teal: #0f766e;
-    --teal-bg: #e6f5f3;
-    --teal-border: #99d6ce;
-    --blue: #1d4ed8;
-    --blue-bg: #e8f0fe;
-    --blue-border: #a8c5fb;
-    --amber: #c2410c;
-    --amber-bg: #fff1e8;
-    --amber-border: #f7c2a3;
-    --plum: #6d28d9;
-    --plum-bg: #f1ebfe;
-    --plum-border: #cab6f7;
-    --slate: #64748b;
-    --slate-bg: #f1f5f9;
-    --radius: 12px;
-    --radius-sm: 8px;
-    --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
-    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  @font-face {
+    font-family: Barlow;
+    src: url(data:font/woff2;base64,@@DISPLAY_FONT@@) format("woff2");
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
   }
-
+  :root {
+    --bg: #ffffff;
+    --surface: #fff;
+    --surface-alt: #f1f3eb;
+    --surface-tint: #e6e9df;
+    --border: #cbd0c3;
+    --border-strong: #919789;
+    --ink: #161812;
+    --ink-2: #343930;
+    --muted: #555d50;
+    --accent: #d2f344;
+    --teal: #436014;
+    --teal-bg: #e3efbb;
+    --teal-border: #95ae63;
+    --blue: #125c83;
+    --blue-bg: #e1eef3;
+    --blue-border: #8aafbf;
+    --amber: #a23c13;
+    --amber-bg: #f8e4d7;
+    --amber-border: #d5a387;
+    --plum: #66546e;
+    --plum-bg: #eee8f0;
+    --plum-border: #b6a8be;
+    --slate: #596252;
+    --slate-bg: #ecefe6;
+    --font-sans: Arial, Helvetica, sans-serif;
+    --font-display: Barlow, "Arial Narrow", Arial, sans-serif;
+    --font-mono: ui-monospace, Consolas, "Liberation Mono", monospace;
+    --inset: clamp(18px, 4.3vw, 72px);
+    --page: 1460px;
+  }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-
-  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+  html { scroll-padding-top: 68px; scrollbar-color: var(--border-strong) var(--bg); }
   body {
     margin: 0;
     background: var(--bg);
     color: var(--ink);
-    font: 15.5px/1.55 var(--font-sans);
+    font: 16px/1.52 var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
-
-  .num, td, th, code, .kpi-val, .stat-num {
-    font-variant-numeric: tabular-nums;
+  ::selection { color: var(--ink); background: var(--accent); }
+  .num, td, th, code, .kpi-val, .stat-num { font-variant-numeric: tabular-nums; }
+  a { color: var(--blue); text-underline-offset: .2em; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .skip-link { position: absolute; top: 4px; left: var(--inset); z-index: 80; padding: 10px; background: white; transform: translateY(-160%); }
+  .skip-link:focus { transform: none; }
+  .masthead { border-bottom: 1px solid var(--border); }
+  .mast-inner, .cover, .section-index, .app-shell, .footer, .fallback-wrap {
+    width: 100%; max-width: var(--page); margin-inline: auto; padding-inline: var(--inset);
   }
-
-  a { color: var(--blue); text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
-  a:hover { text-decoration-thickness: 2px; }
-
-  :focus-visible {
-    outline: 3px solid var(--blue);
-    outline-offset: 2px;
-  }
-
-  /* Sticky Top Navigation */
-  .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--border);
-  }
-  .topbar-inner {
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 10px 20px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px 18px;
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    text-decoration: none;
-    color: var(--ink);
-  }
-  .brand-mark {
-    width: 30px;
-    height: 30px;
-    flex: 0 0 auto;
-  }
-  .brand-title {
-    font-weight: 800;
-    font-size: 1.05rem;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-  }
-  .brand-sub {
-    display: block;
-    font-size: 0.76rem;
-    color: var(--muted);
-    font-weight: 500;
-  }
-
-  .tablist {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    align-items: center;
-  }
-  .tab-btn {
-    appearance: none;
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--ink-2);
-    font: 600 0.83rem/1.2 var(--font-sans);
-    padding: 7px 10px;
-    border-radius: 8px;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-  }
-  .tab-btn:hover {
-    background: var(--surface-tint);
-    color: var(--ink);
-  }
-  .tab-btn[aria-selected="true"] {
-    background: var(--ink);
-    color: #ffffff;
-    border-color: var(--ink);
-  }
-
-  /* Main Container */
-  .app-shell {
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 20px 20px 56px;
-  }
-
-  .panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 20px 24px;
-    margin-bottom: 18px;
-    box-shadow: var(--shadow);
-  }
-
-  .panel-tight { padding: 16px 20px; }
-
-  h1 {
-    font-size: clamp(1.55rem, 2.8vw, 2.2rem);
-    letter-spacing: -0.03em;
-    line-height: 1.18;
-    margin: 6px 0 8px;
-  }
-  h2 {
-    font-size: 1.32rem;
-    letter-spacing: -0.02em;
-    line-height: 1.25;
-    margin: 6px 0 8px;
-  }
-  h3 {
-    font-size: 1.04rem;
-    letter-spacing: -0.01em;
-    line-height: 1.3;
-    margin: 8px 0 6px;
-  }
+  .mast-inner { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand, .mast-meta, .cover-link, .prefix-plate figcaption { display: flex; align-items: center; }
+  .brand { gap: 10px; color: var(--ink); text-decoration: none; font: 800 21px/1 var(--font-display); }
+  .mast-meta { gap: 12px; font-size: 13px; color: var(--muted); }
+  .mast-meta i { height: 12px; width: 1px; background: var(--border-strong); }
+  .cover { display: grid; grid-template-columns: .96fr 1.04fr; align-items: stretch; gap: clamp(28px,5vw,88px); padding-block: clamp(32px,4.4vw,68px); }
+  .cover-copy { align-self: center; }
+  .cover h1 { margin: -.08em 0 .20em; font: 800 clamp(70px,8.3vw,124px)/.81 var(--font-display); text-transform: uppercase; letter-spacing: -.035em; }
+  .cover-question { font-weight: 700; font-size: clamp(19px,1.7vw,26px); line-height: 1.18; letter-spacing: -.025em; color: var(--ink); }
+  .cover-intro { max-width: 48ch; margin-block: 10px 20px; }
+  .cover-link { width: fit-content; gap: 24px; min-height: 42px; background: var(--ink); color: white; padding: 9px 15px; font-size: 14px; font-weight: 700; text-decoration: none; }
+  .cover-link svg { color: var(--accent); }
+  .cover-link:hover { background: #36441b; }
+  .prefix-plate { align-self: center; margin: 0; background: var(--accent); }
+  .prefix-plate > svg { width: 100%; height: auto; display: block; }
+  .prefix-plate figcaption { justify-content: space-between; gap: 10px; padding: 9px 14px; border-top: 1px solid var(--ink); font-size: 13px; }
+  .plate-detail { display: none; }
+  .prefix-plate figcaption strong { font: 700 14px var(--font-mono); white-space: nowrap; }
+  #study-start { scroll-margin-top: 0; }
+  .index-band { position: sticky; top: 0; z-index: 20; background: var(--bg); border-block: 1px solid var(--ink); }
+  .section-index { display: flex; }
+  .section-index a { display: flex; align-items: center; justify-content: center; gap: 8px; flex: 1; min-height: 49px; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .section-index a span { font: 11px var(--font-mono); color: var(--muted); }
+  .section-index a:hover { background: var(--surface-tint); }
+  .section-index a[aria-current="location"] { background: var(--ink); color: white; }
+  .section-index a[aria-current] span { color: var(--accent); }
+  .section-index a[aria-current]:focus-visible { outline-color: var(--accent); }
+  .section-index :focus-visible { outline-offset: -4px; outline-color: var(--blue); }
+  .app-shell { padding-bottom: 48px; }
+  .chapter { margin-top: clamp(40px,6vw,92px); }
+  .chapter-head { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: baseline; padding-top: 12px; border-top: 2px solid var(--ink); }
+  .chapter-head > span { font: 800 clamp(25px,3vw,46px)/1 var(--font-display); color: var(--muted); }
+  .chapter-head h2 { margin: 0; font: 800 clamp(40px,5vw,76px)/.98 var(--font-display); letter-spacing: -.028em; text-transform: uppercase; }
+  .panel { padding: clamp(20px,3vw,44px) 0; border-bottom: 1px solid var(--border); }
+  h2, h3 { margin: 0 0 9px; color: var(--ink); letter-spacing: -.022em; line-height: 1.15; text-wrap: balance; }
+  h2, .topic-title { font: 800 clamp(26px,2.6vw,40px)/1.08 var(--font-display); }
+  h3 { font-size: 1.08rem; }
   p { margin: 0 0 10px; color: var(--ink-2); }
+  .panel > p, .panel > .lead { max-width: 76ch; }
+  .panel > p:has(+ .grid-2), .panel > p:has(+ .control-bar) { margin-bottom: 16px; }
   p:last-child { margin-bottom: 0; }
-  .lead { font-size: 1.02rem; color: var(--ink-2); max-width: 78ch; }
-  .note { font-size: 0.88rem; color: var(--muted); }
-  .small { font-size: 0.84rem; }
-
-  /* Epistemic Badges */
-  .badge-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font: 700 0.72rem/1.25 var(--font-sans);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    padding: 5px 9px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--slate-bg);
-    color: var(--ink-2);
-    max-width: 100%;
-    white-space: normal;
-  }
-  .badge-syn { background: var(--amber-bg); border-color: var(--amber-border); color: #9a3412; }
-  .badge-model { background: var(--blue-bg); border-color: var(--blue-border); color: #1e40af; }
-  .badge-cf { background: var(--plum-bg); border-color: var(--plum-border); color: #5b21b6; }
-  .badge-trace { background: var(--teal-bg); border-color: var(--teal-border); color: #115e59; }
-  .badge-grid { background: #fdf2f8; border-color: #f3c1dc; color: #9d174d; }
-  .badge-bench { background: #fef9c3; border-color: #e6d573; color: #854d0e; }
-  .badge-info { background: var(--slate-bg); border-color: var(--border-strong); color: #334155; }
+  .lead { font-size: 1.08rem; color: var(--ink-2); }
+  .note { font-size: .88rem; color: var(--muted); }
+  .small { font-size: .86rem; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 3px 12px; align-items: baseline; margin-bottom: 8px; }
+  .badge { display: inline; font: 700 .72rem/1.45 var(--font-sans); color: var(--muted); }
+  .badge-row .badge + .badge { font-weight: 400; }
+  .findings { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); border-block: 1px solid var(--ink); }
+  .findings .kpi-card { border: 0; border-inline-start: 1px solid var(--border); padding: 16px; background: transparent; }
+  .findings .kpi-card:first-child { border: 0; padding-left: 0; }
+  .findings .kpi-val { font: 800 clamp(23px,2.35vw,37px)/1.05 var(--font-display); }
 
   /* Grid helpers */
   .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -216,10 +126,9 @@
 
   /* Cards & KPIs */
   .kpi-card {
-    background: var(--surface-alt);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 13px 15px;
+    background: transparent;
+    border-top: 1px solid var(--border-strong);
+    padding: 12px 0;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -243,10 +152,6 @@
     color: var(--muted);
     line-height: 1.35;
   }
-  .kpi-teal { border-left: 4px solid var(--teal); }
-  .kpi-blue { border-left: 4px solid var(--blue); }
-  .kpi-amber { border-left: 4px solid var(--amber); }
-  .kpi-plum { border-left: 4px solid var(--plum); }
 
   /* Buttons & Segmented Controls */
   .btn {
@@ -257,7 +162,6 @@
     gap: 6px;
     font: 600 0.88rem/1.2 var(--font-sans);
     padding: 9px 15px;
-    border-radius: 8px;
     border: 1px solid var(--border-strong);
     background: var(--surface);
     color: var(--ink);
@@ -270,24 +174,23 @@
     border-color: var(--ink);
     color: #ffffff;
   }
-  .btn-primary:hover { background: #1e293b; border-color: #1e293b; }
+  .btn-primary:hover { background: #343930; border-color: #343930; }
   .btn-teal {
     background: var(--teal);
     border-color: var(--teal);
     color: #ffffff;
   }
-  .btn-teal:hover { background: #0d625b; }
+  .btn-teal:hover { background: #436014; }
   .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
   .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
   .seg-group {
     display: inline-flex;
     flex-wrap: wrap;
-    background: var(--surface-tint);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 3px;
-    gap: 3px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    padding: 2px;
+    gap: 2px;
   }
   .seg-btn {
     appearance: none;
@@ -296,15 +199,13 @@
     color: var(--ink-2);
     font: 600 0.83rem/1.2 var(--font-sans);
     padding: 6px 11px;
-    border-radius: 6px;
     cursor: pointer;
   }
   .seg-btn:hover { color: var(--ink); background: rgba(255,255,255,0.6); }
   .seg-btn[aria-pressed="true"] {
-    background: var(--surface);
+    background: var(--accent);
     color: var(--ink);
     border-color: var(--border);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
   }
 
   .control-bar {
@@ -333,7 +234,6 @@
   .cache-box {
     background: var(--surface-alt);
     border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
     padding: 12px 14px;
   }
   .block-strip {
@@ -346,8 +246,7 @@
   .blk {
     width: 24px;
     height: 22px;
-    border-radius: 4px;
-    border: 1.5px dashed #94a3b8;
+    border: 1.5px dashed #919789;
     background: #ffffff;
     display: inline-flex;
     align-items: center;
@@ -376,7 +275,7 @@
     height: 20px;
     border: 1.5px solid var(--amber);
     background: var(--amber-bg);
-    color: #9a3412;
+    color: #7c3012;
     font-size: 0.68rem;
   }
 
@@ -409,7 +308,6 @@
     width: 100%;
     min-width: 56px;
     min-height: 38px;
-    border-radius: 6px;
     border: 1.5px solid transparent;
     font: 700 0.78rem/1.15 var(--font-sans);
     cursor: pointer;
@@ -422,20 +320,19 @@
     white-space: nowrap;
     transition: transform 0.08s ease, box-shadow 0.12s ease;
   }
-  .hm-cell:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(15,23,42,0.12); }
+  .hm-cell:hover { outline: 1px solid var(--ink); }
   .hm-cell[aria-pressed="true"] {
-    border-color: var(--ink) !important;
-    box-shadow: 0 0 0 2px var(--ink);
+    outline: 2px solid var(--ink); outline-offset: -2px;
   }
-  .hm-w { background: var(--blue-bg); color: #1e3a8a; border-color: var(--blue-border); }
-  .hm-r { background: var(--amber-bg); color: #9a3412; border-color: var(--amber-border); }
-  .hm-t { background: var(--teal-bg); color: #115e59; border-color: var(--teal-border); }
-  .hm-tie { background: var(--slate-bg); color: #334155; border-color: var(--border-strong); }
-  .hm-a12 { background: var(--plum-bg); color: #4c1d95; border-color: var(--plum-border); }
+  .hm-w { background: var(--blue-bg); color: #16465e; border-color: var(--blue-border); }
+  .hm-r { background: var(--amber-bg); color: #7c3012; border-color: var(--amber-border); }
+  .hm-t { background: var(--teal-bg); color: #436014; border-color: var(--teal-border); }
+  .hm-tie { background: var(--slate-bg); color: #343930; border-color: var(--border-strong); }
+  .hm-a12 { background: var(--plum-bg); color: #66546e; border-color: var(--plum-border); }
   .hm-int {
     background: var(--teal);
     color: #ffffff;
-    border-color: #0b5a54;
+    border-color: #436014;
   }
   .hm-sub {
     font: 600 0.64rem/1 var(--font-mono);
@@ -449,7 +346,6 @@
     right: 3px;
     width: 7px;
     height: 7px;
-    border-radius: 999px;
     background: var(--amber);
     border: 1px solid #ffffff;
   }
@@ -459,7 +355,6 @@
     right: 3px;
     width: 8px;
     height: 8px;
-    border-radius: 999px;
     background: #ffffff;
     border: 2px solid var(--amber);
   }
@@ -478,7 +373,6 @@
   .swatch {
     width: 13px;
     height: 13px;
-    border-radius: 3px;
     border: 1px solid rgba(15, 23, 42, 0.18);
     display: inline-block;
   }
@@ -497,7 +391,6 @@
     gap: 8px;
     padding: 9px 13px;
     border: 1.5px solid var(--border-strong);
-    border-radius: 9px;
     background: var(--surface);
     cursor: pointer;
     font-weight: 600;
@@ -508,20 +401,19 @@
   .radio-pill:has(:checked) {
     background: var(--blue-bg);
     border-color: var(--blue);
-    color: #1e3a8a;
+    color: #16465e;
   }
   .radio-pill input { accent-color: var(--blue); margin: 0; }
   .pill-tag {
     font: 700 0.68rem/1 var(--font-sans);
     text-transform: uppercase;
     padding: 3px 6px;
-    border-radius: 5px;
     background: var(--plum-bg);
-    color: #5b21b6;
+    color: #66546e;
   }
   .pill-tag-ref {
     background: var(--teal-bg);
-    color: #115e59;
+    color: #436014;
   }
 
   /* Data Tables */
@@ -555,8 +447,8 @@
   .data-table td.num, .data-table th.num { text-align: right; white-space: nowrap; }
   .data-table tr.row-hi { background: var(--teal-bg); font-weight: 600; }
   .data-table tr.row-sel { background: var(--blue-bg); }
-  .data-table tbody tr:hover { background: #f8fafc; }
-  .data-table tbody tr.row-hi:hover { background: #d9f0ec; }
+  .data-table tbody tr:hover { background: #f5f6f1; }
+  .data-table tbody tr.row-hi:hover { background: #e3efbb; }
 
   /* SVG Chart Wrappers (local horizontal scroll keeps wide charts readable at 320 px) */
   .chart-wrap {
@@ -577,9 +469,8 @@
 
   /* Code Blocks */
   .code-card {
-    background: #0f172a;
-    color: #e2e8f0;
-    border-radius: var(--radius-sm);
+    background: #161812;
+    color: #dce0d5;
     padding: 36px 14px 12px;
     margin: 8px 0 12px;
     position: relative;
@@ -598,38 +489,34 @@
     top: 7px;
     right: 8px;
     appearance: none;
-    background: #1e293b;
-    color: #f8fafc;
-    border: 1px solid #475569;
-    border-radius: 6px;
+    background: #343930;
+    color: #f5f6f1;
+    border: 1px solid #50594b;
     padding: 3px 9px;
     font: 600 0.73rem/1.2 var(--font-sans);
     cursor: pointer;
   }
-  .copy-btn:hover { background: #334155; }
+  .copy-btn:hover { background: #343930; }
 
   /* Callout boxes */
   .callout {
     background: var(--surface-alt);
     border: 1px solid var(--border);
-    border-left: 4px solid var(--blue);
-    border-radius: var(--radius-sm);
     padding: 12px 14px;
     margin: 10px 0;
     font-size: 0.9rem;
   }
-  .callout-teal { border-left-color: var(--teal); background: #f2fbfa; }
-  .callout-amber { border-left-color: var(--amber); background: #fff9f5; }
-  .callout-plum { border-left-color: var(--plum); background: #faf8ff; }
+  .callout-teal { border-left-color: var(--teal); background: #f0f5e5; }
+  .callout-amber { border-left-color: var(--amber); background: #faf0e9; }
+  .callout-plum { border-left-color: var(--plum); background: #f2eef3; }
 
   /* Static Fallback Styling */
-  .fallback-wrap { max-width: 1120px; margin: 20px auto; padding: 0 20px 40px; }
+
   .fallback-banner {
     background: #fef9c3;
     border: 1px solid #e6d573;
     color: #713f12;
     padding: 12px 16px;
-    border-radius: var(--radius-sm);
     margin-bottom: 16px;
   }
   .fallback-banner-err {
@@ -646,75 +533,125 @@
   }
   .fallback-svg svg { width: 100%; min-width: 680px; height: auto; display: block; }
 
-  /* Footer */
-  .footer {
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 16px 20px 36px;
-    border-top: 1px solid var(--border);
-    color: var(--muted);
-    font-size: 0.84rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px 16px;
-    overflow-wrap: anywhere;
-  }
-  .footer code { word-break: break-all; }
-
-  /* Responsive Breakpoints */
+  .footer { border-top: 1px solid var(--ink); padding-block: 20px 30px; color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
+  .footer > span { display: block; margin-bottom: 8px; }
+  .footer a { color: var(--ink); font-weight: 700; }
+  .local-links { display: flex; gap: 18px; flex-wrap: wrap; }
+  .local-links a { font-weight: 700; }
+  .seg-btn { min-height: 32px; }
+  .hm-cell:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
+  .callout { padding: 14px 16px; }
+  .flip-dot, .tie-dot { border-radius: 50%; }
+  .fallback-wrap { margin-block: 24px; }
+  #source-grid, #policy-atlas { scroll-margin-top: 10px; }
   @media (max-width: 980px) {
-    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .split-60-40, .split-55-45 { grid-template-columns: minmax(0, 1fr); }
+    .grid-4, .findings { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .split-60-40, .split-55-45 { grid-template-columns: minmax(0,1fr); }
+    .section-index { padding-inline: 0; }
+    .section-index a { font-size: 13px; gap: 5px; }
+    .findings .kpi-card { padding: 14px; border: 0; }
+    .findings .kpi-card:first-child { padding-left: 14px; }
   }
   @media (max-width: 720px) {
-    body { font-size: 15px; }
-    .topbar { position: static; }
-    .topbar-inner { padding: 10px 12px; }
-    .app-shell { padding: 14px 12px 44px; }
-    .fallback-wrap { padding: 0 12px 36px; margin: 14px auto; }
-    .panel { padding: 14px 12px; }
-    .cache-box { padding: 10px 10px; }
-    .grid-2, .grid-3, .grid-4 { grid-template-columns: minmax(0, 1fr); }
-    .tab-btn { padding: 6px 8px; font-size: 0.78rem; }
-    .seg-group { max-width: 100%; }
-    .seg-btn { font-size: 0.78rem; padding: 5px 8px; }
-    .radio-pill { max-width: 100%; flex-wrap: wrap; font-size: 0.85rem; }
-    .hm-cell { min-width: 56px; min-height: 36px; font-size: 0.74rem; }
+    html { scroll-padding-top: 87px; }
+    .cover { grid-template-columns: 1fr; gap: 24px; padding-block: 30px; }
+    .mast-inner { min-height: 52px; }
+    .mast-meta span:first-child, .mast-meta i { display: none; }
+    .mast-meta { font-size: 12px; }
+    .cover h1 { font-size: clamp(50px,17vw,96px); }
+    .cover-intro { font-size: 15px; margin: 8px 0 14px; }
+    .cover-copy { max-width: 48ch; }
+    .prefix-plate { width: 100%; max-width: 480px; }
+    .section-index { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .section-index a { min-height: 37px; white-space: normal; font-size: 12px; }
+    .section-index a:nth-child(-n+3) { border-bottom: 1px solid var(--border); }
+    .chapter { margin-top: 44px; }
+    .chapter-head { gap: 10px; }
+    .chapter-head h2 { font-size: clamp(32px,8vw,49px); }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: minmax(0,1fr); }
+    .seg-group, .control-item, fieldset { min-width: 0; max-width: 100%; }
+    .seg-btn { font-size: .8rem; padding: 6px 8px; }
+    .radio-pill { max-width: 100%; flex-wrap: wrap; }
+    .cache-box { padding: 12px; }
+    .hm-cell { min-width: 50px; }
+    .small, p, .kpi-sub { overflow-wrap: anywhere; }
+    .findings { grid-template-columns: minmax(0,1fr); }
+    .findings .kpi-card, .findings .kpi-card:first-child { border-bottom: 1px solid var(--border); padding: 12px 0; }
+    .plate-detail { display: block; margin-top: 3px; color: #37441a; font-size: 13px; }
+    .plate-labels { display: none; }
   }
 </style>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="#overview">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-        <rect x="1" y="1" width="30" height="30" rx="7" fill="#0f172a"/>
-        <rect x="6" y="7" width="8" height="7" rx="1.5" fill="#1d4ed8"/>
-        <rect x="16" y="7" width="10" height="7" rx="1.5" fill="#0f766e"/>
-        <rect x="6" y="18" width="12" height="7" rx="1.5" fill="#0f766e"/>
-        <rect x="20" y="18" width="6" height="7" rx="1.5" fill="#c2410c"/>
-      </svg>
-      <span>
-        <span class="brand-title">KV Crossover</span>
-        <span class="brand-sub">Laptop-reproducible study of KV-prefix routing</span>
-      </span>
+<a class="skip-link" href="#study-start">Skip to the study</a>
+<header class="masthead" id="top">
+  <div class="mast-inner">
+    <a class="brand" href="#top" aria-label="KV Crossover, back to top">
+      <svg width="33" height="30" viewBox="0 0 33 30" aria-hidden="true"><path fill="currentColor" d="M0 2h10l8 9-5 6zm0 25 9-10 5 6-4 4zm14-5L29 2h4v8L19 28z"/></svg>
+      <span>KV Crossover</span>
     </a>
-    <nav class="tablist" role="tablist" aria-label="Interactive exhibit views">
-      <button class="tab-btn" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-tab="overview">1. Overview</button>
-      <button class="tab-btn" role="tab" id="tab-hand-challenge" aria-controls="panel-hand-challenge" aria-selected="false" data-tab="hand-challenge" tabindex="-1">2. Hand Challenge</button>
-      <button class="tab-btn" role="tab" id="tab-trace-1076" aria-controls="panel-trace-1076" aria-selected="false" data-tab="trace-1076" tabindex="-1">3. Request 1076</button>
-      <button class="tab-btn" role="tab" id="tab-traces" aria-controls="panel-traces" aria-selected="false" data-tab="traces" tabindex="-1">4. Mooncake Traces</button>
-      <button class="tab-btn" role="tab" id="tab-overlap" aria-controls="panel-overlap" aria-selected="false" data-tab="overlap" tabindex="-1">5. A100 Overlap</button>
-      <button class="tab-btn" role="tab" id="tab-reproduce" aria-controls="panel-reproduce" aria-selected="false" data-tab="reproduce" tabindex="-1">6. Model &amp; Audit</button>
-    </nav>
+    <div class="mast-meta"><span>Inference systems</span><i aria-hidden="true"></i><span>Discrete-event study</span></div>
   </div>
 </header>
+<div class="cover">
+  <div class="cover-copy">
+    <h1>KV<br>Crossover</h1>
+    <p class="cover-question">When is a cached prefix worth copying?</p>
+    <p class="cover-intro">Follow one routing decision across two A100 workers. Wait for the warm cache, recompute on the other worker, or copy blocks over a shared link.</p>
+    <a class="cover-link" href="#overview">Explore the prefix anatomy <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v13m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
+  </div>
+  <figure class="prefix-plate" aria-labelledby="plate-caption">
+    <svg viewBox="0 0 560 382" role="img" aria-labelledby="plate-title plate-desc">
+      <title id="plate-title">Twelve matching KV blocks in the example prompt pair</title>
+      <desc id="plate-desc">Exploded drawing of twelve equal cache blocks. Each block holds 512 tokens, or 64 MiB on the modeled A100.</desc>
+      <defs>
+        <pattern id="plate-dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#131610" opacity=".28"/></pattern>
+        <g id="kv-layer" stroke="#141610" stroke-width="1.6" stroke-linejoin="round">
+          <path d="m0 0 119-51 108 45-119 51Z" fill="#f0ffac"/>
+          <path d="m0 0 108 45v7L0 7Z" fill="#191c13"/>
+          <path d="m108 45 119-51v7L108 52Z" fill="#bdce70"/>
+          <path d="m13 0 106-45 94 39-105 45Z" fill="none" stroke-width=".7"/>
+        </g>
+        <g id="register" fill="none" stroke="#171a11"><path d="M-4 0h8M0-4v8"/></g>
+      </defs>
+      <rect width="560" height="382" fill="#d2f344"/>
+      <rect x="17" y="18" width="526" height="346" fill="url(#plate-dots)"/>
+      <g aria-hidden="true"><use href="#register" x="17" y="18"/><use href="#register" x="543" y="18"/><use href="#register" x="17" y="364"/><use href="#register" x="543" y="364"/></g>
+      <path d="m153 278 111 48 132-57-110-47Z" fill="none" stroke="#586820" stroke-dasharray="3 4"/>
+      <g>
+        <use href="#kv-layer" x="155" y="259"/><use href="#kv-layer" x="155" y="249"/>
+        <use href="#kv-layer" x="155" y="239"/><use href="#kv-layer" x="155" y="229"/>
+        <use href="#kv-layer" x="155" y="219"/><use href="#kv-layer" x="155" y="209"/>
+        <use href="#kv-layer" x="155" y="199"/><use href="#kv-layer" x="155" y="189"/>
+        <use href="#kv-layer" x="155" y="175"/><use href="#kv-layer" x="155" y="157"/>
+        <use href="#kv-layer" x="155" y="132"/><use href="#kv-layer" x="155" y="99"/>
+      </g>
+      <g class="plate-labels" fill="none" stroke="#141610" stroke-width="1.2">
+        <path d="M220 90 172 59H52"/><circle cx="220" cy="90" r="3" fill="#141610"/>
+        <path d="m373 257 22 18h108"/><circle cx="373" cy="257" r="3" fill="#141610"/>
+      </g>
+      <g class="plate-labels" fill="#15170f" font-family="Arial, sans-serif" font-size="13" font-weight="700">
+        <text x="51" y="51">512 tokens / block</text>
+        <text x="505" y="298" text-anchor="end">12 shared blocks</text>
+      </g>
+    </svg>
+    <figcaption id="plate-caption"><span>Mooncake example pair<span class="plate-detail">12 shared blocks · 512 tokens per block</span></span><strong>768 MiB</strong></figcaption>
+  </figure>
+</div>
+<div id="study-start" tabindex="-1"></div>
+<nav class="index-band" aria-label="Study sections" hidden>
+  <div class="section-index">
+    <a href="#overview"><span aria-hidden="true">01</span>Routing</a>
+    <a href="#hand-challenge"><span aria-hidden="true">02</span>Hand fixture</a>
+    <a href="#trace-1076"><span aria-hidden="true">03</span>Request 1076</a>
+    <a href="#traces"><span aria-hidden="true">04</span>Mooncake traces</a>
+    <a href="#overlap"><span aria-hidden="true">05</span>A100 grids</a>
+    <a href="#reproduce"><span aria-hidden="true">06</span>Model &amp; audit</a>
+  </div>
+</nav>
 
-<noscript>
-  <style>.tablist { display: none !important; }</style>
-</noscript>
+<noscript><style>.cover-link { display: none; }</style></noscript>
 
 <div id="static-fallback" class="fallback-wrap">
   @@STATIC_FALLBACK@@
@@ -723,62 +660,27 @@
 <main id="app" class="app-shell" hidden>
 
   <!-- =========================================================
-       TAB 1: OVERVIEW & CROSSOVER
+       SECTION 1: OVERVIEW & CROSSOVER
        ========================================================= -->
-  <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-panel="overview">
-    <div class="panel">
-      <div class="badge-row">
-        <span class="badge badge-info">STUDY OVERVIEW</span>
-        <span class="badge badge-info">OFFLINE · 100% VERIFIED REPLAY DATA</span>
-      </div>
-      <h1>When does copying KV cache beat waiting or recomputing?</h1>
-      <p class="lead">
-        When an arriving prompt shares a prefix cached on Worker A, a router faces a three-way trade-off:
-        <strong>wait</strong> in Worker A's queue, <strong>recompute</strong> cold on Worker B, or <strong>transfer</strong> cached KV blocks across a shared link to B.
-        This showcase traces every step from prefix matching and synthetic crossovers to Mooncake FAST '25 trace replays and designed A100 overlap grids.
-      </p>
-      <div class="grid-4" style="margin-top:14px">
-        <div class="kpi-card kpi-amber">
-          <div class="badge-row" style="margin:0"><span class="badge badge-syn">SYNTHETIC FIXTURE</span></div>
-          <div class="kpi-val">70 ms &rarr; 130 ms</div>
-          <div class="kpi-sub">Adding one competing 768 MiB copy at 12,800 MiB/s and 100 ms backlog flips the winner from Transfer to Recompute (100 ms).</div>
-        </div>
-        <div class="kpi-card kpi-teal">
-          <div class="badge-row" style="margin:0"><span class="badge badge-trace">PAIRED TRACE REPLAY</span></div>
-          <div class="kpi-val">0.000 req/s delta</div>
-          <div class="kpi-sub">Aware minus nominal goodput tied on all 24 primary windows and all 104 held-out replication blocks across both Mooncake traces.</div>
-        </div>
-        <div class="kpi-card kpi-blue">
-          <div class="badge-row" style="margin:0"><span class="badge badge-trace">PAIRED TRACE REPLAY</span></div>
-          <div class="kpi-val">+0.049 / +0.046/s</div>
-          <div class="kpi-sub">Scheduler-aware compute beats serial (Conv / Tool), far above menu widening (+0.00064 / +0.00513/s), yet still below +0.1/s.</div>
-        </div>
-        <div class="kpi-card kpi-plum">
-          <div class="badge-row" style="margin:0"><span class="badge badge-grid">DESIGNED A100 GRID</span></div>
-          <div class="kpi-val">7 / 18 interior wins</div>
-          <div class="kpi-sub">Source-queue ladder saves 76.743 ms mean focal TTFT and 78.222 MiB/cell drain on elevated <code>some</code> cells, with 0 extra on-time requests.</div>
-        </div>
-      </div>
-    </div>
-
+  <section id="overview" class="chapter" aria-labelledby="heading-overview" tabindex="-1">
+    <header class="chapter-head"><span aria-hidden="true">01</span><h2 id="heading-overview">The routing decision</h2></header>
     <!-- Mooncake Prefix Reuse Anatomy -->
     <div class="panel">
+      <h3 class="topic-title">One prompt, three routes</h3>
       <div class="badge-row">
-        <span class="badge badge-info">EXAMPLE PAIR: 2 TRACE RECORDS</span>
-        <span class="badge badge-info">NOT A WORKLOAD REPLAY</span>
+        <span class="badge badge-info">Example pair · 2 trace records</span>
       </div>
-      <h2>Anatomy of prefix block reuse (<code>examples/mooncake-pair.jsonl</code>)</h2>
       <p>
-        The matcher compares block hashes in order until the first divergence. Only complete 512-token blocks qualify for KV reuse; partial tails are always processed locally.
-        <em>Note: this example pair illustrates prefix block matching only and is separate from the synthetic crossover costs below.</em>
+        In <code>examples/mooncake-pair.jsonl</code>, the matcher compares block hashes until the first divergence. Only complete 512-token blocks qualify for KV reuse; partial tails are always processed locally.
+        The two prompts share 12 blocks. Choose a route to see which work stays local and which crosses the link.
       </p>
       <div class="control-bar" style="margin-top:10px">
         <div class="control-item">
-          <span class="control-label">Inspect routing action:</span>
+          <span class="control-label">Routing action</span>
           <div class="seg-group" id="pair-action-group">
-            <button type="button" class="seg-btn" data-pair-action="wait" aria-pressed="false">1. Wait on A</button>
-            <button type="button" class="seg-btn" data-pair-action="recompute" aria-pressed="false">2. Recompute cold on B</button>
-            <button type="button" class="seg-btn" data-pair-action="transfer" aria-pressed="true">3. Transfer A &rarr; B</button>
+            <button type="button" class="seg-btn" data-pair-action="wait" aria-pressed="false">Wait on A</button>
+            <button type="button" class="seg-btn" data-pair-action="recompute" aria-pressed="false">Recompute on B</button>
+            <button type="button" class="seg-btn" data-pair-action="transfer" aria-pressed="true">Transfer A &rarr; B</button>
           </div>
         </div>
       </div>
@@ -787,11 +689,11 @@
 
     <!-- Interactive 768 MiB Synthetic Crossover Map -->
     <div class="panel">
+      <h3 class="topic-title">When a competing copy changes the winner</h3>
       <div class="badge-row">
         <span class="badge badge-syn">SYNTHETIC FIXTURE: FORCED ALTERNATIVES</span>
         <span class="badge badge-info">OBSERVED SIMULATED TTFT (NOT ROUTER SCORES)</span>
       </div>
-      <h2>768 MiB Crossover Map: Idle vs. 1 Independent Competing Copy</h2>
       <p>
         Each cell replays the same arrival three times from fresh state with constructed service costs (tail + first decode = 10 ms, cold service = 100 ms, B starts free).
         Exact ties are computed from raw nanoseconds (<code>W=T</code>, <code>W=R</code>; CSV tie-break order is Wait &lt; Recompute &lt; Transfer).
@@ -821,11 +723,11 @@
 
     <!-- Interactive A100 Analytic Sensitivity Explorer -->
     <div class="panel">
+      <h3 class="topic-title">How compute and bandwidth move the boundary</h3>
       <div class="badge-row">
         <span class="badge badge-model">ANALYTIC MODEL: VIDUR A100 TABLE</span>
         <span class="badge badge-info">SEPARATE FROM SYNTHETIC MAP ABOVE</span>
       </div>
-      <h2>A100 Decision Boundary Sensitivity (768 MiB Prefix)</h2>
       <p>
         Using the pinned <code>profiles/a100.csv</code> table instead of hand costs: avoiding 48 prefill chunks (6,144 tokens) saves <strong id="a100-saved-ms"></strong> ms,
         against an imposed A backlog of one cold 512-token prefill plus one decode (<strong id="a100-backlog-ms"></strong> ms).
@@ -869,18 +771,44 @@
         </div>
       </div>
     </div>
+    <div class="panel">
+      <h3 class="topic-title">Findings across the study</h3>
+      <div class="findings">
+        <div class="kpi-card kpi-amber">
+          <div class="badge-row" style="margin:0"><span class="badge badge-syn">SYNTHETIC FIXTURE</span></div>
+          <div class="kpi-val">70 ms &rarr; 130 ms</div>
+          <div class="kpi-sub">Adding one competing 768 MiB copy at 12,800 MiB/s and 100 ms backlog flips the winner from Transfer to Recompute (100 ms).</div>
+        </div>
+        <div class="kpi-card kpi-teal">
+          <div class="badge-row" style="margin:0"><span class="badge badge-trace">PAIRED TRACE REPLAY</span></div>
+          <div class="kpi-val">0.000 req/s delta</div>
+          <div class="kpi-sub">Aware minus nominal goodput tied on all 24 primary windows and all 104 held-out replication blocks across both Mooncake traces.</div>
+        </div>
+        <div class="kpi-card kpi-blue">
+          <div class="badge-row" style="margin:0"><span class="badge badge-trace">PAIRED TRACE REPLAY</span></div>
+          <div class="kpi-val">+0.049 / +0.046/s</div>
+          <div class="kpi-sub">Scheduler-aware compute beats serial (Conv / Tool), far above menu widening (+0.00064 / +0.00513/s), yet still below +0.1/s.</div>
+        </div>
+        <div class="kpi-card kpi-plum">
+          <div class="badge-row" style="margin:0"><span class="badge badge-grid">DESIGNED A100 GRID</span></div>
+          <div class="kpi-val">7 / 18 interior wins</div>
+          <div class="kpi-sub">Source-queue ladder saves 76.743 ms mean focal TTFT and 78.222 MiB/cell drain on elevated <code>some</code> cells, with 0 extra on-time requests.</div>
+        </div>
+      </div>
+    </div>
+
   </section>
 
   <!-- =========================================================
-       TAB 2: PARTIAL-COPY CHALLENGE (HAND FIXTURE)
+       SECTION 2: PARTIAL-COPY CHALLENGE (HAND FIXTURE)
        ========================================================= -->
-  <section id="panel-hand-challenge" role="tabpanel" aria-labelledby="tab-hand-challenge" data-panel="hand-challenge" hidden>
+  <section id="hand-challenge" class="chapter" aria-labelledby="heading-hand-challenge" tabindex="-1">
+    <header class="chapter-head"><span aria-hidden="true">02</span><h2 id="heading-hand-challenge">The partial-copy challenge</h2></header>
     <div class="panel">
+      <h3 class="topic-title">Can a partial copy beat both endpoints?</h3>
       <div class="badge-row">
         <span class="badge badge-syn">SYNTHETIC FIXTURE · CONSTRUCTED COSTS (NOT A100)</span>
-        <span class="badge badge-info">INTERACTIVE CHALLENGE</span>
       </div>
-      <h1>Can a partial copy beat both endpoints?</h1>
       <p class="lead">
         Request 3 arrives at 2 ms with a 2,176-token prompt: <strong>4 full 512-token (64 MiB) blocks</strong> plus a <strong>128-token tail</strong>.
         Worker A holds all 4 blocks but has 119 ms left in its non-preemptible phase. Worker B holds 0 blocks and has 40 ms left.
@@ -920,7 +848,7 @@
       <div id="hand-reveal" hidden>
         <div class="control-bar" style="border-top:1px solid var(--border); padding-top:14px; margin-top:14px">
           <div>
-            <h2 id="hand-reveal-heading" tabindex="-1" style="margin:0">Forced replay results: Request 3 on Worker B</h2>
+            <h3 class="topic-title" id="hand-reveal-heading" tabindex="-1" style="margin:0">Forced replay results: Request 3 on Worker B</h3>
             <p class="small" style="margin:4px 0 0" id="hand-verdict-line"></p>
           </div>
           <button type="button" class="btn btn-sm" id="hand-reset-btn">Guess again</button>
@@ -955,15 +883,16 @@
   </section>
 
   <!-- =========================================================
-       TAB 3: REQUEST 1076 TRACE MICROSCOPE
+       SECTION 3: REQUEST 1076 TRACE MICROSCOPE
        ========================================================= -->
-  <section id="panel-trace-1076" role="tabpanel" aria-labelledby="tab-trace-1076" data-panel="trace-1076" hidden>
+  <section id="trace-1076" class="chapter" aria-labelledby="heading-trace-1076" tabindex="-1">
+    <header class="chapter-head"><span aria-hidden="true">03</span><h2 id="heading-trace-1076">Request 1076</h2></header>
     <div class="panel">
+      <h3 class="topic-title">Where the serial forecast went wrong</h3>
       <div class="badge-row">
         <span class="badge badge-cf">TRACE COUNTERFACTUAL · POST-SELECTED TEACHING CASE (1x A100)</span>
         <span class="badge badge-info">SIMULATED INTERVENTION UNDER NOMINAL CONTINUATION</span>
       </div>
-      <h1>Request 1076: Forecast vs. Observed Execution</h1>
       <p class="lead">
         Tool/agent Request 1076 arrives with <strong>7,173 tokens</strong> (14 full 512-token blocks + 5-token tail) at source tick 179,999 ms (reset clock 89,999 ms, 1x A100 nominal window).
         At the exact same tick, earlier arrival Request 1061 starts copying <strong>2 different blocks (128 MiB) to Worker B</strong>. An A-bound transfer cannot join that batch and shares the 12.5 GiB/s link with it.
@@ -996,7 +925,7 @@
       <div id="trace-reveal" hidden>
         <div class="control-bar" style="border-top:1px solid var(--border); padding-top:14px; margin-top:14px">
           <div>
-            <h2 id="trace-reveal-heading" tabindex="-1" style="margin:0">Forced counterfactual branches for Request 1076</h2>
+            <h3 class="topic-title" id="trace-reveal-heading" tabindex="-1" style="margin:0">Forced counterfactual branches for Request 1076</h3>
             <p class="small" style="margin:4px 0 0" id="trace-verdict-line"></p>
           </div>
           <button type="button" class="btn btn-sm" id="trace-reset-btn">Guess again</button>
@@ -1024,7 +953,7 @@
 
         <div class="cache-box" style="margin-bottom:14px">
           <h3 style="margin-top:0">1. Decision Zoom (-50 ms to +100 ms around Request 1076 arrival)</h3>
-          <p class="note">Forecast readiness marks (hollow blue diamonds) are never receipts (filled teal triangles). Request 935's preceding token (-40.126 ms) and next two emissions (+20.964 ms, +82.088 ms) span crossing gaps of 61.090 ms and 61.123 ms.</p>
+          <p class="note">Forecast readiness marks (hollow blue diamonds) are never receipts (filled green triangles). Request 935's preceding token (-40.126 ms) and next two emissions (+20.964 ms, +82.088 ms) span crossing gaps of 61.090 ms and 61.123 ms.</p>
           <div class="chart-wrap" id="trace-zoom-svg"></div>
         </div>
 
@@ -1038,15 +967,16 @@
   </section>
 
   <!-- =========================================================
-       TAB 4: MOONCAKE TRACE FINDINGS
+       SECTION 4: MOONCAKE TRACE FINDINGS
        ========================================================= -->
-  <section id="panel-traces" role="tabpanel" aria-labelledby="tab-traces" data-panel="traces" hidden>
+  <section id="traces" class="chapter" aria-labelledby="heading-traces" tabindex="-1">
+    <header class="chapter-head"><span aria-hidden="true">04</span><h2 id="heading-traces">The Mooncake traces</h2></header>
     <div class="panel panel-tight">
+      <h3 class="topic-title">Did contention change goodput?</h3>
       <div class="badge-row">
         <span class="badge badge-trace">PAIRED TRACE REPLAY · QUALIFIED A100 SUBSET</span>
         <span class="badge badge-info">SEPARATE DENOMINATORS (NEVER POOLED ACROSS TRACES)</span>
       </div>
-      <h1>Mooncake FAST '25 Trace Findings</h1>
       <p>
         Every panel below preserves separate denominators for <strong>Conversation</strong> and <strong>Tool/agent</strong> traces.
         Filter to inspect one workload or compare both side by side.
@@ -1065,10 +995,10 @@
 
     <!-- 4A: Primary Load Sweep & Boundary Controls & Qualification -->
     <div class="panel">
+      <h3 class="topic-title">Load sweep and the qualified subset</h3>
       <div class="badge-row">
         <span class="badge badge-trace">PAIRED TRACE REPLAY · PRIMARY 3 WINDOWS (180 s AT 1x)</span>
       </div>
-      <h2>4A. Primary Load Sweep (0.5x to 4x), 1x Boundary Controls &amp; Qualification</h2>
       <p>
         Across all 24 paired primary windows (3 spaced windows x 4 loads x 2 traces), <strong>Nominal and Aware ledgers are 100% identical</strong> (0.000 req/s difference everywhere).
         At 1x speed, only 0/274 conversation and 1/845 tool/agent nominal arrivals saw an independent competing copy.
@@ -1084,10 +1014,10 @@
 
     <!-- 4B: Held-Out Replication & Contention Funnel -->
     <div class="panel">
+      <h3 class="topic-title">Held-out replication and the contention funnel</h3>
       <div class="badge-row">
         <span class="badge badge-trace">PAIRED TRACE REPLAY · 26 HELD-OUT BLOCKS (1,560 s AT 1x)</span>
       </div>
-      <h2>4B. Held-Out Replication &amp; 5-Stage Contention Funnel</h2>
       <div class="control-bar">
         <div class="control-item">
           <span class="control-label">History protocol:</span>
@@ -1108,10 +1038,10 @@
 
     <!-- 4C: Continuous 2x2x2 Policy Matrix, Calibration & Scoring CPU Cost -->
     <div class="panel">
+      <h3 class="topic-title">Goodput, forecast error and scoring cost</h3>
       <div class="badge-row">
         <span class="badge badge-trace">PAIRED TRACE REPLAY · CONTINUOUS 2x2x2 MATRIX</span>
       </div>
-      <h2>4C. Continuous Policy Matrix, Same-Action Calibration &amp; CPU Scoring Cost</h2>
       <p>
         Twelve single-factor paired contrasts (high minus low, holding the other two factors fixed) over 26 continuous cohorts (1,560 s).
         <strong>Scheduler-aware compute</strong> delivered the largest gains (+0.049 / +0.046 req/s at longest), while <strong>budgeted menu</strong> netted +1 / +8 on-time requests (+0.00064 / +0.00513 req/s) and saved 2.375 / 6.188 GiB of cohort receipts (only 3/2,920 and 1/8,238 strict interior cuts).
@@ -1121,7 +1051,7 @@
         <h3 style="margin-top:0">12 Single-Factor Paired Goodput Contrasts vs. +0.1 req/s Threshold</h3>
         <div id="matrix-contrasts-svg" class="chart-wrap"></div>
         <div class="table-wrap" id="matrix-cells-table"></div>
-        <details style="margin-top:10px">
+        <details open style="margin-top:10px">
           <summary style="cursor:pointer;font-weight:700;color:var(--ink)">Inspect all 12 single-factor paired contrasts (gained/lost IDs, TTFT/TPOT, GiB)</summary>
           <div class="table-wrap" id="matrix-pairs-table" style="margin-top:6px"></div>
         </details>
@@ -1129,17 +1059,17 @@
 
       <div class="grid-2">
         <div class="cache-box">
-          <div class="badge-row"><span class="badge badge-trace">SAME EXECUTED REFERENCE ACTION</span></div>
           <h3 style="margin-top:0">TTFT Forecast Calibration (Serial vs. Scheduler-Aware)</h3>
+          <div class="badge-row"><span class="badge badge-trace">SAME EXECUTED REFERENCE ACTION</span></div>
           <p class="note">Evaluated on the same executed serial/longest/nominal action without changing replay state. Tool/agent excludes 35 arrivals with no first token.</p>
           <div id="calibration-svg" class="chart-wrap"></div>
         </div>
         <div class="cache-box">
-          <div class="badge-row"><span class="badge badge-bench">WALL-CLOCK CPU BENCHMARK · NOT SIMULATED TIME</span></div>
           <h3 style="margin-top:0">Laptop Scoring Cost (Fixed Snapshot, Microseconds)</h3>
+          <div class="badge-row"><span class="badge badge-bench">WALL-CLOCK CPU BENCHMARK · NOT SIMULATED TIME</span></div>
           <p class="note" id="scoring-meta"></p>
           <div id="scoring-svg" class="chart-wrap"></div>
-          <details style="margin-top:8px">
+          <details open style="margin-top:8px">
             <summary style="cursor:pointer;font-weight:700;font-size:0.84rem;color:var(--ink)">Show full candidate &amp; phase counts (all 12 policies)</summary>
             <div class="table-wrap" id="scoring-table" style="margin-top:6px"></div>
           </details>
@@ -1149,10 +1079,10 @@
 
     <!-- 4D: Registered Placement Regret -->
     <div class="panel">
+      <h3 class="topic-title">Placement regret across six reset arrivals</h3>
       <div class="badge-row">
         <span class="badge badge-cf">TRACE COUNTERFACTUAL · 2 LOCAL PLACEMENTS EACH</span>
       </div>
-      <h2>4D. Registered Placement Regret (6 Reset Arrivals, Blocks 1 / 11 / 21)</h2>
       <p>
         Six pre-registered reset arrivals forced to each legal local worker, then continued under nominal routing.
         Lowering the focal arrival's TTFT can still reduce net on-time completions among other measured arrivals (see Tool/agent block 21: 86.881 ms faster focal TTFT cost 10 net other on-time responses).
@@ -1162,38 +1092,29 @@
   </section>
 
   <!-- =========================================================
-       TAB 5: A100 OVERLAP & SOURCE-QUEUE CROSSOVER
+       SECTION 5: A100 OVERLAP & SOURCE-QUEUE CROSSOVER
        ========================================================= -->
-  <section id="panel-overlap" role="tabpanel" aria-labelledby="tab-overlap" data-panel="overlap" hidden>
+  <section id="overlap" class="chapter" aria-labelledby="heading-overlap" tabindex="-1">
+    <header class="chapter-head"><span aria-hidden="true">05</span><h2 id="heading-overlap">The A100 grids</h2></header>
     <div class="panel panel-tight">
+      <h3 class="topic-title">When does a partial copy beat every endpoint?</h3>
       <div class="badge-row">
         <span class="badge badge-grid">DESIGNED A100 GRID · NOT TRACE PREVALENCE</span>
       </div>
-      <h1>A100 Overlap &amp; Source-Queue Crossover</h1>
       <p>
         These controlled A100 workloads test where partial KV copies can beat all three endpoints (local reuse <code>A/12</code>, cold recompute <code>B/0</code>, and full copy <code>B/12</code>) and whether an independent wider-menu router captures them.
       </p>
-      <div class="control-bar" style="margin-bottom:0">
-        <div class="control-item">
-          <span class="control-label">Sub-study:</span>
-          <div class="seg-group" id="overlap-subview-group">
-            <button type="button" class="seg-btn" data-ov-sub="source" aria-pressed="true">Source-Queue Ladder (54 Cells)</button>
-            <button type="button" class="seg-btn" data-ov-sub="designed" aria-pressed="false">Designed 288-Run Policy Atlas (36 Settings)</button>
-          </div>
-        </div>
-      </div>
+      <p class="local-links"><a href="#source-grid">54-cell source-queue grid</a><a href="#policy-atlas">288-run policy atlas</a></p>
     </div>
 
     <!-- Sub-view 1: Source-Queue Ladder -->
-    <div id="ov-sub-source">
+    <div id="source-grid">
       <div class="panel">
-        <div class="badge-row">
-          <span class="badge badge-grid">DESIGNED A100 GRID · 54 CELLS (756 FORCED + 108 PAIRED RUNS)</span>
-        </div>
         <div class="control-bar">
           <div>
-            <h2 style="margin:0">54-Cell Source-Queue Matrix: Globally Fastest Placement</h2>
-            <p class="small" style="margin:3px 0 0">Click any cell to inspect its 14-branch forced cut curve and paired policy audit. Bold teal cells are the 7 practical global interior wins (&ge; 20 ms faster than every endpoint).</p>
+            <h3 class="topic-title" style="margin:0">54-Cell Source-Queue Matrix: Globally Fastest Placement</h3>
+            <div class="badge-row"><span class="badge badge-grid">Designed A100 grid · 54 cells · 756 forced and 108 paired runs</span></div>
+            <p class="small" style="margin:3px 0 0">Click any cell to inspect its 14-branch forced cut curve and paired policy audit. Dark green cells are the 7 practical global interior wins (&ge; 20 ms faster than every endpoint).</p>
           </div>
           <div class="control-item">
             <span class="control-label">A setup level:</span>
@@ -1209,7 +1130,7 @@
           <span class="legend-item"><span class="swatch" style="background:var(--plum-bg);border-color:var(--plum-border)"></span> <strong>A/12</strong> Local reuse on A</span>
           <span class="legend-item"><span class="swatch" style="background:var(--amber-bg);border-color:var(--amber-border)"></span> <strong>B/0</strong> Cold recompute on B</span>
           <span class="legend-item"><span class="swatch" style="background:var(--blue-bg);border-color:var(--blue-border)"></span> <strong>B/12</strong> Full 12-block copy</span>
-          <span class="legend-item"><span class="swatch" style="background:var(--teal);border-color:#0b5a54"></span> <strong>B/2, B/3, B/5, B/7</strong> Practical interior win (&ge; 20 ms)</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--teal);border-color:#436014"></span> <strong>B/2, B/3, B/5, B/7</strong> Practical interior win (&ge; 20 ms)</span>
         </div>
         <div id="source-grid-container" class="grid-3" style="margin-top:10px"></div>
       </div>
@@ -1218,7 +1139,7 @@
       <div class="panel" id="source-inspector-panel">
         <div class="badge-row" id="source-inspector-badges"></div>
         <div class="control-bar" style="margin-bottom:8px">
-          <h2 id="source-inspector-title" style="margin:0"></h2>
+          <h3 class="topic-title" id="source-inspector-title" style="margin:0"></h3>
           <div class="control-item">
             <label class="small" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600">
               <input type="checkbox" id="source-show-forecast" checked style="accent-color:var(--blue)">
@@ -1238,10 +1159,10 @@
 
       <!-- 7 Tradeoffs & Slice Summaries -->
       <div class="panel">
+        <h3 class="topic-title">7 Captured Crossover Trade-offs &amp; Slice Summary</h3>
         <div class="badge-row">
           <span class="badge badge-grid">INDEPENDENT PAIRED POLICIES · BUDGETED VS LONGEST (SCHEDULER-AWARE / AWARE)</span>
         </div>
-        <h2>7 Captured Crossover Trade-offs &amp; Slice Summary</h2>
         <div class="grid-2" style="margin-top:10px">
           <div class="cache-box">
             <h3 style="margin-top:0">Focal TTFT Saved vs. Drain Traffic Saved (7 Changed Cells)</h3>
@@ -1256,7 +1177,7 @@
             </p>
           </div>
         </div>
-        <details style="margin-top:12px">
+        <details open style="margin-top:12px">
           <summary style="cursor:pointer;font-weight:700;color:var(--ink)">Show all 9 level &times; overlap slice rows</summary>
           <div class="table-wrap" id="source-slices-table" style="margin-top:8px"></div>
         </details>
@@ -1264,13 +1185,13 @@
     </div>
 
     <!-- Sub-view 2: Designed 288-Run Policy Atlas -->
-    <div id="ov-sub-designed" hidden>
+    <div id="policy-atlas">
       <div class="panel">
+        <h3 class="topic-title">Designed 288-Run A100 Policy Atlas</h3>
         <div class="badge-row">
           <span class="badge badge-grid">DESIGNED A100 GRID · 288 RUNS</span>
           <span class="badge badge-info">SEPARATE DENOMINATOR: 9 OFFERED / 3 s WINDOW</span>
         </div>
-        <h2>Designed 288-Run A100 Policy Atlas</h2>
         <p>
           Four link rates (0.5, 1, 2, 12.5 GiB/s) &times; three traffic regimes (<code>no-injection</code>, <code>independent</code>, <code>joinable</code>) &times; three family ordering seeds (11, 23, 47) &times; eight policies.
           Across <strong>2,592 measured decisions</strong>, there were <strong>0 strict interior cuts</strong>, <strong>0 fallbacks</strong>, and <strong>522 TTFT misses</strong> (all responses completed and passed TPOT).
@@ -1291,16 +1212,17 @@
   </section>
 
   <!-- =========================================================
-       TAB 6: MODEL, REPRODUCIBILITY & AUDIT
+       SECTION 6: MODEL, REPRODUCIBILITY & AUDIT
        ========================================================= -->
-  <section id="panel-reproduce" role="tabpanel" aria-labelledby="tab-reproduce" data-panel="reproduce" hidden>
+  <section id="reproduce" class="chapter" aria-labelledby="heading-reproduce" tabindex="-1">
+    <header class="chapter-head"><span aria-hidden="true">06</span><h2 id="heading-reproduce">Model &amp; audit</h2></header>
     <div class="panel">
+      <h3 class="topic-title">From arrival to the event ledger</h3>
       <div class="badge-row">
         <span class="badge badge-info">CONCEPTUAL ARCHITECTURE · NOT AN AUDITED TRACE RUN</span>
       </div>
-      <h1>Simulator Pipeline, Reproducibility &amp; Audit Provenance</h1>
       <p>
-        Every number in this exhibit flows through the same deterministic discrete-event pipeline on an event clock (never wall-clock time).
+        The simulator measures replay time on a deterministic event clock. The laptop scoring benchmark separately measures wall-clock CPU time.
         Neither routing nor estimation ever sees recorded output lengths or future arrivals.
       </p>
       <div class="chart-wrap" id="pipeline-svg" style="margin-top:10px"></div>
@@ -1308,8 +1230,8 @@
 
     <div class="grid-2">
       <div class="panel">
+        <h3 class="topic-title">One-Command Verification</h3>
         <div class="badge-row"><span class="badge badge-info">LAPTOP REPRODUCTION COMMANDS</span></div>
-        <h2>One-Command Verification</h2>
         <p class="small">Requires pinned Rust toolchain (via <code>rustup</code>) and Python 3.11+ standard library only. No GPU, external Python packages, or network access after crate fetch.</p>
 
         <h3>1. Primary reproduction &amp; checks</h3>
@@ -1353,8 +1275,8 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
       </div>
 
       <div class="panel">
+        <h3 class="topic-title">Offline Exports (Works Standalone)</h3>
         <div class="badge-row"><span class="badge badge-info">AUDIT EXPORTS &amp; SCOPE LIMITS</span></div>
-        <h2>Offline Exports (Works Standalone)</h2>
         <p class="small">Download reconciled CSV tables and static comparison SVGs directly from the verified payload embedded inside this HTML file (no companion files or server required).</p>
         <div class="btn-row" style="margin:10px 0 16px">
           <button type="button" class="btn btn-teal btn-sm" data-download="branches_csv" data-filename="branches.csv" data-mime="text/csv">Download branches.csv</button>
@@ -1376,10 +1298,10 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
     </div>
 
     <div class="panel">
+      <h3 class="topic-title">Pinned SHA-256 Digest Manifest</h3>
       <div class="badge-row"><span class="badge badge-info">DETERMINISTIC INPUT, SOURCE &amp; ARTIFACT PROVENANCE</span></div>
-      <h2>Pinned SHA-256 Digest Manifest</h2>
       <p class="small">
-        <strong>Source &amp; input fingerprint</strong> (SHA-256 over pinned inputs, Rust sources, and demo template/builder, excluding timestamps and git HEAD):
+        <strong>Source &amp; input fingerprint</strong> (SHA-256 over pinned inputs, Rust sources and demo build inputs, including the embedded font):
         <code id="source-fp" style="word-break:break-all;font-weight:700">@@SOURCE_FINGERPRINT@@</code>
       </p>
       <p class="small">
@@ -1393,10 +1315,11 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
 </main>
 
 <footer class="footer">
-  <span>KV Crossover Interactive Research Showcase · 100% offline verified replay data</span>
+  <span><a href="#top">KV Crossover · Back to top</a></span>
   <span>Source: <code>@@SOURCE_FINGERPRINT@@</code> · Data: <code>@@DATA_FINGERPRINT@@</code></span>
 </footer>
 
+<script type="text/plain" id="display-font-license">@@FONT_LICENSE@@</script>
 <script id="demo-data" type="application/json">@@DEMO_JSON@@</script>
 <script>
 (() => {
@@ -1404,12 +1327,13 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
 
   const staticFallback = document.getElementById('static-fallback');
   const appRoot = document.getElementById('app');
-  const tablistNav = document.querySelector('.tablist');
+  const indexNav = document.querySelector('.index-band');
 
   function showBootFailure(detail) {
     if (staticFallback) staticFallback.hidden = false;
     if (appRoot) appRoot.hidden = true;
-    if (tablistNav) tablistNav.hidden = true;
+    indexNav.hidden = true;
+    document.querySelector('.cover-link').hidden = true;
     let banner = document.getElementById('boot-error-alert');
     if (!banner && staticFallback) {
       banner = document.createElement('div');
@@ -1473,45 +1397,34 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
     const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
     // =========================================================================
-    // TAB NAVIGATION (accessible tablist + keyboard arrows + URL hash deep link)
-    // =========================================================================
-    const TABS = ['overview', 'hand-challenge', 'trace-1076', 'traces', 'overlap', 'reproduce'];
-    const tabBtns = [...document.querySelectorAll('.tab-btn')];
-    const tabPanels = [...document.querySelectorAll('[data-panel]')];
-
-    function activateTab(tabId, { pushHash = true, focusTab = false } = {}) {
-      if (!TABS.includes(tabId)) tabId = 'overview';
-      for (const btn of tabBtns) {
-        const active = btn.dataset.tab === tabId;
-        btn.setAttribute('aria-selected', String(active));
-        btn.tabIndex = active ? 0 : -1;
-        if (active && focusTab) btn.focus();
+    // Chapter links use native fragments, including browser history. Scrolling only
+    // updates the current-location marker and leaves the reader's URL alone.
+    const chapterLinks = [...indexNav.querySelectorAll('a')];
+    const chapters = chapterLinks.map(link => document.getElementById(link.hash.slice(1)));
+    let indexFrame = 0;
+    function markChapter() {
+      indexFrame = 0;
+      // Sample just below the browser's fragment landing position. Layout can
+      // leave a fractional pixel between an anchored section and that edge.
+      const offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 2;
+      let current = 0;
+      for (let i = 1; i < chapters.length; i++) {
+        if (chapters[i].getBoundingClientRect().top > offset) break;
+        current = i;
       }
-      for (const panel of tabPanels) {
-        panel.hidden = panel.dataset.panel !== tabId;
-      }
-      if (pushHash && location.hash !== '#' + tabId) {
-        history.replaceState(null, '', '#' + tabId);
-      }
-    }
-
-    for (const btn of tabBtns) {
-      btn.addEventListener('click', () => activateTab(btn.dataset.tab));
-      btn.addEventListener('keydown', (e) => {
-        const idx = TABS.indexOf(btn.dataset.tab);
-        if (e.key === 'ArrowRight') { e.preventDefault(); activateTab(TABS[(idx + 1) % TABS.length], { focusTab: true }); }
-        else if (e.key === 'ArrowLeft') { e.preventDefault(); activateTab(TABS[(idx - 1 + TABS.length) % TABS.length], { focusTab: true }); }
-        else if (e.key === 'Home') { e.preventDefault(); activateTab(TABS[0], { focusTab: true }); }
-        else if (e.key === 'End') { e.preventDefault(); activateTab(TABS[TABS.length - 1], { focusTab: true }); }
+      chapterLinks.forEach((link, i) => {
+        if (i === current) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
       });
     }
-    window.addEventListener('hashchange', () => {
-      const h = location.hash.replace(/^#/, '');
-      if (TABS.includes(h)) activateTab(h, { pushHash: false });
-    });
+    function scheduleIndex() {
+      if (!indexFrame) indexFrame = requestAnimationFrame(markChapter);
+    }
+    window.addEventListener('scroll', scheduleIndex, { passive: true });
+    window.addEventListener('resize', scheduleIndex);
 
     // =========================================================================
-    // TAB 1: OVERVIEW & CROSSOVER
+    // SECTION 1: OVERVIEW & CROSSOVER
     // =========================================================================
     function renderPairAnatomy(action) {
       const p = DATA.mooncake_pair;
@@ -1668,18 +1581,18 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
       const maxMs = Math.max(iEv.w, iEv.rec, iEv.tr, cEv.w, cEv.rec, cEv.tr, 140 * MS) / MS;
 
       const bars = [
-        { label: 'Wait on A (idle / contested)', val: iEv.w / MS, color: '#1d4ed8', note: `${fmtNsAsMs(iEv.w)} ms (unchanged by link)` },
-        { label: 'Recompute cold on B', val: iEv.rec / MS, color: '#c2410c', note: `${fmtNsAsMs(iEv.rec)} ms (unchanged by link)` },
-        { label: 'Transfer 768 MiB (Idle link)', val: iEv.tr / MS, color: '#0f766e', note: `${fmtNsAsMs(iEv.tr)} ms` },
-        { label: 'Transfer 768 MiB (Contested link)', val: cEv.tr / MS, color: '#0d9488', note: `${fmtNsAsMs(cEv.tr)} ms (+${fmtNsAsMs(cEv.tr - iEv.tr)} ms copy penalty)` },
+        { label: 'Wait on A (idle / contested)', val: iEv.w / MS, color: '#125c83', note: `${fmtNsAsMs(iEv.w)} ms (unchanged by link)` },
+        { label: 'Recompute cold on B', val: iEv.rec / MS, color: '#a23c13', note: `${fmtNsAsMs(iEv.rec)} ms (unchanged by link)` },
+        { label: 'Transfer 768 MiB (Idle link)', val: iEv.tr / MS, color: '#436014', note: `${fmtNsAsMs(iEv.tr)} ms` },
+        { label: 'Transfer 768 MiB (Contested link)', val: cEv.tr / MS, color: '#436014', note: `${fmtNsAsMs(cEv.tr)} ms (+${fmtNsAsMs(cEv.tr - iEv.tr)} ms copy penalty)` },
       ];
-      let svg = `<svg class="svg-w-lg" viewBox="0 0 860 156" role="img" aria-label="TTFT comparison for backlog ${crossState.backlog} ms and bandwidth ${crossState.bw} MiB/s" font-family="system-ui,sans-serif" font-size="13">`;
+      let svg = `<svg class="svg-w-lg" viewBox="0 0 860 156" role="img" aria-label="TTFT comparison for backlog ${crossState.backlog} ms and bandwidth ${crossState.bw} MiB/s" font-family="Arial, Helvetica, sans-serif" font-size="13">`;
       bars.forEach((b, i) => {
         const y = 14 + i * 34;
         const w = Math.max(4, (b.val / maxMs) * 420);
-        svg += `<text x="0" y="${y + 17}" fill="#0f172a" font-weight="600">${esc(b.label)}</text>`;
-        svg += `<rect x="245" y="${y + 3}" width="${w.toFixed(1)}" height="20" rx="4" fill="${b.color}" ${i === 3 ? 'fill-opacity="0.72" stroke="#0f766e" stroke-dasharray="4 2"' : ''}/>`;
-        svg += `<text x="${(254 + w).toFixed(1)}" y="${y + 18}" fill="#334155" font-weight="700" font-variant-numeric="tabular-nums">${esc(b.note)}</text>`;
+        svg += `<text x="0" y="${y + 17}" fill="#161812" font-weight="600">${esc(b.label)}</text>`;
+        svg += `<rect x="245" y="${y + 3}" width="${w.toFixed(1)}" height="20" fill="${b.color}" ${i === 3 ? 'fill-opacity="0.72" stroke="#436014" stroke-dasharray="4 2"' : ''}/>`;
+        svg += `<text x="${(254 + w).toFixed(1)}" y="${y + 18}" fill="#343930" font-weight="700" font-variant-numeric="tabular-nums">${esc(b.note)}</text>`;
       });
       svg += '</svg>';
 
@@ -1759,18 +1672,18 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
       const maxV = Math.max(cell.wait_ms, cell.recompute_ms, tMs, 200);
 
       const rows = [
-        { label: 'Wait on A (imposed backlog)', ms: cell.wait_ms, key: 'wait', color: '#1d4ed8' },
-        { label: `Transfer 768 MiB (${sensState.l === 'idle' ? 'Idle' : '1 Equal Competitor'})`, ms: tMs, key: 'transfer', color: '#0f766e' },
-        { label: 'Recompute 48 chunks on B', ms: cell.recompute_ms, key: 'recompute', color: '#c2410c' },
+        { label: 'Wait on A (imposed backlog)', ms: cell.wait_ms, key: 'wait', color: '#125c83' },
+        { label: `Transfer 768 MiB (${sensState.l === 'idle' ? 'Idle' : '1 Equal Competitor'})`, ms: tMs, key: 'transfer', color: '#436014' },
+        { label: 'Recompute 48 chunks on B', ms: cell.recompute_ms, key: 'recompute', color: '#a23c13' },
       ];
-      let svg = `<svg class="svg-w-md" viewBox="0 0 640 132" role="img" aria-label="A100 analytic decision times" font-family="system-ui,sans-serif" font-size="13">`;
+      let svg = `<svg class="svg-w-md" viewBox="0 0 640 132" role="img" aria-label="A100 analytic decision times" font-family="Arial, Helvetica, sans-serif" font-size="13">`;
       rows.forEach((r, i) => {
         const y = 10 + i * 38;
         const w = Math.max(4, (r.ms / maxV) * 290);
         const isWin = r.key === win;
-        svg += `<text x="0" y="${y + 19}" fill="#0f172a" font-weight="${isWin ? '700' : '500'}">${esc(r.label)}</text>`;
-        svg += `<rect x="235" y="${y + 4}" width="${w.toFixed(1)}" height="22" rx="4" fill="${r.color}" fill-opacity="${isWin ? '1' : '0.45'}"/>`;
-        svg += `<text x="${(244 + w).toFixed(1)}" y="${y + 20}" fill="#0f172a" font-weight="${isWin ? '800' : '600'}" font-variant-numeric="tabular-nums">${fmt(r.ms, 3)} ms${isWin ? ' (fastest)' : ''}</text>`;
+        svg += `<text x="0" y="${y + 19}" fill="#161812" font-weight="${isWin ? '700' : '500'}">${esc(r.label)}</text>`;
+        svg += `<rect x="235" y="${y + 4}" width="${w.toFixed(1)}" height="22" fill="${r.color}" fill-opacity="${isWin ? '1' : '0.45'}"/>`;
+        svg += `<text x="${(244 + w).toFixed(1)}" y="${y + 20}" fill="#161812" font-weight="${isWin ? '800' : '600'}" font-variant-numeric="tabular-nums">${fmt(r.ms, 3)} ms${isWin ? ' (fastest)' : ''}</text>`;
       });
       svg += '</svg>';
       document.getElementById('sens-bars').innerHTML = svg;
@@ -1817,7 +1730,7 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
     renderSensitivity();
 
     // =========================================================================
-    // TAB 2: PARTIAL-COPY CHALLENGE (HAND FIXTURE)
+    // SECTION 2: PARTIAL-COPY CHALLENGE (HAND FIXTURE)
     // =========================================================================
     const handBranches = DATA.hand.branches;
     const handFastest = handBranches.reduce((best, b) => (b.actual_ttft_ns < best.actual_ttft_ns ? b : best), handBranches[0]);
@@ -1874,49 +1787,49 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
       // Parallel-Lane SVG (0..100 ms)
       const L = 148, R = 550, span = 100;
       const xOf = (t) => L + (t / span) * (R - L);
-      let laneSvg = `<svg class="svg-w-sm" viewBox="0 0 580 178" role="img" aria-label="Parallel execution lanes for cut B/${k}" font-family="system-ui,sans-serif" font-size="12">`;
+      let laneSvg = `<svg class="svg-w-sm" viewBox="0 0 580 178" role="img" aria-label="Parallel execution lanes for cut B/${k}" font-family="Arial, Helvetica, sans-serif" font-size="12">`;
       for (let t = 0; t <= 100; t += 20) {
         const gx = xOf(t);
-        laneSvg += `<line x1="${gx.toFixed(1)}" y1="18" x2="${gx.toFixed(1)}" y2="150" stroke="#e2e8f0" stroke-dasharray="3 3"/>`;
-        laneSvg += `<text x="${gx.toFixed(1)}" y="168" text-anchor="middle" fill="#475569">${t} ms</text>`;
+        laneSvg += `<line x1="${gx.toFixed(1)}" y1="18" x2="${gx.toFixed(1)}" y2="150" stroke="#dce0d5" stroke-dasharray="3 3"/>`;
+        laneSvg += `<text x="${gx.toFixed(1)}" y="168" text-anchor="middle" fill="#50594b">${t} ms</text>`;
       }
-      laneSvg += `<text x="6" y="42" fill="#0f172a" font-weight="700">Lane 1: B Compute</text>`;
-      laneSvg += `<rect x="${xOf(0)}" y="26" width="${(xOf(busyMs) - xOf(0)).toFixed(1)}" height="24" rx="4" fill="#fff1e8" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="4 2"/>`;
-      laneSvg += `<text x="${xOf(busyMs / 2).toFixed(1)}" y="42" text-anchor="middle" fill="#9a3412" font-weight="600">B busy (40 ms)</text>`;
-      laneSvg += `<circle cx="${xOf(busyMs).toFixed(1)}" cy="38" r="5" fill="#c2410c" stroke="#ffffff" stroke-width="1.5"/>`;
+      laneSvg += `<text x="6" y="42" fill="#161812" font-weight="700">Lane 1: B Compute</text>`;
+      laneSvg += `<rect x="${xOf(0)}" y="26" width="${(xOf(busyMs) - xOf(0)).toFixed(1)}" height="24" fill="#f5dfce" stroke="#a23c13" stroke-width="1.5" stroke-dasharray="4 2"/>`;
+      laneSvg += `<text x="${xOf(busyMs / 2).toFixed(1)}" y="42" text-anchor="middle" fill="#7c3012" font-weight="600">B busy (40 ms)</text>`;
+      laneSvg += `<circle cx="${xOf(busyMs).toFixed(1)}" cy="38" r="5" fill="#a23c13" stroke="#ffffff" stroke-width="1.5"/>`;
 
-      laneSvg += `<text x="6" y="84" fill="#0f172a" font-weight="700">Lane 2: Shared Link</text>`;
+      laneSvg += `<text x="6" y="84" fill="#161812" font-weight="700">Lane 2: Shared Link</text>`;
       if (copyMs > 0) {
-        laneSvg += `<rect x="${xOf(0)}" y="68" width="${(xOf(copyMs) - xOf(0)).toFixed(1)}" height="24" rx="4" fill="#e6f5f3" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="4 2"/>`;
-        laneSvg += `<text x="${xOf(copyMs / 2).toFixed(1)}" y="84" text-anchor="middle" fill="#115e59" font-weight="600">Copy ${k} blk (${copyMs} ms)</text>`;
+        laneSvg += `<rect x="${xOf(0)}" y="68" width="${(xOf(copyMs) - xOf(0)).toFixed(1)}" height="24" fill="#e3efbb" stroke="#436014" stroke-width="1.5" stroke-dasharray="4 2"/>`;
+        laneSvg += `<text x="${xOf(copyMs / 2).toFixed(1)}" y="84" text-anchor="middle" fill="#436014" font-weight="600">Copy ${k} blk (${copyMs} ms)</text>`;
       } else {
-        laneSvg += `<text x="${xOf(2).toFixed(1)}" y="84" fill="#64748b">0 blocks copied (0 ms)</text>`;
+        laneSvg += `<text x="${xOf(2).toFixed(1)}" y="84" fill="#555d50">0 blocks copied (0 ms)</text>`;
       }
 
       const bx = xOf(startPrefill);
-      laneSvg += `<line x1="${bx.toFixed(1)}" y1="22" x2="${bx.toFixed(1)}" y2="148" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+      laneSvg += `<line x1="${bx.toFixed(1)}" y1="22" x2="${bx.toFixed(1)}" y2="148" stroke="#125c83" stroke-width="1.5" stroke-dasharray="3 2"/>`;
 
-      laneSvg += `<text x="6" y="128" fill="#0f172a" font-weight="700">Req 3 on B</text>`;
+      laneSvg += `<text x="6" y="128" fill="#161812" font-weight="700">Req 3 on B</text>`;
       if (prefillMs > 0) {
-        laneSvg += `<rect x="${bx.toFixed(1)}" y="112" width="${(xOf(startPrefill + prefillMs) - bx).toFixed(1)}" height="24" rx="4" fill="#e8f0fe" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="4 2"/>`;
-        laneSvg += `<text x="${xOf(startPrefill + prefillMs / 2).toFixed(1)}" y="128" text-anchor="middle" fill="#1e3a8a" font-weight="600">${prefillMs >= 20 ? `Prefill ${prefillMs} ms` : `${prefillMs} ms`}</text>`;
+        laneSvg += `<rect x="${bx.toFixed(1)}" y="112" width="${(xOf(startPrefill + prefillMs) - bx).toFixed(1)}" height="24" fill="#d5e8f0" stroke="#125c83" stroke-width="1.5" stroke-dasharray="4 2"/>`;
+        laneSvg += `<text x="${xOf(startPrefill + prefillMs / 2).toFixed(1)}" y="128" text-anchor="middle" fill="#16465e" font-weight="600">${prefillMs >= 20 ? `Prefill ${prefillMs} ms` : `${prefillMs} ms`}</text>`;
       }
       const tx = xOf(startPrefill + prefillMs);
-      laneSvg += `<rect x="${tx.toFixed(1)}" y="112" width="${(xOf(actualMs) - tx).toFixed(1)}" height="24" rx="4" fill="#f1ebfe" stroke="#6d28d9" stroke-width="1.5" stroke-dasharray="4 2"/>`;
+      laneSvg += `<rect x="${tx.toFixed(1)}" y="112" width="${(xOf(actualMs) - tx).toFixed(1)}" height="24" fill="#eae3ec" stroke="#66546e" stroke-width="1.5" stroke-dasharray="4 2"/>`;
       const fx = xOf(actualMs);
-      laneSvg += `<polygon points="${fx.toFixed(1)},115 ${(fx + 7).toFixed(1)},124 ${fx.toFixed(1)},133 ${(fx - 7).toFixed(1)},124" fill="#0f766e" stroke="#ffffff" stroke-width="1.5"/>`;
-      laneSvg += `<text x="${Math.min(fx + 9, 466).toFixed(1)}" y="148" fill="#0f766e" font-weight="800">Observed ${actualMs} ms</text>`;
+      laneSvg += `<polygon points="${fx.toFixed(1)},115 ${(fx + 7).toFixed(1)},124 ${fx.toFixed(1)},133 ${(fx - 7).toFixed(1)},124" fill="#436014" stroke="#ffffff" stroke-width="1.5"/>`;
+      laneSvg += `<text x="${Math.min(fx + 9, 466).toFixed(1)}" y="148" fill="#436014" font-weight="800">Observed ${actualMs} ms</text>`;
       laneSvg += '</svg>';
       document.getElementById('hand-lanes-svg').innerHTML = laneSvg;
 
       // U-Shaped Cut Curve SVG
-      let cSvg = `<svg class="svg-w-sm" viewBox="0 0 540 212" role="img" aria-label="Observed vs forecast TTFT for cuts B/0 to B/4" font-family="system-ui,sans-serif" font-size="12">`;
+      let cSvg = `<svg class="svg-w-sm" viewBox="0 0 540 212" role="img" aria-label="Observed vs forecast TTFT for cuts B/0 to B/4" font-family="Arial, Helvetica, sans-serif" font-size="12">`;
       const cL = 52, cR = 510, cTop = 24, cBot = 160;
       const yOf = (ms) => cBot - ((ms - 55) / 45) * (cBot - cTop);
       for (const yv of [60, 70, 80, 90, 100]) {
         const yy = yOf(yv);
-        cSvg += `<line x1="${cL}" y1="${yy.toFixed(1)}" x2="${cR}" y2="${yy.toFixed(1)}" stroke="#e2e8f0"/>`;
-        cSvg += `<text x="${cL - 8}" y="${(yy + 4).toFixed(1)}" text-anchor="end" fill="#475569">${yv}</text>`;
+        cSvg += `<line x1="${cL}" y1="${yy.toFixed(1)}" x2="${cR}" y2="${yy.toFixed(1)}" stroke="#dce0d5"/>`;
+        cSvg += `<text x="${cL - 8}" y="${(yy + 4).toFixed(1)}" text-anchor="end" fill="#50594b">${yv}</text>`;
       }
       const ptsObs = [];
       const ptsPred = [];
@@ -1930,19 +1843,19 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
         const bw = 42;
         cSvg += `<g class="hand-bar-hit" data-hand-cut="${esc(br.key)}" style="cursor:pointer">`;
         cSvg += `<rect x="${cx - 38}" y="${cTop}" width="76" height="${cBot - cTop + 36}" fill="transparent"/>`;
-        cSvg += `<rect x="${cx - bw / 2}" y="${oy.toFixed(1)}" width="${bw}" height="${(cBot - oy).toFixed(1)}" rx="5" fill="${isSel ? '#0f766e' : '#99d6ce'}" stroke="${isSel ? '#0f172a' : 'none'}" stroke-width="2"/>`;
-        cSvg += `<text x="${cx}" y="${(oy - 13).toFixed(1)}" text-anchor="middle" fill="#0f172a" font-weight="800">${Number(br.actual_ttft_ns) / MS} ms</text>`;
-        cSvg += `<text x="${cx}" y="${cBot + 16}" text-anchor="middle" fill="#0f172a" font-weight="${isSel ? '800' : '600'}">B/${Number(br.cut)}</text>`;
-        cSvg += `<text x="${cx}" y="${cBot + 31}" text-anchor="middle" fill="#64748b" font-size="11">${fmtInt(Number(br.new_bytes) / MIB)} MiB</text>`;
+        cSvg += `<rect x="${cx - bw / 2}" y="${oy.toFixed(1)}" width="${bw}" height="${(cBot - oy).toFixed(1)}" rx="5" fill="${isSel ? '#436014' : '#95ae63'}" stroke="${isSel ? '#161812' : 'none'}" stroke-width="2"/>`;
+        cSvg += `<text x="${cx}" y="${(oy - 13).toFixed(1)}" text-anchor="middle" fill="#161812" font-weight="800">${Number(br.actual_ttft_ns) / MS} ms</text>`;
+        cSvg += `<text x="${cx}" y="${cBot + 16}" text-anchor="middle" fill="#161812" font-weight="${isSel ? '800' : '600'}">B/${Number(br.cut)}</text>`;
+        cSvg += `<text x="${cx}" y="${cBot + 31}" text-anchor="middle" fill="#555d50" font-size="11">${fmtInt(Number(br.new_bytes) / MIB)} MiB</text>`;
         cSvg += `</g>`;
       });
-      cSvg += `<polyline points="${ptsPred.join(' ')}" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="4 3" pointer-events="none"/>`;
+      cSvg += `<polyline points="${ptsPred.join(' ')}" fill="none" stroke="#125c83" stroke-width="2" stroke-dasharray="4 3" pointer-events="none"/>`;
       handBranches.forEach((br, idx) => {
         const cx = cL + 44 + idx * 92;
         const py = yOf(Number(br.nominal_ttft_ns) / MS);
-        cSvg += `<path d="M${cx} ${(py - 6).toFixed(1)}l6 6-6 6-6-6Z" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5" pointer-events="none"/>`;
+        cSvg += `<path d="M${cx} ${(py - 6).toFixed(1)}l6 6-6 6-6-6Z" fill="#125c83" stroke="#ffffff" stroke-width="1.5" pointer-events="none"/>`;
       });
-      cSvg += `<text x="${cL}" y="206" fill="#475569" font-size="11">Teal bars = observed TTFT (ms). Blue diamonds = serial forecast (91/81/71/80/90 ms).</text>`;
+      cSvg += `<text x="${cL}" y="206" fill="#50594b" font-size="11">Green bars = observed TTFT (ms). Blue diamonds = serial forecast (91/81/71/80/90 ms).</text>`;
       cSvg += '</svg>';
       document.getElementById('hand-curve-svg').innerHTML = cSvg;
     }
@@ -1983,7 +1896,7 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
     });
 
     // =========================================================================
-    // TAB 3: REQUEST 1076 TRACE MICROSCOPE
+    // SECTION 3: REQUEST 1076 TRACE MICROSCOPE
     // =========================================================================
     const traceBranches = DATA.trace_1076.branches;
     const traceFastest = traceBranches.reduce((best, b) => (b.actual_ttft_ns < best.actual_ttft_ns ? b : best), traceBranches[0]);
@@ -2024,14 +1937,14 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
       // Forecast vs Observed comparison chart across all 4 branches
       const cL = 205, cR = 670;
       const xT = (ms) => cL + (ms / 25000) * (cR - cL);
-      let cmpSvg = `<svg class="svg-w-xl" viewBox="0 0 920 205" role="img" aria-label="Forecast vs observed TTFT for all four Request 1076 branches" font-family="system-ui,sans-serif" font-size="13">`;
+      let cmpSvg = `<svg class="svg-w-xl" viewBox="0 0 920 205" role="img" aria-label="Forecast vs observed TTFT for all four Request 1076 branches" font-family="Arial, Helvetica, sans-serif" font-size="13">`;
       const tx1 = xT(1000);
-      cmpSvg += `<line x1="${tx1.toFixed(1)}" y1="16" x2="${tx1.toFixed(1)}" y2="162" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="4 3"/>`;
-      cmpSvg += `<text x="${(tx1 + 4).toFixed(1)}" y="14" fill="#c2410c" font-size="11" font-weight="700">1,000 ms TTFT target</text>`;
+      cmpSvg += `<line x1="${tx1.toFixed(1)}" y1="16" x2="${tx1.toFixed(1)}" y2="162" stroke="#a23c13" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+      cmpSvg += `<text x="${(tx1 + 4).toFixed(1)}" y="14" fill="#a23c13" font-size="11" font-weight="700">1,000 ms TTFT target</text>`;
       for (const tick of [0, 5000, 10000, 15000, 20000, 25000]) {
         const gx = xT(tick);
-        cmpSvg += `<line x1="${gx.toFixed(1)}" y1="22" x2="${gx.toFixed(1)}" y2="162" stroke="#e2e8f0"/>`;
-        cmpSvg += `<text x="${gx.toFixed(1)}" y="178" text-anchor="middle" fill="#475569">${tick / 1000} s</text>`;
+        cmpSvg += `<line x1="${gx.toFixed(1)}" y1="22" x2="${gx.toFixed(1)}" y2="162" stroke="#dce0d5"/>`;
+        cmpSvg += `<text x="${gx.toFixed(1)}" y="178" text-anchor="middle" fill="#50594b">${tick / 1000} s</text>`;
       }
       traceBranches.forEach((x, idx) => {
         const y = 40 + idx * 34;
@@ -2039,15 +1952,15 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
         const predMs = Number(x.nominal_ttft_ns) / MS;
         const isSel = x.key === b.key;
         cmpSvg += `<g data-tr-key="${esc(x.key)}" style="cursor:pointer">`;
-        cmpSvg += `<rect x="4" y="${y - 14}" width="912" height="28" rx="5" fill="${isSel ? '#e8f0fe' : 'transparent'}"/>`;
-        cmpSvg += `<text x="10" y="${y + 4}" fill="#0f172a" font-weight="${isSel ? '800' : '600'}">${esc(x.label)}${!x.in_longest_menu ? ' *' : ''}</text>`;
-        cmpSvg += `<rect x="${cL}" y="${y - 8}" width="${Math.max(3, xT(obsMs) - cL).toFixed(1)}" height="16" rx="3" fill="#0f766e"/>`;
+        cmpSvg += `<rect x="4" y="${y - 14}" width="912" height="28" rx="5" fill="${isSel ? '#d5e8f0' : 'transparent'}"/>`;
+        cmpSvg += `<text x="10" y="${y + 4}" fill="#161812" font-weight="${isSel ? '800' : '600'}">${esc(x.label)}${!x.in_longest_menu ? ' *' : ''}</text>`;
+        cmpSvg += `<rect x="${cL}" y="${y - 8}" width="${Math.max(3, xT(obsMs) - cL).toFixed(1)}" height="16" fill="#436014"/>`;
         const px = xT(predMs);
-        cmpSvg += `<path d="M${px.toFixed(1)} ${y - 7}l7 7-7 7-7-7Z" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"/>`;
-        cmpSvg += `<text x="688" y="${y + 4}" fill="#0f172a" font-variant-numeric="tabular-nums" font-size="12">Obs ${fmt(obsMs, 1)} ms · Pred ${fmt(predMs, 1)} ms</text>`;
+        cmpSvg += `<path d="M${px.toFixed(1)} ${y - 7}l7 7-7 7-7-7Z" fill="#125c83" stroke="#ffffff" stroke-width="1.5"/>`;
+        cmpSvg += `<text x="688" y="${y + 4}" fill="#161812" font-variant-numeric="tabular-nums" font-size="12">Obs ${fmt(obsMs, 1)} ms · Pred ${fmt(predMs, 1)} ms</text>`;
         cmpSvg += `</g>`;
       });
-      cmpSvg += `<text x="10" y="198" fill="#475569" font-size="11">Teal bar = observed forced TTFT. Blue diamond = serial forecast (nominal and aware TTFT match). * A/13 is budgeted menu only.</text>`;
+      cmpSvg += `<text x="10" y="198" fill="#50594b" font-size="11">Green bar = observed forced TTFT. Blue diamond = serial forecast (nominal and aware TTFT match). * A/13 is budgeted menu only.</text>`;
       cmpSvg += '</svg>';
       document.getElementById('trace-compare-svg').innerHTML = cmpSvg;
 
@@ -2088,13 +2001,13 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
       const recB = evOf('receipt', 'B').map(e => ({ ms: Number(e.offset_ns) / MS, blk: Number(e.blocks) }));
       const nbZoom = nb.map(t => t / MS).filter(t => t >= -50 && t <= 100);
 
-      let zSvg = `<svg class="svg-w-xl" viewBox="0 0 920 220" role="img" aria-label="Decision zoom from -50 to +100 ms for ${esc(b.label)}" font-family="system-ui,sans-serif" font-size="12">`;
+      let zSvg = `<svg class="svg-w-xl" viewBox="0 0 920 220" role="img" aria-label="Decision zoom from -50 to +100 ms for ${esc(b.label)}" font-family="Arial, Helvetica, sans-serif" font-size="12">`;
       for (const tk of [-50, -25, 0, 25, 50, 75, 100]) {
         const gx = zx(tk);
-        zSvg += `<line x1="${gx.toFixed(1)}" y1="16" x2="${gx.toFixed(1)}" y2="176" stroke="${tk === 0 ? '#0f172a' : '#e2e8f0'}" stroke-width="${tk === 0 ? '1.6' : '1'}" ${tk === 0 ? 'stroke-dasharray="4 2"' : ''}/>`;
-        zSvg += `<text x="${gx.toFixed(1)}" y="194" text-anchor="middle" fill="${tk === 0 ? '#0f172a' : '#475569'}" font-weight="${tk === 0 ? '700' : '400'}">${tk > 0 ? '+' + tk : tk} ms</text>`;
+        zSvg += `<line x1="${gx.toFixed(1)}" y1="16" x2="${gx.toFixed(1)}" y2="176" stroke="${tk === 0 ? '#161812' : '#dce0d5'}" stroke-width="${tk === 0 ? '1.6' : '1'}" ${tk === 0 ? 'stroke-dasharray="4 2"' : ''}/>`;
+        zSvg += `<text x="${gx.toFixed(1)}" y="194" text-anchor="middle" fill="${tk === 0 ? '#161812' : '#50594b'}" font-weight="${tk === 0 ? '700' : '400'}">${tk > 0 ? '+' + tk : tk} ms</text>`;
       }
-      zSvg += `<text x="${zx(0).toFixed(1)}" y="12" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700">1076 arrives (0 ms)</text>`;
+      zSvg += `<text x="${zx(0).toFixed(1)}" y="12" text-anchor="middle" fill="#161812" font-size="10.5" font-weight="700">1076 arrives (0 ms)</text>`;
 
       const zLanes = [
         { label: 'Forecast ready: Nominal', y: 38 },
@@ -2104,47 +2017,47 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
         { label: 'Neighbor ID 935 token emits', y: 162 },
       ];
       for (const ln of zLanes) {
-        zSvg += `<text x="8" y="${ln.y + 4}" fill="#0f172a" font-weight="600">${esc(ln.label)}</text>`;
-        zSvg += `<line x1="${zL}" y1="${ln.y}" x2="${zR}" y2="${ln.y}" stroke="#cbd5e1"/>`;
+        zSvg += `<text x="8" y="${ln.y + 4}" fill="#161812" font-weight="600">${esc(ln.label)}</text>`;
+        zSvg += `<line x1="${zL}" y1="${ln.y}" x2="${zR}" y2="${ln.y}" stroke="#cbd0c3"/>`;
       }
       nomReady.forEach(t => {
         const cx = zx(t);
-        zSvg += `<path d="M${cx.toFixed(1)} 30l8 8-8 8-8-8Z" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>`;
-        zSvg += `<text x="${(cx + 12).toFixed(1)}" y="42" fill="#1d4ed8" font-weight="700">+${fmt(t, 1)} ms (forecast)</text>`;
+        zSvg += `<path d="M${cx.toFixed(1)} 30l8 8-8 8-8-8Z" fill="#ffffff" stroke="#125c83" stroke-width="2.5"/>`;
+        zSvg += `<text x="${(cx + 12).toFixed(1)}" y="42" fill="#125c83" font-weight="700">+${fmt(t, 1)} ms (forecast)</text>`;
       });
-      if (!nomReady.length) zSvg += `<text x="${zx(4).toFixed(1)}" y="42" fill="#64748b">No A-bound copy in this branch</text>`;
+      if (!nomReady.length) zSvg += `<text x="${zx(4).toFixed(1)}" y="42" fill="#555d50">No A-bound copy in this branch</text>`;
 
       awaReady.forEach(t => {
         const cx = zx(t);
-        zSvg += `<path d="M${cx.toFixed(1)} 60l8 8-8 8-8-8Z" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>`;
-        zSvg += `<text x="${(cx + 12).toFixed(1)}" y="72" fill="#1d4ed8" font-weight="700">+${fmt(t, 1)} ms (forecast)</text>`;
+        zSvg += `<path d="M${cx.toFixed(1)} 60l8 8-8 8-8-8Z" fill="#ffffff" stroke="#125c83" stroke-width="2.5"/>`;
+        zSvg += `<text x="${(cx + 12).toFixed(1)}" y="72" fill="#125c83" font-weight="700">+${fmt(t, 1)} ms (forecast)</text>`;
       });
-      if (!awaReady.length) zSvg += `<text x="${zx(4).toFixed(1)}" y="72" fill="#64748b">No A-bound copy in this branch</text>`;
+      if (!awaReady.length) zSvg += `<text x="${zx(4).toFixed(1)}" y="72" fill="#555d50">No A-bound copy in this branch</text>`;
 
       recA.forEach(r => {
         const cx = zx(r.ms);
-        zSvg += `<polygon points="${cx.toFixed(1)},92 ${(cx + 8).toFixed(1)},107 ${(cx - 8).toFixed(1)},107" fill="#0f766e"/>`;
-        zSvg += `<text x="${(cx + 12).toFixed(1)}" y="104" fill="#0f766e" font-weight="700">+${fmt(r.ms, 1)} ms (${fmtInt(r.blk)} blk receipt)</text>`;
+        zSvg += `<polygon points="${cx.toFixed(1)},92 ${(cx + 8).toFixed(1)},107 ${(cx - 8).toFixed(1)},107" fill="#436014"/>`;
+        zSvg += `<text x="${(cx + 12).toFixed(1)}" y="104" fill="#436014" font-weight="700">+${fmt(r.ms, 1)} ms (${fmtInt(r.blk)} blk receipt)</text>`;
       });
-      if (!recA.length) zSvg += `<text x="${zx(4).toFixed(1)}" y="104" fill="#64748b">None</text>`;
+      if (!recA.length) zSvg += `<text x="${zx(4).toFixed(1)}" y="104" fill="#555d50">None</text>`;
 
       recB.forEach(r => {
         const cx = zx(r.ms);
-        zSvg += `<polygon points="${cx.toFixed(1)},122 ${(cx + 8).toFixed(1)},137 ${(cx - 8).toFixed(1)},137" fill="#0f766e"/>`;
-        zSvg += `<text x="${(cx + 12).toFixed(1)}" y="134" fill="#0f766e" font-weight="700">+${fmt(r.ms, 1)} ms (${fmtInt(r.blk)} blk for 1061)</text>`;
+        zSvg += `<polygon points="${cx.toFixed(1)},122 ${(cx + 8).toFixed(1)},137 ${(cx - 8).toFixed(1)},137" fill="#436014"/>`;
+        zSvg += `<text x="${(cx + 12).toFixed(1)}" y="134" fill="#436014" font-weight="700">+${fmt(r.ms, 1)} ms (${fmtInt(r.blk)} blk for 1061)</text>`;
       });
 
       nbZoom.forEach((t, idx) => {
         const cx = zx(t);
-        zSvg += `<circle cx="${cx.toFixed(1)}" cy="162" r="5.5" fill="#c2410c" stroke="#ffffff" stroke-width="1.5"/>`;
-        zSvg += `<text x="${cx.toFixed(1)}" y="151" text-anchor="middle" fill="#9a3412" font-size="11" font-weight="700">${t >= 0 ? '+' : ''}${fmt(t, 1)}</text>`;
+        zSvg += `<circle cx="${cx.toFixed(1)}" cy="162" r="5.5" fill="#a23c13" stroke="#ffffff" stroke-width="1.5"/>`;
+        zSvg += `<text x="${cx.toFixed(1)}" y="151" text-anchor="middle" fill="#7c3012" font-size="11" font-weight="700">${t >= 0 ? '+' : ''}${fmt(t, 1)}</text>`;
         if (idx > 0) {
           const prevX = zx(nbZoom[idx - 1]);
           const mid = (prevX + cx) / 2;
-          zSvg += `<text x="${mid.toFixed(1)}" y="176" text-anchor="middle" fill="#64748b" font-size="10.5">&Delta; ${fmt(t - nbZoom[idx - 1], 1)} ms</text>`;
+          zSvg += `<text x="${mid.toFixed(1)}" y="176" text-anchor="middle" fill="#555d50" font-size="10.5">&Delta; ${fmt(t - nbZoom[idx - 1], 1)} ms</text>`;
         }
       });
-      zSvg += `<text x="8" y="213" fill="#475569" font-size="11">Hollow blue diamond = forecast readiness (not a receipt). Filled teal triangle = observed BlockReceived event. Amber circle = Request 935 token.</text>`;
+      zSvg += `<text x="8" y="213" fill="#50594b" font-size="11">Hollow blue diamond = forecast readiness (not a receipt). Filled green triangle = observed BlockReceived event. Amber circle = Request 935 token.</text>`;
       zSvg += '</svg>';
       document.getElementById('trace-zoom-svg').innerHTML = zSvg;
 
@@ -2155,27 +2068,27 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
       const maxSec = Math.max(7, Math.ceil(Math.max(lastMs, ...nbPos) / 1000));
       const mx = (ms) => zL + (ms / (maxSec * 1000)) * (zR - zL);
 
-      let mSvg = `<svg class="svg-w-xl" viewBox="0 0 920 132" role="img" aria-label="Macro lifecycle 0 to ${maxSec} seconds for ${esc(b.label)}" font-family="system-ui,sans-serif" font-size="12">`;
+      let mSvg = `<svg class="svg-w-xl" viewBox="0 0 920 132" role="img" aria-label="Macro lifecycle 0 to ${maxSec} seconds for ${esc(b.label)}" font-family="Arial, Helvetica, sans-serif" font-size="12">`;
       for (let s = 0; s <= maxSec; s++) {
         const gx = mx(s * 1000);
-        mSvg += `<line x1="${gx.toFixed(1)}" y1="16" x2="${gx.toFixed(1)}" y2="96" stroke="#e2e8f0"/>`;
-        mSvg += `<text x="${gx.toFixed(1)}" y="114" text-anchor="middle" fill="#475569">${s} s</text>`;
+        mSvg += `<line x1="${gx.toFixed(1)}" y1="16" x2="${gx.toFixed(1)}" y2="96" stroke="#dce0d5"/>`;
+        mSvg += `<text x="${gx.toFixed(1)}" y="114" text-anchor="middle" fill="#50594b">${s} s</text>`;
       }
       const targetX = mx(1000);
-      mSvg += `<line x1="${targetX.toFixed(1)}" y1="14" x2="${targetX.toFixed(1)}" y2="96" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="4 3"/>`;
-      mSvg += `<text x="${(targetX + 4).toFixed(1)}" y="13" fill="#c2410c" font-size="10.5" font-weight="700">1.0 s TTFT target</text>`;
-      mSvg += `<rect x="${mx(0).toFixed(1)}" y="16" width="${Math.max(3, mx(100) - mx(0)).toFixed(1)}" height="80" fill="#1d4ed8" fill-opacity="0.12"/>`;
+      mSvg += `<line x1="${targetX.toFixed(1)}" y1="14" x2="${targetX.toFixed(1)}" y2="96" stroke="#a23c13" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+      mSvg += `<text x="${(targetX + 4).toFixed(1)}" y="13" fill="#a23c13" font-size="10.5" font-weight="700">1.0 s TTFT target</text>`;
+      mSvg += `<rect x="${mx(0).toFixed(1)}" y="16" width="${Math.max(3, mx(100) - mx(0)).toFixed(1)}" height="80" fill="#125c83" fill-opacity="0.12"/>`;
 
-      mSvg += `<text x="8" y="42" fill="#0f172a" font-weight="600">Request 1076 tokens</text>`;
-      mSvg += `<line x1="${zL}" y1="38" x2="${zR}" y2="38" stroke="#cbd5e1"/>`;
-      mSvg += `<rect x="${mx(firstMs).toFixed(1)}" y="31" width="${Math.max(6, mx(lastMs) - mx(firstMs)).toFixed(1)}" height="14" rx="3" fill="#0f766e"/>`;
-      mSvg += `<text x="${Math.min(mx(lastMs) + 8, 760).toFixed(1)}" y="42" fill="#0f766e" font-weight="700">First +${fmt(firstMs / 1000, 3)} s · Last +${fmt(lastMs / 1000, 3)} s</text>`;
+      mSvg += `<text x="8" y="42" fill="#161812" font-weight="600">Request 1076 tokens</text>`;
+      mSvg += `<line x1="${zL}" y1="38" x2="${zR}" y2="38" stroke="#cbd0c3"/>`;
+      mSvg += `<rect x="${mx(firstMs).toFixed(1)}" y="31" width="${Math.max(6, mx(lastMs) - mx(firstMs)).toFixed(1)}" height="14" fill="#436014"/>`;
+      mSvg += `<text x="${Math.min(mx(lastMs) + 8, 760).toFixed(1)}" y="42" fill="#436014" font-weight="700">First +${fmt(firstMs / 1000, 3)} s · Last +${fmt(lastMs / 1000, 3)} s</text>`;
 
-      mSvg += `<text x="8" y="80" fill="#0f172a" font-weight="600">Neighbor 935 stream (${nbPos.length} tok)</text>`;
-      mSvg += `<line x1="${zL}" y1="76" x2="${zR}" y2="76" stroke="#cbd5e1"/>`;
+      mSvg += `<text x="8" y="80" fill="#161812" font-weight="600">Neighbor 935 stream (${nbPos.length} tok)</text>`;
+      mSvg += `<line x1="${zL}" y1="76" x2="${zR}" y2="76" stroke="#cbd0c3"/>`;
       nbPos.forEach(t => {
         const gx = mx(t);
-        mSvg += `<line x1="${gx.toFixed(1)}" y1="69" x2="${gx.toFixed(1)}" y2="83" stroke="#c2410c" stroke-width="1.8"/>`;
+        mSvg += `<line x1="${gx.toFixed(1)}" y1="69" x2="${gx.toFixed(1)}" y2="83" stroke="#a23c13" stroke-width="1.8"/>`;
       });
       mSvg += '</svg>';
       document.getElementById('trace-macro-svg').innerHTML = mSvg;
@@ -2217,7 +2130,7 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
     });
 
     // =========================================================================
-    // TAB 4: MOONCAKE TRACE FINDINGS
+    // SECTION 4: MOONCAKE TRACE FINDINGS
     // =========================================================================
     const traceViewState = { filter: 'both', replProto: 'continuous' };
     const traceLabel = { conversation: 'Conversation', toolagent: 'Tool/agent' };
@@ -2227,7 +2140,7 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
       return traceViewState.filter === 'both' ? ['conversation', 'toolagent'] : [traceViewState.filter];
     }
 
-    function renderTraceTab() {
+    function renderTraceFindings() {
       const traces = visibleTraces();
 
       // 4A. Primary Goodput Curves (side by side or single)
@@ -2237,28 +2150,28 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
         const pts = DATA.primary.pooled.filter(r => r.trace === tr);
         const maxX = Math.max(...pts.map(r => Number(r.offered_per_s)));
         const maxY = Math.max(...pts.map(r => Number(r.goodput_per_s)), 0.5) * 1.15;
-        const W = 520, H = 225, L = 54, R = 496, T = 26, B = 182;
+        const W = 520, H = 225, L = 54, R = 484, T = 26, B = 182;
         const sx = (v) => L + (v / maxX) * (R - L);
         const sy = (v) => B - (v / maxY) * (B - T);
         const styles = [
-          { p: 'shortest', name: 'Shortest', color: '#64748b', dash: '4 3', w: 2 },
-          { p: 'local', name: 'Local', color: '#c2410c', dash: '', w: 2.2 },
-          { p: 'nominal', name: 'Nominal', color: '#1d4ed8', dash: '', w: 3.2 },
-          { p: 'aware', name: 'Aware (= Nominal)', color: '#0f766e', dash: '6 4', w: 2.2 },
+          { p: 'shortest', name: 'Shortest', color: '#555d50', dash: '4 3', w: 2 },
+          { p: 'local', name: 'Local', color: '#a23c13', dash: '', w: 2.2 },
+          { p: 'nominal', name: 'Nominal', color: '#125c83', dash: '', w: 3.2 },
+          { p: 'aware', name: 'Aware (= Nominal)', color: '#436014', dash: '6 4', w: 2.2 },
         ];
-        let svg = `<svg class="svg-w-sm" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(trName(tr))} primary goodput sweep" font-family="system-ui,sans-serif" font-size="11.5">`;
+        let svg = `<svg class="svg-w-sm" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(trName(tr))} primary goodput sweep" font-family="Arial, Helvetica, sans-serif" font-size="11.5">`;
         for (let i = 0; i <= 4; i++) {
           const yv = (maxY * i) / 4;
           const yy = sy(yv);
-          svg += `<line x1="${L}" y1="${yy.toFixed(1)}" x2="${R}" y2="${yy.toFixed(1)}" stroke="#e2e8f0"/>`;
-          svg += `<text x="${L - 7}" y="${(yy + 4).toFixed(1)}" text-anchor="end" fill="#475569">${yv.toFixed(2)}</text>`;
+          svg += `<line x1="${L}" y1="${yy.toFixed(1)}" x2="${R}" y2="${yy.toFixed(1)}" stroke="#dce0d5"/>`;
+          svg += `<text x="${L - 7}" y="${(yy + 4).toFixed(1)}" text-anchor="end" fill="#50594b">${yv.toFixed(2)}</text>`;
         }
         const loads = [0.5, 1, 2, 4];
         loads.forEach(ld => {
           const row = pts.find(r => Number(r.load) === ld && r.policy === 'nominal');
           const gx = sx(Number(row.offered_per_s));
-          svg += `<line x1="${gx.toFixed(1)}" y1="${T}" x2="${gx.toFixed(1)}" y2="${B}" stroke="#f1f5f9"/>`;
-          svg += `<text x="${gx.toFixed(1)}" y="${B + 15}" text-anchor="middle" fill="#475569">${Number(row.offered_per_s).toFixed(2)} (${ld}x)</text>`;
+          svg += `<line x1="${gx.toFixed(1)}" y1="${T}" x2="${gx.toFixed(1)}" y2="${B}" stroke="#ecefe6"/>`;
+          svg += `<text x="${gx.toFixed(1)}" y="${B + 15}" text-anchor="middle" fill="#50594b">${Number(row.offered_per_s).toFixed(2)} (${ld}x)</text>`;
         });
         styles.forEach(st => {
           const series = loads.map(ld => pts.find(r => Number(r.load) === ld && r.policy === st.p));
@@ -2268,18 +2181,18 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
             svg += `<circle cx="${sx(Number(r.offered_per_s)).toFixed(1)}" cy="${sy(Number(r.goodput_per_s)).toFixed(1)}" r="3.5" fill="${st.color}"><title>${esc(st.name)} at ${Number(r.load)}x: ${Number(r.goodput_per_s).toFixed(4)} req/s</title></circle>`;
           });
         });
-        svg += `<text x="${(L + R) / 2}" y="${H - 6}" text-anchor="middle" fill="#475569">Offered arrival rate (req/s, scaled window seconds)</text>`;
-        svg += `<text x="14" y="${(T + B) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(T + B) / 2})" fill="#475569">On-time req/s</text>`;
+        svg += `<text x="${(L + R) / 2}" y="${H - 6}" text-anchor="middle" fill="#50594b">Offered arrival rate (req/s, scaled window seconds)</text>`;
+        svg += `<text x="14" y="${(T + B) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(T + B) / 2})" fill="#50594b">On-time req/s</text>`;
         svg += '</svg>';
         const cLoad = DATA.primary.contested_by_load[tr];
         const c1 = cLoad.find(x => Number(x.load) === 1);
         return `<div class="cache-box">
           <h3 style="margin-top:0">${esc(trName(tr))}: Primary Load Sweep (${fmtInt(c1.offered)} offered / 180 s at 1x)</h3>
           <div class="legend" style="font-size:0.76rem;margin:4px 0">
-            <span class="legend-item"><span class="swatch" style="background:#64748b"></span> Shortest</span>
-            <span class="legend-item"><span class="swatch" style="background:#c2410c"></span> Local</span>
-            <span class="legend-item"><span class="swatch" style="background:#1d4ed8"></span> Nominal</span>
-            <span class="legend-item"><span class="swatch" style="background:#0f766e"></span> Aware (exact overlap)</span>
+            <span class="legend-item"><span class="swatch" style="background:#555d50"></span> Shortest</span>
+            <span class="legend-item"><span class="swatch" style="background:#a23c13"></span> Local</span>
+            <span class="legend-item"><span class="swatch" style="background:#125c83"></span> Nominal</span>
+            <span class="legend-item"><span class="swatch" style="background:#436014"></span> Aware (exact overlap)</span>
           </div>
           <div class="chart-wrap">${svg}</div>
           <div class="note">1x contested opportunity on nominal views: <strong>${fmtInt(c1.contested)} / ${fmtInt(c1.offered)}</strong>. At 4x, all policies score 0 on-time.</div>
@@ -2292,15 +2205,15 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
       ctrlCont.innerHTML = traces.map(tr => {
         const rows = DATA.primary.controls[tr];
         const offered = Number(rows[0].offered);
-        let svg = `<svg class="svg-w-sm" viewBox="0 0 500 138" role="img" aria-label="${esc(trName(tr))} 1x boundary controls" font-family="system-ui,sans-serif" font-size="12">`;
+        let svg = `<svg class="svg-w-sm" viewBox="0 0 500 138" role="img" aria-label="${esc(trName(tr))} 1x boundary controls" font-family="Arial, Helvetica, sans-serif" font-size="12">`;
         rows.forEach((r, i) => {
           const y = 12 + i * 31;
           const w = (Number(r.on_time_nominal) / offered) * 230;
-          const col = r.control === 'reference' ? '#1d4ed8' : r.control === 'ample' ? '#0f766e' : '#c2410c';
-          svg += `<text x="0" y="${y + 16}" fill="#0f172a" font-weight="600">${esc(r.label)}</text>`;
-          svg += `<rect x="172" y="${y + 3}" width="230" height="18" rx="3" fill="#e2e8f0"/>`;
-          svg += `<rect x="172" y="${y + 3}" width="${w.toFixed(1)}" height="18" rx="3" fill="${col}"/>`;
-          svg += `<text x="410" y="${y + 16}" fill="#0f172a" font-weight="700" font-variant-numeric="tabular-nums">${fmtInt(r.on_time_nominal)}/${fmtInt(offered)}</text>`;
+          const col = r.control === 'reference' ? '#125c83' : r.control === 'ample' ? '#436014' : '#a23c13';
+          svg += `<text x="0" y="${y + 16}" fill="#161812" font-weight="600">${esc(r.label)}</text>`;
+          svg += `<rect x="172" y="${y + 3}" width="230" height="18" fill="#dce0d5"/>`;
+          svg += `<rect x="172" y="${y + 3}" width="${w.toFixed(1)}" height="18" fill="${col}"/>`;
+          svg += `<text x="410" y="${y + 16}" fill="#161812" font-weight="700" font-variant-numeric="tabular-nums">${fmtInt(r.on_time_nominal)}/${fmtInt(offered)}</text>`;
         });
         svg += '</svg>';
         return `<div class="cache-box">
@@ -2314,17 +2227,17 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
       const qRows = [];
       for (const tr of traces) {
         const q = DATA.primary.qualification[tr];
-        qRows.push({ label: `${trName(tr)}: Requests retained`, pct: Number(q.request_retention_pct), detail: `${fmtInt(q.qualified_requests)} / ${fmtInt(q.total_requests)} (${Number(q.request_retention_pct).toFixed(2)}%)`, color: '#1d4ed8' });
-        qRows.push({ label: `${trName(tr)}: Reusable prefix tokens retained`, pct: Number(q.reusable_retention_pct), detail: `${fmtInt(q.reusable_tokens_qualified)} / ${fmtInt(q.reusable_tokens_all)} (${Number(q.reusable_retention_pct).toFixed(2)}%)`, color: tr === 'conversation' ? '#c2410c' : '#0f766e' });
+        qRows.push({ label: `${trName(tr)}: Requests retained`, pct: Number(q.request_retention_pct), detail: `${fmtInt(q.qualified_requests)} / ${fmtInt(q.total_requests)} (${Number(q.request_retention_pct).toFixed(2)}%)`, color: '#125c83' });
+        qRows.push({ label: `${trName(tr)}: Reusable prefix tokens retained`, pct: Number(q.reusable_retention_pct), detail: `${fmtInt(q.reusable_tokens_qualified)} / ${fmtInt(q.reusable_tokens_all)} (${Number(q.reusable_retention_pct).toFixed(2)}%)`, color: tr === 'conversation' ? '#a23c13' : '#436014' });
       }
       const qH = 16 + qRows.length * 28;
-      let qSvg = `<svg class="svg-w-lg" viewBox="0 0 880 ${qH}" role="img" aria-label="A100 qualification retention bars" font-family="system-ui,sans-serif" font-size="12.5">`;
+      let qSvg = `<svg class="svg-w-lg" viewBox="0 0 880 ${qH}" role="img" aria-label="A100 qualification retention bars" font-family="Arial, Helvetica, sans-serif" font-size="12.5">`;
       qRows.forEach((r, i) => {
         const y = 8 + i * 28;
-        qSvg += `<text x="0" y="${y + 16}" fill="#0f172a" font-weight="600">${esc(r.label)}</text>`;
-        qSvg += `<rect x="285" y="${y + 4}" width="320" height="16" rx="3" fill="#e2e8f0"/>`;
-        qSvg += `<rect x="285" y="${y + 4}" width="${(r.pct * 3.2).toFixed(1)}" height="16" rx="3" fill="${r.color}"/>`;
-        qSvg += `<text x="615" y="${y + 16}" fill="#0f172a" font-weight="700" font-variant-numeric="tabular-nums">${esc(r.detail)}</text>`;
+        qSvg += `<text x="0" y="${y + 16}" fill="#161812" font-weight="600">${esc(r.label)}</text>`;
+        qSvg += `<rect x="285" y="${y + 4}" width="320" height="16" fill="#dce0d5"/>`;
+        qSvg += `<rect x="285" y="${y + 4}" width="${(r.pct * 3.2).toFixed(1)}" height="16" fill="${r.color}"/>`;
+        qSvg += `<text x="615" y="${y + 16}" fill="#161812" font-weight="700" font-variant-numeric="tabular-nums">${esc(r.detail)}</text>`;
       });
       qSvg += '</svg>';
       document.getElementById('qualification-bars').innerHTML = qSvg;
@@ -2338,20 +2251,20 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
         const hist = DATA.replication.history.find(r => r.trace === tr);
         const f = row.funnel;
         const stages = [
-          { name: '1. Offered qualified arrivals', count: Number(f.offered), pct: 100.0, color: '#64748b' },
-          { name: '2. Feasible remote plan', count: Number(f.remote_plan), pct: Number(f.remote_plan_pct), color: '#1d4ed8' },
-          { name: '3. Independent link overlap', count: Number(f.contested), pct: Number(f.contested_pct), color: '#c2410c' },
-          { name: '4. TTFT forecast exposed', count: Number(f.exposed), pct: 0.0, color: '#6d28d9' },
-          { name: '5. Shadow winner changed', count: Number(f.flip), pct: 0.0, color: '#0f766e' },
+          { name: '1. Offered qualified arrivals', count: Number(f.offered), pct: 100.0, color: '#555d50' },
+          { name: '2. Feasible remote plan', count: Number(f.remote_plan), pct: Number(f.remote_plan_pct), color: '#125c83' },
+          { name: '3. Independent link overlap', count: Number(f.contested), pct: Number(f.contested_pct), color: '#a23c13' },
+          { name: '4. TTFT forecast exposed', count: Number(f.exposed), pct: 0.0, color: '#66546e' },
+          { name: '5. Shadow winner changed', count: Number(f.flip), pct: 0.0, color: '#436014' },
         ];
-        let svg = `<svg class="svg-w-sm" viewBox="0 0 510 162" role="img" aria-label="${esc(trName(tr))} ${esc(proto)} contention funnel" font-family="system-ui,sans-serif" font-size="12">`;
+        let svg = `<svg class="svg-w-sm" viewBox="0 0 510 162" role="img" aria-label="${esc(trName(tr))} ${esc(proto)} contention funnel" font-family="Arial, Helvetica, sans-serif" font-size="12">`;
         stages.forEach((st, i) => {
           const y = 10 + i * 30;
           const w = st.count === 0 ? 0 : Math.max(4, (st.count / Number(f.offered)) * 200);
-          svg += `<text x="0" y="${y + 16}" fill="#0f172a" font-weight="600">${esc(st.name)}</text>`;
-          svg += `<rect x="195" y="${y + 4}" width="200" height="16" rx="3" fill="#e2e8f0"/>`;
-          if (w > 0) svg += `<rect x="195" y="${y + 4}" width="${w.toFixed(1)}" height="16" rx="3" fill="${st.color}"/>`;
-          svg += `<text x="403" y="${y + 16}" fill="#0f172a" font-weight="700" font-variant-numeric="tabular-nums">${fmtInt(st.count)} (${st.pct.toFixed(2)}%)</text>`;
+          svg += `<text x="0" y="${y + 16}" fill="#161812" font-weight="600">${esc(st.name)}</text>`;
+          svg += `<rect x="195" y="${y + 4}" width="200" height="16" fill="#dce0d5"/>`;
+          if (w > 0) svg += `<rect x="195" y="${y + 4}" width="${w.toFixed(1)}" height="16" fill="${st.color}"/>`;
+          svg += `<text x="403" y="${y + 16}" fill="#161812" font-weight="700" font-variant-numeric="tabular-nums">${fmtInt(st.count)} (${st.pct.toFixed(2)}%)</text>`;
         });
         svg += '</svg>';
         return `<div class="cache-box">
@@ -2367,28 +2280,28 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
         for (const pr of ['reset', 'continuous']) seriesList.push({ tr, pr });
       }
       const bH = 38 + seriesList.length * 46;
-      let bSvg = `<svg class="svg-w-lg" viewBox="0 0 880 ${bH}" role="img" aria-label="Held-out 26-block paired deltas" font-family="system-ui,sans-serif" font-size="11.5">`;
+      let bSvg = `<svg class="svg-w-lg" viewBox="0 0 880 ${bH}" role="img" aria-label="Held-out 26-block paired deltas" font-family="Arial, Helvetica, sans-serif" font-size="11.5">`;
       const bL = 168, bStep = 26.5;
       seriesList.forEach((s, idx) => {
         const cy = 32 + idx * 46;
-        bSvg += `<text x="6" y="${cy + 4}" fill="#0f172a" font-weight="700">${esc(trName(s.tr))} (${esc(s.pr)})</text>`;
-        bSvg += `<line x1="${bL - 8}" y1="${cy - 12}" x2="${bL + 25 * bStep + 10}" y2="${cy - 12}" stroke="#e2e8f0" stroke-dasharray="3 3"/>`;
-        bSvg += `<line x1="${bL - 8}" y1="${cy}" x2="${bL + 25 * bStep + 10}" y2="${cy}" stroke="#94a3b8"/>`;
-        bSvg += `<line x1="${bL - 8}" y1="${cy + 12}" x2="${bL + 25 * bStep + 10}" y2="${cy + 12}" stroke="#e2e8f0" stroke-dasharray="3 3"/>`;
+        bSvg += `<text x="6" y="${cy + 4}" fill="#161812" font-weight="700">${esc(trName(s.tr))} (${esc(s.pr)})</text>`;
+        bSvg += `<line x1="${bL - 8}" y1="${cy - 12}" x2="${bL + 25 * bStep + 10}" y2="${cy - 12}" stroke="#dce0d5" stroke-dasharray="3 3"/>`;
+        bSvg += `<line x1="${bL - 8}" y1="${cy}" x2="${bL + 25 * bStep + 10}" y2="${cy}" stroke="#919789"/>`;
+        bSvg += `<line x1="${bL - 8}" y1="${cy + 12}" x2="${bL + 25 * bStep + 10}" y2="${cy + 12}" stroke="#dce0d5" stroke-dasharray="3 3"/>`;
         if (idx === 0) {
-          bSvg += `<text x="${bL + 25 * bStep + 14}" y="${cy - 8}" fill="#64748b" font-size="10">+0.1/s</text>`;
-          bSvg += `<text x="${bL + 25 * bStep + 14}" y="${cy + 4}" fill="#0f172a" font-size="10">0</text>`;
-          bSvg += `<text x="${bL + 25 * bStep + 14}" y="${cy + 16}" fill="#64748b" font-size="10">-0.1/s</text>`;
+          bSvg += `<text x="${bL + 25 * bStep + 14}" y="${cy - 8}" fill="#555d50" font-size="10">+0.1/s</text>`;
+          bSvg += `<text x="${bL + 25 * bStep + 14}" y="${cy + 4}" fill="#161812" font-size="10">0</text>`;
+          bSvg += `<text x="${bL + 25 * bStep + 14}" y="${cy + 16}" fill="#555d50" font-size="10">-0.1/s</text>`;
         }
         const blks = DATA.replication.blocks.filter(r => r.trace === s.tr && r.protocol === s.pr);
         blks.forEach((blk, j) => {
           const cx = bL + j * bStep;
-          bSvg += `<circle cx="${cx.toFixed(1)}" cy="${cy}" r="4" fill="#334155"><title>${esc(trName(s.tr))} ${esc(s.pr)} block ${fmtInt(blk.block)}: ${Number(blk.delta_goodput_rps).toFixed(3)} req/s (${fmtInt(blk.nominal_on_time)}/${fmtInt(blk.offered)} on time)</title></circle>`;
+          bSvg += `<circle cx="${cx.toFixed(1)}" cy="${cy}" r="4" fill="#343930"><title>${esc(trName(s.tr))} ${esc(s.pr)} block ${fmtInt(blk.block)}: ${Number(blk.delta_goodput_rps).toFixed(3)} req/s (${fmtInt(blk.nominal_on_time)}/${fmtInt(blk.offered)} on time)</title></circle>`;
         });
       });
       for (const n of [1, 5, 10, 15, 20, 26]) {
         const cx = bL + (n - 1) * bStep;
-        bSvg += `<text x="${cx.toFixed(1)}" y="${bH - 6}" text-anchor="middle" fill="#475569">Blk ${n}</text>`;
+        bSvg += `<text x="${cx.toFixed(1)}" y="${bH - 6}" text-anchor="middle" fill="#50594b">Blk ${n}</text>`;
       }
       bSvg += '</svg>';
       document.getElementById('repl-blocks-svg').innerHTML = bSvg;
@@ -2398,28 +2311,32 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
       const labels12 = pairs.filter(r => r.trace === 'conversation').map(r => ({ factor: r.factor, held_fixed: r.held_fixed, is_primary: r.is_primary }));
       const mL = 290, mR = 840;
       const mx = (v) => mL + ((v + 0.008) / 0.118) * (mR - mL);
-      let mSvg = `<svg class="svg-w-xl" viewBox="0 0 880 398" role="img" aria-label="12 single-factor paired goodput contrasts" font-family="system-ui,sans-serif" font-size="12">`;
+      let mSvg = `<svg class="svg-w-xl" viewBox="0 0 880 398" role="img" aria-label="12 single-factor paired goodput contrasts" font-family="Arial, Helvetica, sans-serif" font-size="12">`;
       for (const tk of [0, 0.025, 0.05, 0.075, 0.1]) {
         const gx = mx(tk);
         const isThresh = tk === 0.1;
-        mSvg += `<line x1="${gx.toFixed(1)}" y1="22" x2="${gx.toFixed(1)}" y2="352" stroke="${isThresh ? '#c2410c' : tk === 0 ? '#64748b' : '#e2e8f0'}" stroke-width="${isThresh ? '1.8' : '1'}" ${isThresh ? 'stroke-dasharray="5 3"' : ''}/>`;
-        mSvg += `<text x="${gx.toFixed(1)}" y="368" text-anchor="middle" fill="${isThresh ? '#c2410c' : '#475569'}" font-weight="${isThresh ? '700' : '500'}">${tk === 0 ? '0' : '+' + tk.toFixed(3)}</text>`;
+        mSvg += `<line x1="${gx.toFixed(1)}" y1="22" x2="${gx.toFixed(1)}" y2="352" stroke="${isThresh ? '#a23c13' : tk === 0 ? '#555d50' : '#dce0d5'}" stroke-width="${isThresh ? '1.8' : '1'}" ${isThresh ? 'stroke-dasharray="5 3"' : ''}/>`;
+        mSvg += `<text x="${gx.toFixed(1)}" y="368" text-anchor="middle" fill="${isThresh ? '#a23c13' : '#50594b'}" font-weight="${isThresh ? '700' : '500'}">${tk === 0 ? '0' : '+' + tk.toFixed(3)}</text>`;
       }
-      mSvg += `<text x="${mx(0.1).toFixed(1)}" y="14" text-anchor="end" fill="#c2410c" font-size="11" font-weight="700">Registered +0.1 req/s threshold</text>`;
+      mSvg += `<text x="${mx(0.1).toFixed(1)}" y="14" text-anchor="end" fill="#a23c13" font-size="11" font-weight="700">Registered +0.1 req/s threshold</text>`;
       labels12.forEach((lbl, idx) => {
         const y = 38 + idx * 27;
-        if (lbl.is_primary) mSvg += `<rect x="4" y="${y - 12}" width="872" height="24" rx="4" fill="#e6f5f3"/>`;
-        mSvg += `<text x="10" y="${y + 4}" fill="#0f172a" font-weight="${lbl.is_primary ? '800' : '600'}">${esc(lbl.factor)} | ${esc(lbl.held_fixed)}${lbl.is_primary ? ' (primary)' : ''}</text>`;
-        mSvg += `<line x1="${mL}" y1="${y}" x2="${mR}" y2="${y}" stroke="#f1f5f9"/>`;
+        if (lbl.is_primary) mSvg += `<rect x="4" y="${y - 12}" width="872" height="24" fill="#e3efbb"/>`;
+        mSvg += `<text x="10" y="${y + 4}" fill="#161812" font-weight="${lbl.is_primary ? '800' : '600'}">${esc(lbl.factor)} | ${esc(lbl.held_fixed)}${lbl.is_primary ? ' (primary)' : ''}</text>`;
+        mSvg += `<line x1="${mL}" y1="${y}" x2="${mR}" y2="${y}" stroke="#ecefe6"/>`;
         for (const tr of traces) {
           const p = pairs.find(r => r.trace === tr && r.factor === lbl.factor && r.held_fixed === lbl.held_fixed);
           const cx = mx(Number(p.delta_goodput_rps));
-          const dy = traces.length === 2 ? (tr === 'conversation' ? -4 : 4) : 0;
-          const col = tr === 'conversation' ? '#1d4ed8' : '#c2410c';
-          mSvg += `<circle cx="${cx.toFixed(1)}" cy="${(y + dy).toFixed(1)}" r="5" fill="${col}" stroke="#ffffff" stroke-width="1.2"><title>${esc(trName(tr))} ${esc(lbl.factor)} (${esc(lbl.held_fixed)}): ${fmtSigned(p.delta_goodput_rps, 5)} req/s (${fmtInt(p.gained)} gained / ${fmtInt(p.lost)} lost, ${fmtSigned(p.delta_receipt_gib, 3)} GiB)</title></circle>`;
+          const dy = traces.length === 2 ? (tr === 'conversation' ? -5.5 : 5.5) : 0;
+          const cy = y + dy;
+          const title = `<title>${esc(trName(tr))} ${esc(lbl.factor)} (${esc(lbl.held_fixed)}): ${fmtSigned(p.delta_goodput_rps, 5)} req/s (${fmtInt(p.gained)} gained / ${fmtInt(p.lost)} lost, ${fmtSigned(p.delta_receipt_gib, 3)} GiB)</title>`;
+          mSvg += tr === 'conversation'
+            ? `<circle cx="${cx.toFixed(1)}" cy="${cy}" r="5" fill="#125c83" stroke="white">${title}</circle>`
+            : `<rect x="${(cx - 4.5).toFixed(1)}" y="${cy - 4.5}" width="9" height="9" fill="#a23c13" stroke="white">${title}</rect>`;
         }
       });
-      mSvg += `<text x="10" y="390" fill="#475569" font-size="11">Blue dot = Conversation (2,920 offered / 1,560 s). Amber dot = Tool/agent (8,238 offered / 1,560 s). Expand below for exact counts and GiB.</text>`;
+      mSvg += `<circle cx="15" cy="386" r="5" fill="#125c83"/><text x="26" y="390" fill="#343930">Conversation (2,920 offered / 1,560 s)</text>`;
+      mSvg += `<rect x="352" y="381" width="10" height="10" fill="#a23c13"/><text x="369" y="390" fill="#343930">Tool/agent (8,238 offered / 1,560 s)</text>`;
       mSvg += '</svg>';
       document.getElementById('matrix-contrasts-svg').innerHTML = mSvg;
 
@@ -2466,18 +2383,18 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
         const shortT = tr === 'conversation' ? 'Conv' : 'Tool';
         const ser = DATA.trace_matrix.calibration.find(r => r.trace === tr && r.model === 'serial');
         const sch = DATA.trace_matrix.calibration.find(r => r.trace === tr && r.model === 'scheduler');
-        calRows.push({ label: `${shortT}: Serial median abs`, val: Number(ser.median_abs_error_ms), col: '#c2410c', p95: Number(ser.p95_abs_error_ms), miss: Number(ser.without_first_token) });
-        calRows.push({ label: `${shortT}: Sched-aware median abs`, val: Number(sch.median_abs_error_ms), col: '#0f766e', p95: Number(sch.p95_abs_error_ms), miss: Number(sch.without_first_token) });
+        calRows.push({ label: `${shortT}: Serial median abs`, val: Number(ser.median_abs_error_ms), col: '#a23c13', p95: Number(ser.p95_abs_error_ms), miss: Number(ser.without_first_token) });
+        calRows.push({ label: `${shortT}: Sched-aware median abs`, val: Number(sch.median_abs_error_ms), col: '#436014', p95: Number(sch.p95_abs_error_ms), miss: Number(sch.without_first_token) });
       }
       const maxCal = Math.max(...calRows.map(r => r.val), 1000);
-      let calSvg = `<svg class="svg-w-sm" viewBox="0 0 540 ${26 + calRows.length * 42}" role="img" aria-label="Same-action TTFT calibration error comparison" font-family="system-ui,sans-serif" font-size="11.5">`;
+      let calSvg = `<svg class="svg-w-sm" viewBox="0 0 540 ${26 + calRows.length * 42}" role="img" aria-label="Same-action TTFT calibration error comparison" font-family="Arial, Helvetica, sans-serif" font-size="11.5">`;
       calRows.forEach((r, i) => {
         const y = 10 + i * 42;
         const w = Math.max(4, (r.val / maxCal) * 205);
-        calSvg += `<text x="0" y="${y + 13}" fill="#0f172a" font-weight="700">${esc(r.label)}</text>`;
-        calSvg += `<text x="0" y="${y + 27}" fill="#64748b" font-size="10.5">p95 abs: ${fmt(r.p95, 1)} ms${r.miss ? ` · ${fmtInt(r.miss)} absent` : ''}</text>`;
-        calSvg += `<rect x="218" y="${y + 4}" width="${w.toFixed(1)}" height="18" rx="3" fill="${r.col}"/>`;
-        calSvg += `<text x="${(226 + w).toFixed(1)}" y="${y + 17}" fill="#0f172a" font-weight="800" font-variant-numeric="tabular-nums">${fmt(r.val, 1)} ms</text>`;
+        calSvg += `<text x="0" y="${y + 13}" fill="#161812" font-weight="700">${esc(r.label)}</text>`;
+        calSvg += `<text x="0" y="${y + 27}" fill="#555d50" font-size="10.5">p95 abs: ${fmt(r.p95, 1)} ms${r.miss ? ` · ${fmtInt(r.miss)} absent` : ''}</text>`;
+        calSvg += `<rect x="218" y="${y + 4}" width="${w.toFixed(1)}" height="18" fill="${r.col}"/>`;
+        calSvg += `<text x="${(226 + w).toFixed(1)}" y="${y + 17}" fill="#161812" font-weight="800" font-variant-numeric="tabular-nums">${fmt(r.val, 1)} ms</text>`;
       });
       calSvg += '</svg>';
       document.getElementById('calibration-svg').innerHTML = calSvg;
@@ -2499,18 +2416,18 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
         }
       }
       const maxUs = Math.max(...scRows.map(r => Number(r.p95_us)), 20);
-      let scSvg = `<svg class="svg-w-md" viewBox="0 0 568 ${22 + scRows.length * 28}" role="img" aria-label="Wall-clock laptop scoring latency in microseconds" font-family="system-ui,sans-serif" font-size="11">`;
+      let scSvg = `<svg class="svg-w-md" viewBox="0 0 568 ${22 + scRows.length * 28}" role="img" aria-label="Wall-clock laptop scoring latency in microseconds" font-family="Arial, Helvetica, sans-serif" font-size="11">`;
       scRows.forEach((r, i) => {
         const y = 8 + i * 28;
         const wMed = Math.max(3, (Number(r.median_us) / maxUs) * 165);
         const wP95 = Math.max(3, (Number(r.p95_us) / maxUs) * 165);
         const shortName = `${r.tr === 'conversation' ? 'Conv' : 'Tool'}: ${String(r.policy).replace(' / aware', '').replace('scheduler-aware', 'sched')}`;
-        scSvg += `<text x="0" y="${y + 15}" fill="#0f172a" font-weight="600">${esc(shortName)}</text>`;
-        scSvg += `<rect x="174" y="${y + 3}" width="${wP95.toFixed(1)}" height="15" rx="3" fill="${r.group === 'scheduler' ? '#cab6f7' : '#cbd5e1'}"/>`;
-        scSvg += `<rect x="174" y="${y + 3}" width="${wMed.toFixed(1)}" height="15" rx="3" fill="${r.group === 'scheduler' ? '#6d28d9' : '#1d4ed8'}"/>`;
-        scSvg += `<text x="348" y="${y + 15}" fill="#0f172a" font-variant-numeric="tabular-nums">${Number(r.median_us).toFixed(2)} / ${Number(r.p95_us).toFixed(2)} &micro;s${Number(r.fallbacks) ? ` (${fmtInt(r.fallbacks)} fb)` : ''}</text>`;
+        scSvg += `<text x="0" y="${y + 15}" fill="#161812" font-weight="600">${esc(shortName)}</text>`;
+        scSvg += `<rect x="174" y="${y + 3}" width="${wP95.toFixed(1)}" height="15" fill="${r.group === 'scheduler' ? '#b6a8be' : '#cbd0c3'}"/>`;
+        scSvg += `<rect x="174" y="${y + 3}" width="${wMed.toFixed(1)}" height="15" fill="${r.group === 'scheduler' ? '#66546e' : '#125c83'}"/>`;
+        scSvg += `<text x="348" y="${y + 15}" fill="#161812" font-variant-numeric="tabular-nums">${Number(r.median_us).toFixed(2)} / ${Number(r.p95_us).toFixed(2)} &micro;s${Number(r.fallbacks) ? ` (${fmtInt(r.fallbacks)} fb)` : ''}</text>`;
       });
-      scSvg += `<text x="0" y="${18 + scRows.length * 28}" fill="#475569" font-size="10">Dark bar = median &micro;s; Light bar = p95 &micro;s. Tool/agent budgeted/sched has 2 fallbacks (0.024%).</text>`;
+      scSvg += `<text x="0" y="${18 + scRows.length * 28}" fill="#50594b" font-size="10">Dark bar = median &micro;s; Light bar = p95 &micro;s. Tool/agent budgeted/sched has 2 fallbacks (0.024%).</text>`;
       scSvg += '</svg>';
       document.getElementById('scoring-svg').innerHTML = scSvg;
 
@@ -2556,21 +2473,20 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
       const btn = e.target.closest('[data-trace-filter]'); if (!btn) return;
       traceViewState.filter = btn.dataset.traceFilter;
       for (const b of document.querySelectorAll('#trace-filter-group .seg-btn')) b.setAttribute('aria-pressed', String(b === btn));
-      renderTraceTab();
+      renderTraceFindings();
     });
     document.getElementById('repl-protocol-group').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-repl-proto]'); if (!btn) return;
       traceViewState.replProto = btn.dataset.replProto;
       for (const b of document.querySelectorAll('#repl-protocol-group .seg-btn')) b.setAttribute('aria-pressed', String(b === btn));
-      renderTraceTab();
+      renderTraceFindings();
     });
-    renderTraceTab();
+    renderTraceFindings();
 
     // =========================================================================
-    // TAB 5: A100 OVERLAP & SOURCE-QUEUE CROSSOVER
+    // SECTION 5: A100 OVERLAP & SOURCE-QUEUE CROSSOVER
     // =========================================================================
     const ovState = {
-      sub: 'source',
       levelFilter: 'all',
       renderedLevelsKey: '',
       selectedCellIdx: DATA.overlap_source.cells.findIndex(c => c.source_level === 'four_fifths' && c.busy_prompt_tokens === 4096 && c.rate_gib_s === 0.375),
@@ -2662,29 +2578,29 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
       const sx = (k) => L + (k / 12) * (R - L);
       const sy = (ms) => B - ((ms - minY) / (maxY - minY)) * (B - T);
 
-      let svg = `<svg class="svg-w-md" viewBox="0 0 620 278" role="img" aria-label="14-branch forced cut curve for selected cell" font-family="system-ui,sans-serif" font-size="11.5">`;
+      let svg = `<svg class="svg-w-md" viewBox="0 0 620 278" role="img" aria-label="14-branch forced cut curve for selected cell" font-family="Arial, Helvetica, sans-serif" font-size="11.5">`;
       const ySteps = 5;
       for (let i = 0; i <= ySteps; i++) {
         const yv = minY + ((maxY - minY) * i) / ySteps;
         const yy = sy(yv);
-        svg += `<line x1="${L}" y1="${yy.toFixed(1)}" x2="${R}" y2="${yy.toFixed(1)}" stroke="#e2e8f0"/>`;
-        svg += `<text x="${L - 7}" y="${(yy + 4).toFixed(1)}" text-anchor="end" fill="#475569">${Math.round(yv)}</text>`;
+        svg += `<line x1="${L}" y1="${yy.toFixed(1)}" x2="${R}" y2="${yy.toFixed(1)}" stroke="#dce0d5"/>`;
+        svg += `<text x="${L - 7}" y="${(yy + 4).toFixed(1)}" text-anchor="end" fill="#50594b">${Math.round(yv)}</text>`;
       }
       if (1000 >= minY && 1000 <= maxY) {
         const ty = sy(1000);
-        svg += `<line x1="${L}" y1="${ty.toFixed(1)}" x2="${R}" y2="${ty.toFixed(1)}" stroke="#c2410c" stroke-width="1.4" stroke-dasharray="4 3"/>`;
-        svg += `<text x="${R - 2}" y="${(ty - 4).toFixed(1)}" text-anchor="end" fill="#c2410c" font-size="10.5" font-weight="700">1,000 ms TTFT target</text>`;
+        svg += `<line x1="${L}" y1="${ty.toFixed(1)}" x2="${R}" y2="${ty.toFixed(1)}" stroke="#a23c13" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+        svg += `<text x="${R - 2}" y="${(ty - 4).toFixed(1)}" text-anchor="end" fill="#a23c13" font-size="10.5" font-weight="700">1,000 ms TTFT target</text>`;
       }
       const ay = sy(Number(a12.forced_ttft_ms));
-      svg += `<line x1="${L}" y1="${ay.toFixed(1)}" x2="${R}" y2="${ay.toFixed(1)}" stroke="#6d28d9" stroke-width="2" stroke-dasharray="6 4"/>`;
-      svg += `<text x="${R}" y="15" text-anchor="end" fill="#6d28d9" font-weight="700">Dashed purple = A/12 local reuse (${fmt(a12.forced_ttft_ms, 1)} ms)</text>`;
+      svg += `<line x1="${L}" y1="${ay.toFixed(1)}" x2="${R}" y2="${ay.toFixed(1)}" stroke="#66546e" stroke-width="2" stroke-dasharray="6 4"/>`;
+      svg += `<text x="${R}" y="15" text-anchor="end" fill="#66546e" font-weight="700">Dashed purple = A/12 local reuse (${fmt(a12.forced_ttft_ms, 1)} ms)</text>`;
 
       if (ovState.showForecast) {
         const fPts = bCuts.filter(b => b.budgeted_pred_ms !== null).map(b => `${sx(Number(b.cut)).toFixed(1)},${sy(Number(b.budgeted_pred_ms)).toFixed(1)}`).join(' ');
-        svg += `<polyline points="${fPts}" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-dasharray="3 3"/>`;
+        svg += `<polyline points="${fPts}" fill="none" stroke="#125c83" stroke-width="1.8" stroke-dasharray="3 3"/>`;
       }
       const oPts = bCuts.map(b => `${sx(Number(b.cut)).toFixed(1)},${sy(Number(b.forced_ttft_ms)).toFixed(1)}`).join(' ');
-      svg += `<polyline points="${oPts}" fill="none" stroke="#0f766e" stroke-width="2.6"/>`;
+      svg += `<polyline points="${oPts}" fill="none" stroke="#436014" stroke-width="2.6"/>`;
 
       bCuts.forEach(b => {
         const cutNum = Number(b.cut);
@@ -2692,17 +2608,17 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
         const cy = sy(Number(b.forced_ttft_ms));
         const isEndpoint = cutNum === 0 || cutNum === 12;
         const isWin = b.label === c.fastest_label;
-        const fill = isWin && !isEndpoint ? '#0f766e' : cutNum === 0 ? '#c2410c' : cutNum === 12 ? '#1d4ed8' : '#ffffff';
-        const stroke = isWin ? '#0f172a' : isEndpoint ? fill : '#0f766e';
+        const fill = isWin && !isEndpoint ? '#436014' : cutNum === 0 ? '#a23c13' : cutNum === 12 ? '#125c83' : '#ffffff';
+        const stroke = isWin ? '#161812' : isEndpoint ? fill : '#436014';
         svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isWin ? 6.5 : isEndpoint ? 5.5 : 4}" fill="${fill}" stroke="${stroke}" stroke-width="2"><title>${esc(b.label)}: forced ${fmt(b.forced_ttft_ms, 3)} ms, forecast ${b.budgeted_pred_ms !== null ? fmt(b.budgeted_pred_ms, 3) + ' ms' : 'n/a'}, drain ${fmtInt(b.drain_mib)} MiB</title></circle>`;
         if (isWin && !isEndpoint) {
-          svg += `<rect x="${(cx - 56).toFixed(1)}" y="${(cy + 10).toFixed(1)}" width="112" height="17" rx="3" fill="#ffffff" fill-opacity="0.92"/>`;
-          svg += `<text x="${cx.toFixed(1)}" y="${(cy + 22).toFixed(1)}" text-anchor="middle" fill="#0f766e" font-weight="800">${esc(b.label)}: ${fmt(b.forced_ttft_ms, 1)} ms</text>`;
+          svg += `<rect x="${(cx - 56).toFixed(1)}" y="${(cy + 10).toFixed(1)}" width="112" height="17" fill="#ffffff" fill-opacity="0.92"/>`;
+          svg += `<text x="${cx.toFixed(1)}" y="${(cy + 22).toFixed(1)}" text-anchor="middle" fill="#436014" font-weight="800">${esc(b.label)}: ${fmt(b.forced_ttft_ms, 1)} ms</text>`;
         }
-        svg += `<text x="${cx.toFixed(1)}" y="${B + 16}" text-anchor="middle" fill="${isWin ? '#0f172a' : '#475569'}" font-weight="${isWin ? '800' : '500'}">${cutNum}</text>`;
+        svg += `<text x="${cx.toFixed(1)}" y="${B + 16}" text-anchor="middle" fill="${isWin ? '#161812' : '#50594b'}" font-weight="${isWin ? '800' : '500'}">${cutNum}</text>`;
       });
-      svg += `<text x="${(L + R) / 2}" y="264" text-anchor="middle" fill="#475569">Forced B cut k (0 = cold recompute, 1 to 11 = interior partial copy, 12 = full copy)</text>`;
-      svg += `<text x="14" y="${(T + B) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(T + B) / 2})" fill="#475569">Probe TTFT (ms)</text>`;
+      svg += `<text x="${(L + R) / 2}" y="264" text-anchor="middle" fill="#50594b">Forced B cut k (0 = cold recompute, 1 to 11 = interior partial copy, 12 = full copy)</text>`;
+      svg += `<text x="14" y="${(T + B) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(T + B) / 2})" fill="#50594b">Probe TTFT (ms)</text>`;
       svg += '</svg>';
       document.getElementById('source-curve-svg').innerHTML = svg;
 
@@ -2741,9 +2657,9 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
 
     function renderSourceTradeoffsAndTables() {
       const changed = DATA.overlap_source.cells.filter(c => c.paired.changed);
-      let svg = `<svg class="svg-w-md" viewBox="0 0 560 ${44 + changed.length * 36}" role="img" aria-label="Focal TTFT saved vs drain MiB saved across 7 changed cells" font-family="system-ui,sans-serif" font-size="11.5">`;
-      svg += `<text x="205" y="14" fill="#0f766e" font-weight="700">TTFT saved (ms)</text>`;
-      svg += `<text x="385" y="14" fill="#1d4ed8" font-weight="700">Drain MiB saved</text>`;
+      let svg = `<svg class="svg-w-md" viewBox="0 0 560 ${44 + changed.length * 36}" role="img" aria-label="Focal TTFT saved vs drain MiB saved across 7 changed cells" font-family="Arial, Helvetica, sans-serif" font-size="11.5">`;
+      svg += `<text x="205" y="14" fill="#436014" font-weight="700">TTFT saved (ms)</text>`;
+      svg += `<text x="385" y="14" fill="#125c83" font-weight="700">Drain MiB saved</text>`;
       changed.forEach((c, i) => {
         const y = 26 + i * 36;
         const savedMs = -Number(c.paired.probe_ttft_change_ms);
@@ -2751,17 +2667,17 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
         const wMs = (savedMs / 340) * 125;
         const wMib = (Math.abs(savedMib) / 480) * 90;
         const mibZero = 415;
-        svg += `<text x="0" y="${y + 13}" fill="#0f172a" font-weight="700">${esc(c.source_level === 'two_fifths' ? '2/5' : c.source_level === 'four_fifths' ? '4/5' : c.source_level)} · ${fmtInt(c.busy_prompt_tokens)} / ${esc(c.rate_gib_s)}</text>`;
-        svg += `<text x="0" y="${y + 26}" fill="#64748b" font-size="10.5">${esc(c.paired.longest_label)} &rarr; ${esc(c.paired.budgeted_label)}</text>`;
-        svg += `<rect x="175" y="${y + 4}" width="${wMs.toFixed(1)}" height="16" rx="3" fill="#0f766e"/>`;
-        svg += `<text x="${(180 + wMs).toFixed(1)}" y="${y + 16}" fill="#0f172a" font-weight="700" font-variant-numeric="tabular-nums">${savedMs.toFixed(1)}</text>`;
-        svg += `<line x1="${mibZero}" y1="${y}" x2="${mibZero}" y2="${y + 24}" stroke="#94a3b8"/>`;
+        svg += `<text x="0" y="${y + 13}" fill="#161812" font-weight="700">${esc(c.source_level === 'two_fifths' ? '2/5' : c.source_level === 'four_fifths' ? '4/5' : c.source_level)} · ${fmtInt(c.busy_prompt_tokens)} / ${esc(c.rate_gib_s)}</text>`;
+        svg += `<text x="0" y="${y + 26}" fill="#555d50" font-size="10.5">${esc(c.paired.longest_label)} &rarr; ${esc(c.paired.budgeted_label)}</text>`;
+        svg += `<rect x="175" y="${y + 4}" width="${wMs.toFixed(1)}" height="16" fill="#436014"/>`;
+        svg += `<text x="${(180 + wMs).toFixed(1)}" y="${y + 16}" fill="#161812" font-weight="700" font-variant-numeric="tabular-nums">${savedMs.toFixed(1)}</text>`;
+        svg += `<line x1="${mibZero}" y1="${y}" x2="${mibZero}" y2="${y + 24}" stroke="#919789"/>`;
         if (savedMib >= 0) {
-          svg += `<rect x="${mibZero}" y="${y + 4}" width="${wMib.toFixed(1)}" height="16" rx="3" fill="#1d4ed8"/>`;
-          svg += `<text x="${(mibZero + wMib + 5).toFixed(1)}" y="${y + 16}" fill="#0f172a" font-weight="700" font-variant-numeric="tabular-nums">${savedMib === 0 ? '0' : '+' + fmtInt(savedMib)}</text>`;
+          svg += `<rect x="${mibZero}" y="${y + 4}" width="${wMib.toFixed(1)}" height="16" fill="#125c83"/>`;
+          svg += `<text x="${(mibZero + wMib + 5).toFixed(1)}" y="${y + 16}" fill="#161812" font-weight="700" font-variant-numeric="tabular-nums">${savedMib === 0 ? '0' : '+' + fmtInt(savedMib)}</text>`;
         } else {
-          svg += `<rect x="${(mibZero - wMib).toFixed(1)}" y="${y + 4}" width="${wMib.toFixed(1)}" height="16" rx="3" fill="#c2410c"/>`;
-          svg += `<text x="${(mibZero - wMib - 5).toFixed(1)}" y="${y + 16}" text-anchor="end" fill="#9a3412" font-weight="700" font-variant-numeric="tabular-nums">${fmtInt(savedMib)}</text>`;
+          svg += `<rect x="${(mibZero - wMib).toFixed(1)}" y="${y + 4}" width="${wMib.toFixed(1)}" height="16" fill="#a23c13"/>`;
+          svg += `<text x="${(mibZero - wMib - 5).toFixed(1)}" y="${y + 16}" text-anchor="end" fill="#7c3012" font-weight="700" font-variant-numeric="tabular-nums">${fmtInt(savedMib)}</text>`;
         }
       });
       svg += '</svg>';
@@ -2843,13 +2759,6 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
       `;
     }
 
-    document.getElementById('overlap-subview-group').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-ov-sub]'); if (!btn) return;
-      ovState.sub = btn.dataset.ovSub;
-      for (const b of document.querySelectorAll('#overlap-subview-group .seg-btn')) b.setAttribute('aria-pressed', String(b === btn));
-      document.getElementById('ov-sub-source').hidden = ovState.sub !== 'source';
-      document.getElementById('ov-sub-designed').hidden = ovState.sub !== 'designed';
-    });
     document.getElementById('source-level-group').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-src-lvl]'); if (!btn) return;
       ovState.levelFilter = btn.dataset.srcLvl;
@@ -2897,28 +2806,28 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
     renderDesignedAtlas();
 
     // =========================================================================
-    // TAB 6: MODEL, REPRODUCIBILITY & AUDIT
+    // SECTION 6: MODEL, REPRODUCIBILITY & AUDIT
     // =========================================================================
     function renderPipelineSvg() {
       const steps = [
-        { title: '1. Arrival Stream', sub: 'Verified JSONL / Grid', fill: '#f1f5f9', stroke: '#64748b' },
-        { title: '2. Prefix Matcher', sub: '512-tok block hashes', fill: '#e8f0fe', stroke: '#1d4ed8' },
-        { title: '3. RouterView', sub: 'Immutable state snapshot', fill: '#f1ebfe', stroke: '#6d28d9' },
-        { title: '4. Policy Scorer', sub: 'Menu x Compute x Link', fill: '#fff1e8', stroke: '#c2410c' },
-        { title: '5. Event Clock', sub: 'Vidur A100 + Shared Link', fill: '#e6f5f3', stroke: '#0f766e' },
-        { title: '6. Ledger & Audit', sub: 'TTFT / TPOT / Receipts', fill: '#f1f5f9', stroke: '#0f172a' },
+        { title: '1. Arrival Stream', sub: 'Verified JSONL / Grid', fill: '#ecefe6', stroke: '#555d50' },
+        { title: '2. Prefix Matcher', sub: '512-tok block hashes', fill: '#d5e8f0', stroke: '#125c83' },
+        { title: '3. RouterView', sub: 'Immutable state snapshot', fill: '#eae3ec', stroke: '#66546e' },
+        { title: '4. Policy Scorer', sub: 'Menu x Compute x Link', fill: '#f5dfce', stroke: '#a23c13' },
+        { title: '5. Event Clock', sub: 'Vidur A100 + Shared Link', fill: '#e3efbb', stroke: '#436014' },
+        { title: '6. Ledger & Audit', sub: 'TTFT / TPOT / Receipts', fill: '#ecefe6', stroke: '#161812' },
       ];
-      let svg = `<svg class="svg-w-xl" viewBox="0 0 980 108" role="img" aria-label="Conceptual simulator pipeline diagram" font-family="system-ui,sans-serif">`;
+      let svg = `<svg class="svg-w-xl" viewBox="0 0 980 108" role="img" aria-label="Conceptual simulator pipeline diagram" font-family="Arial, Helvetica, sans-serif">`;
       steps.forEach((s, i) => {
         const x = 8 + i * 162;
-        svg += `<rect x="${x}" y="18" width="144" height="66" rx="9" fill="${s.fill}" stroke="${s.stroke}" stroke-width="1.8"/>`;
-        svg += `<text x="${x + 72}" y="44" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="800">${esc(s.title)}</text>`;
-        svg += `<text x="${x + 72}" y="64" text-anchor="middle" fill="#334155" font-size="11">${esc(s.sub)}</text>`;
+        svg += `<rect x="${x}" y="18" width="144" height="66" fill="${s.fill}" stroke="${s.stroke}" stroke-width="1.8"/>`;
+        svg += `<text x="${x + 72}" y="44" text-anchor="middle" fill="#161812" font-size="12.5" font-weight="800">${esc(s.title)}</text>`;
+        svg += `<text x="${x + 72}" y="64" text-anchor="middle" fill="#343930" font-size="11">${esc(s.sub)}</text>`;
         if (i < steps.length - 1) {
-          svg += `<path d="M${x + 144} 51 H${x + 159} M${x + 153} 46 L${x + 159} 51 L${x + 153} 56" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>`;
+          svg += `<path d="M${x + 144} 51 H${x + 159} M${x + 153} 46 L${x + 159} 51 L${x + 153} 56" fill="none" stroke="#555d50" stroke-width="2" stroke-linecap="round"/>`;
         }
       });
-      svg += `<text x="8" y="101" fill="#475569" font-size="11">Strict information boundary: Steps 3 and 4 never access recorded future output lengths or later arrivals.</text>`;
+      svg += `<text x="8" y="101" fill="#50594b" font-size="11">Strict information boundary: Steps 3 and 4 never access recorded future output lengths or later arrivals.</text>`;
       svg += '</svg>';
       document.getElementById('pipeline-svg').innerHTML = svg;
     }
@@ -2978,13 +2887,13 @@ target/release/kv-crossover inspect --config experiments/paper.toml \
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
 
-    // Initialize active tab from URL hash
-    const initialHash = location.hash.replace(/^#/, '');
-    activateTab(TABS.includes(initialHash) ? initialHash : 'overview', { pushHash: false });
-
-    // Only hide static fallback and show interactive app AFTER validation & all 6 initializers succeed!
-    if (staticFallback) staticFallback.hidden = true;
-    if (appRoot) appRoot.hidden = false;
+    // Expose the interactive study only after all six sections initialize.
+    staticFallback.hidden = true;
+    appRoot.hidden = false;
+    indexNav.hidden = false;
+    const destination = document.getElementById(location.hash.slice(1));
+    if (destination && destination.getClientRects().length) destination.scrollIntoView();
+    markChapter();
   } catch (err) {
     console.error('Interactive demo boot failed:', err);
     showBootFailure(err && err.message ? err.message : String(err));

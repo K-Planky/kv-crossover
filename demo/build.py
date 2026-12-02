@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 from bisect import bisect_left
 import csv
 from dataclasses import asdict, dataclass
@@ -49,6 +50,9 @@ CONV_TRACE = "data/mooncake/conversation_trace.jsonl"
 TOOL_TRACE = "data/mooncake/toolagent_trace.jsonl"
 PAIR_EXAMPLE = "examples/mooncake-pair.jsonl"
 
+DISPLAY_FONT = "demo/fonts/barlow-semi-condensed-latin-800.woff2"
+FONT_LICENSE = "demo/fonts/OFL.txt"
+
 PINNED_SHA256 = {
     PAPER_CONFIG: "3a1544d0e3c3b8e96e63fa2687e6849a7a1bf226448d7038722f7974308c3352",
     FOLLOWUP_CONFIG: "e282f56e115927bb00eee1b0d4029aa54a002cc14eff0858a4caf4e0d8e6c466",
@@ -62,7 +66,7 @@ PINNED_SHA256 = {
     PAIR_EXAMPLE: "d68171d899081b5e1a09d0e84bb792c20e3c5655d57360453614d3d82125c7bb",
 }
 
-EXPECTED_SIMULATOR_FINGERPRINT = "562a283595355f8a3dad9ce1e26756e3f5ac9956083f448a37b8bae52b793326"
+EXPECTED_SIMULATOR_FINGERPRINT = "a31ee1b23d500f436a678a7d4f1a983e5ee4ae1a4d4ca9621ae672d4b0181a0e"
 
 EXPECTED_ARTIFACT_DIGESTS = {
     "paper": "ce57acdd5d8107f3978468314d17bd410dfb754ced7f782c368546d25ee282d9",
@@ -243,7 +247,7 @@ def compute_simulator_fingerprint(root: Path = ROOT) -> str:
 
 def compute_source_fingerprint(root: Path = ROOT) -> str:
     """Deterministic SHA-256 over consumed pinned inputs, Rust sources, and demo builder/template."""
-    tracked = sorted(set(_tracked_simulator_relpaths(root) + ["demo/build.py", "demo/template.html"]))
+    tracked = sorted(set(_tracked_simulator_relpaths(root) + ["demo/build.py", "demo/template.html", DISPLAY_FONT, FONT_LICENSE]))
     h = hashlib.sha256()
     for rel in tracked:
         path = root / rel
@@ -2678,31 +2682,33 @@ def render_comparison_svg(branches: list[Branch]) -> str:
     height = 126 + (len(branches) - 1) * 52 + 120
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 {height}" role="img" '
-        f'aria-label="{escape(title)}" font-family="system-ui,-apple-system,sans-serif" font-size="14" fill="#0f172a">',
+        f'aria-label="{escape(title)}" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#161812">',
         f"<title>{escape(title)}</title>",
-        '<rect width="1000" height="' + str(height) + '" fill="#f8fafc" stroke="#dce4ee" rx="10"/>',
-        f'<text x="20" y="34" font-size="20" font-weight="700">{escape(title)}</text>',
-        '<text x="20" y="58" fill="#475569">TTFT (ms): teal bar = observed forced replay; blue diamond = serial forecast (nominal and aware match here).</text>',
-        '<text x="706" y="92" font-weight="700" fill="#334155">Observed / forecast (ms) · new MiB</text>',
+        '<rect width="1000" height="' + str(height) + '" fill="#fff"/>',
+        '<path d="M0 2h1000" stroke="#161812" stroke-width="4"/><path d="M0 2h104" stroke="#d2f344" stroke-width="4"/>',
+        f'<text x="20" y="34" font-size="23" font-weight="700">{escape(title)}</text>',
+        '<text x="20" y="58" fill="#50594b">TTFT (ms): Bars show observed forced replay. Diamonds mark the serial forecast (nominal and aware agree).</text>',
+        '<text x="706" y="92" font-weight="700" fill="#343930">Observed / forecast (ms) · new MiB</text>',
     ]
     for i, b in enumerate(branches):
         y = 124 + i * 52
         obs_w = b.actual_ttft_ns * (right - left) / limit
         pred_x = left + b.nominal_ttft_ns * (right - left) / limit
+        parts.append(f'<path d="M20 {y + 21}H980" stroke="#dce0d5"/>')
         parts.append(f'<text x="20" y="{y + 5}" font-weight="600">{escape(b.label)}</text>')
-        parts.append(f'<rect x="{left}" y="{y - 9}" width="{obs_w:.2f}" height="18" rx="3" fill="#0f766e"/>')
-        parts.append(f'<path d="M{pred_x:.2f} {y - 8}l8 8-8 8-8-8Z" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"/>')
+        parts.append(f'<rect x="{left}" y="{y - 9}" width="{obs_w:.2f}" height="18" fill="#436014"/>')
+        parts.append(f'<path d="M{pred_x:.2f} {y - 8}l8 8-8 8-8-8Z" fill="#125c83" stroke="#ffffff" stroke-width="1.5"/>')
         parts.append(
             f'<text x="706" y="{y + 5}" font-variant-numeric="tabular-nums">'
             f"{ms_str(b.actual_ttft_ns)} / {ms_str(b.nominal_ttft_ns)} · {b.new_bytes // MIB}</text>"
         )
     axis_y = 124 + (len(branches) - 1) * 52 + 26
-    parts.append(f'<path d="M{left} {axis_y}H{right}" stroke="#64748b"/>')
+    parts.append(f'<path d="M{left} {axis_y}H{right}" stroke="#555d50"/>')
     for i in range(steps + 1):
         x = left + (right - left) * i / steps
         val = limit * i / steps / MS
-        parts.append(f'<path d="M{x:.2f} {axis_y}v5" stroke="#64748b"/>')
-        parts.append(f'<text x="{x:.2f}" y="{axis_y + 20}" text-anchor="middle" fill="#475569">{val:,.0f}</text>')
+        parts.append(f'<path d="M{x:.2f} {axis_y}v5" stroke="#555d50"/>')
+        parts.append(f'<text x="{x:.2f}" y="{axis_y + 20}" text-anchor="middle" fill="#50594b">{val:,.0f}</text>')
     fastest = " / ".join(f"{b.worker}/{b.cut}" for b in branches if b.actual_ttft_ns == min(observed))
     parts.append(f'<text x="20" y="{axis_y + 48}" font-weight="600">Fastest measured: {escape(fastest)}.</text>')
     if is_trace:
@@ -2713,7 +2719,7 @@ def render_comparison_svg(branches: list[Branch]) -> str:
         )
     else:
         note = "Only B cuts are measured while A has 119 ms left. The endpoints B/0 and B/4 tie at 90 ms."
-    parts.append(f'<text x="20" y="{axis_y + 72}" fill="#475569">{escape(note)}</text>')
+    parts.append(f'<text x="20" y="{axis_y + 72}" fill="#50594b">{escape(note)}</text>')
     parts.append("</svg>")
     return "".join(parts)
 
@@ -2945,6 +2951,8 @@ def assemble_bundle(raw: dict[str, object], root: Path = ROOT) -> dict[str, str]
         .replace("@@DATA_FINGERPRINT@@", escape(data_fingerprint))
         .replace("@@BUILD_FINGERPRINT@@", escape(source_fingerprint))
         .replace("@@STATIC_FALLBACK@@", fallback_html)
+        .replace("@@DISPLAY_FONT@@", base64.b64encode((root / DISPLAY_FONT).read_bytes()).decode("ascii"))
+        .replace("@@FONT_LICENSE@@", (root / FONT_LICENSE).read_text(encoding="utf-8"))
         .replace("@@DEMO_JSON@@", json_blob)
     )
     require("@@" not in html, "unreplaced template marker in demo/template.html")

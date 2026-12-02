@@ -1,497 +1,498 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1280" viewBox="0 0 1120 1280" role="img" aria-labelledby="title desc">
 <title id="title">Designed workload regime map on the registered A100 model</title>
 <desc id="desc">Synthetic A100 designed workload (not Mooncake), 9 offered arrivals per run over a 3 s measurement window across seeds 11, 23, and 47. Three one-factor contrast panels show probe cuts, paired goodput, median paired TTFT, max neighbor gap, and physical routed MiB deltas.</desc>
-<rect width="1120" height="1280" rx="12" fill="#ffffff"/>
-<rect x="0.75" y="0.75" width="1118.5" height="1278.5" rx="11.25" fill="none" stroke="#dce4ee" stroke-width="1.5"/>
-<g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
-<text x="28" y="38" font-size="21" font-weight="700" fill="#0f172a" text-anchor="start">Designed workload: observed changes on the registered A100 model</text>
-<text x="28" y="60" font-size="12.5" font-weight="500" fill="#475569" text-anchor="start">Synthetic A100 designed workload (not Mooncake) · 9 offered arrivals/run · 3 s window · seeds 11 / 23 / 47</text>
-<text x="28" y="93" font-size="12" font-weight="600" fill="#475569" text-anchor="start">Goodput outcome:</text>
-<rect x="140" y="78" width="64" height="22" rx="11" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.2"/>
-<circle cx="153" cy="89" r="4" fill="#0f766e"/>
-<text x="163" y="93" font-size="11.5" font-weight="600" fill="#0f766e" text-anchor="start">Gain</text>
-<rect x="214" y="78" width="64" height="22" rx="11" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
-<circle cx="227" cy="89" r="4" fill="#94a3b8"/>
-<text x="237" y="93" font-size="11.5" font-weight="600" fill="#475569" text-anchor="start">Tie</text>
-<rect x="288" y="78" width="64" height="22" rx="11" fill="#fff7ed" stroke="#c2410c" stroke-width="1.2"/>
-<circle cx="301" cy="89" r="4" fill="#c2410c"/>
-<text x="311" y="93" font-size="11.5" font-weight="600" fill="#c2410c" text-anchor="start">Loss</text>
-<rect x="362" y="78" width="70" height="22" rx="11" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.2"/>
-<circle cx="375" cy="89" r="4" fill="#6d28d9"/>
-<text x="385" y="93" font-size="11.5" font-weight="600" fill="#6d28d9" text-anchor="start">Mixed</text>
-<text x="1092" y="93" font-size="12" font-weight="500" fill="#64748b" text-anchor="end">Probe cut: worker/blocks (x = transfer, l = local)</text>
-<rect x="24" y="116" width="1072" height="366" rx="10" fill="#f8fafc" stroke="#dce4ee" stroke-width="1"/>
-<text x="42" y="144" font-size="15.5" font-weight="700" fill="#0f172a" text-anchor="start">Menu contrast: budgeted minus longest</text>
-<rect x="830" y="127" width="248" height="24" rx="12" fill="#ffffff" stroke="#dce4ee" stroke-width="1"/>
-<text x="954.0" y="143" font-size="11.5" font-weight="600" fill="#475569" text-anchor="middle">held fixed: scheduler-aware / aware</text>
-<text x="264" y="170" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">0.5 GiB/s</text>
-<text x="42" y="222" font-size="12.5" font-weight="700" fill="#334155" text-anchor="start">no-injection</text>
-<text x="42" y="238" font-size="11" font-weight="400" fill="#64748b" text-anchor="start">idle link</text>
-<rect x="152" y="180" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="152" y="180" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="165" y="198" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/0l → B/0l</text>
-<line x1="164" y1="204" x2="366" y2="204" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="165" y="219" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="366" y="219" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="165" y="234" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="366" y="234" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="165" y="249" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="366" y="249" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="165" y="264" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="366" y="264" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<text x="42" y="320" font-size="12.5" font-weight="700" fill="#334155" text-anchor="start">independent</text>
-<text x="42" y="336" font-size="11" font-weight="400" fill="#64748b" text-anchor="start">competing copy</text>
-<rect x="152" y="278" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="152" y="278" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="165" y="296" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/0l → B/0l</text>
-<line x1="164" y1="302" x2="366" y2="302" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="165" y="317" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="366" y="317" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="165" y="332" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="366" y="332" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="165" y="347" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="366" y="347" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="165" y="362" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="366" y="362" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<text x="42" y="418" font-size="12.5" font-weight="700" fill="#334155" text-anchor="start">joinable</text>
-<text x="42" y="434" font-size="11" font-weight="400" fill="#64748b" text-anchor="start">shared prefix</text>
-<rect x="152" y="376" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="152" y="376" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="165" y="394" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/0l → B/0l</text>
-<line x1="164" y1="400" x2="366" y2="400" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="165" y="415" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="366" y="415" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="165" y="430" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="366" y="430" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="165" y="445" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="366" y="445" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="165" y="460" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="366" y="460" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<text x="498" y="170" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">1 GiB/s</text>
-<rect x="386" y="180" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="386" y="180" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="399" y="198" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="398" y1="204" x2="600" y2="204" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="399" y="219" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="600" y="219" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="399" y="234" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="600" y="234" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="399" y="249" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="600" y="249" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="399" y="264" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="600" y="264" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<rect x="386" y="278" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="386" y="278" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="399" y="296" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/0l → B/0l</text>
-<line x1="398" y1="302" x2="600" y2="302" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="399" y="317" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="600" y="317" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="399" y="332" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="600" y="332" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="399" y="347" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="600" y="347" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="399" y="362" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="600" y="362" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<rect x="386" y="376" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="386" y="376" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="399" y="394" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="398" y1="400" x2="600" y2="400" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="399" y="415" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="600" y="415" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="399" y="430" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="600" y="430" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="399" y="445" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="600" y="445" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="399" y="460" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="600" y="460" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<text x="732" y="170" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">2 GiB/s</text>
-<rect x="620" y="180" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="620" y="180" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="633" y="198" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="632" y1="204" x2="834" y2="204" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="633" y="219" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="834" y="219" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="633" y="234" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="834" y="234" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="633" y="249" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="834" y="249" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="633" y="264" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="834" y="264" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<rect x="620" y="278" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="620" y="278" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="633" y="296" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="632" y1="302" x2="834" y2="302" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="633" y="317" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="834" y="317" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="633" y="332" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="834" y="332" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="633" y="347" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="834" y="347" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="633" y="362" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="834" y="362" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<rect x="620" y="376" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="620" y="376" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="633" y="394" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="632" y1="400" x2="834" y2="400" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="633" y="415" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="834" y="415" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="633" y="430" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="834" y="430" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="633" y="445" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="834" y="445" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="633" y="460" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="834" y="460" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<text x="966" y="170" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">12.5 GiB/s</text>
-<rect x="854" y="180" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="854" y="180" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="867" y="198" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="866" y1="204" x2="1068" y2="204" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="867" y="219" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="1068" y="219" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="867" y="234" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="1068" y="234" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="867" y="249" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="1068" y="249" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="867" y="264" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="1068" y="264" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<rect x="854" y="278" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="854" y="278" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="867" y="296" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="866" y1="302" x2="1068" y2="302" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="867" y="317" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="1068" y="317" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="867" y="332" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="1068" y="332" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="867" y="347" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="1068" y="347" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="867" y="362" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="1068" y="362" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<rect x="854" y="376" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="854" y="376" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="867" y="394" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="866" y1="400" x2="1068" y2="400" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="867" y="415" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="1068" y="415" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="867" y="430" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="1068" y="430" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="867" y="445" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="1068" y="445" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="867" y="460" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="1068" y="460" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<rect x="24" y="498" width="1072" height="366" rx="10" fill="#f8fafc" stroke="#dce4ee" stroke-width="1"/>
-<text x="42" y="526" font-size="15.5" font-weight="700" fill="#0f172a" text-anchor="start">Compute forecast: scheduler-aware minus serial</text>
-<rect x="830" y="509" width="248" height="24" rx="12" fill="#ffffff" stroke="#dce4ee" stroke-width="1"/>
-<text x="954.0" y="525" font-size="11.5" font-weight="600" fill="#475569" text-anchor="middle">held fixed: longest / aware</text>
-<text x="264" y="552" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">0.5 GiB/s</text>
-<text x="42" y="604" font-size="12.5" font-weight="700" fill="#334155" text-anchor="start">no-injection</text>
-<text x="42" y="620" font-size="11" font-weight="400" fill="#64748b" text-anchor="start">idle link</text>
-<rect x="152" y="562" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="152" y="562" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="165" y="580" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/0l → B/0l</text>
-<line x1="164" y1="586" x2="366" y2="586" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="165" y="601" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="366" y="601" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="165" y="616" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="366" y="616" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="165" y="631" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="366" y="631" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="165" y="646" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="366" y="646" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<text x="42" y="702" font-size="12.5" font-weight="700" fill="#334155" text-anchor="start">independent</text>
-<text x="42" y="718" font-size="11" font-weight="400" fill="#64748b" text-anchor="start">competing copy</text>
-<rect x="152" y="660" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="152" y="660" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="165" y="678" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/0l → B/0l</text>
-<line x1="164" y1="684" x2="366" y2="684" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="165" y="699" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="366" y="699" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="165" y="714" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="366" y="714" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="165" y="729" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="366" y="729" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="165" y="744" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="366" y="744" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<text x="42" y="800" font-size="12.5" font-weight="700" fill="#334155" text-anchor="start">joinable</text>
-<text x="42" y="816" font-size="11" font-weight="400" fill="#64748b" text-anchor="start">shared prefix</text>
-<rect x="152" y="758" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="152" y="758" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="165" y="776" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/0l → B/0l</text>
-<line x1="164" y1="782" x2="366" y2="782" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="165" y="797" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="366" y="797" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="165" y="812" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="366" y="812" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="165" y="827" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="366" y="827" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="165" y="842" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="366" y="842" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<text x="498" y="552" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">1 GiB/s</text>
-<rect x="386" y="562" width="224" height="90" rx="7" fill="#fff7ed" stroke="#fdba74" stroke-width="1.1"/>
-<rect x="386" y="562" width="4.5" height="90" rx="2.25" fill="#c2410c"/>
-<text x="399" y="580" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="398" y1="586" x2="600" y2="586" stroke="#fdba74" stroke-width="0.8"/>
-<text x="399" y="601" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="600" y="601" font-size="11" font-weight="700" fill="#c2410c" text-anchor="end">-0.67 req/s</text>
-<text x="399" y="616" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="600" y="616" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="399" y="631" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="600" y="631" font-size="11" font-weight="500" fill="#334155" text-anchor="end">+1 ms</text>
-<text x="399" y="646" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="600" y="646" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<rect x="386" y="660" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="386" y="660" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="399" y="678" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/0l → B/0l</text>
-<line x1="398" y1="684" x2="600" y2="684" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="399" y="699" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="600" y="699" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="399" y="714" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="600" y="714" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="399" y="729" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="600" y="729" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="399" y="744" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="600" y="744" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<rect x="386" y="758" width="224" height="90" rx="7" fill="#fff7ed" stroke="#fdba74" stroke-width="1.1"/>
-<rect x="386" y="758" width="4.5" height="90" rx="2.25" fill="#c2410c"/>
-<text x="399" y="776" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="398" y1="782" x2="600" y2="782" stroke="#fdba74" stroke-width="0.8"/>
-<text x="399" y="797" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="600" y="797" font-size="11" font-weight="700" fill="#c2410c" text-anchor="end">-0.67 req/s</text>
-<text x="399" y="812" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="600" y="812" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="399" y="827" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="600" y="827" font-size="11" font-weight="500" fill="#334155" text-anchor="end">+1 ms</text>
-<text x="399" y="842" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="600" y="842" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<text x="732" y="552" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">2 GiB/s</text>
-<rect x="620" y="562" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="620" y="562" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="633" y="580" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="632" y1="586" x2="834" y2="586" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="633" y="601" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="834" y="601" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="633" y="616" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="834" y="616" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="633" y="631" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="834" y="631" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="633" y="646" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="834" y="646" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<rect x="620" y="660" width="224" height="90" rx="7" fill="#fff7ed" stroke="#fdba74" stroke-width="1.1"/>
-<rect x="620" y="660" width="4.5" height="90" rx="2.25" fill="#c2410c"/>
-<text x="633" y="678" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="632" y1="684" x2="834" y2="684" stroke="#fdba74" stroke-width="0.8"/>
-<text x="633" y="699" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="834" y="699" font-size="11" font-weight="700" fill="#c2410c" text-anchor="end">-0.33 req/s</text>
-<text x="633" y="714" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="834" y="714" font-size="11" font-weight="500" fill="#334155" text-anchor="end">+124 ms</text>
-<text x="633" y="729" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="834" y="729" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="633" y="744" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="834" y="744" font-size="11" font-weight="500" fill="#334155" text-anchor="end">-768 MiB</text>
-<rect x="620" y="758" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="620" y="758" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="633" y="776" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="632" y1="782" x2="834" y2="782" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="633" y="797" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="834" y="797" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="633" y="812" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="834" y="812" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="633" y="827" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="834" y="827" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="633" y="842" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="834" y="842" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<text x="966" y="552" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">12.5 GiB/s</text>
-<rect x="854" y="562" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="854" y="562" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="867" y="580" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="866" y1="586" x2="1068" y2="586" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="867" y="601" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="1068" y="601" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="867" y="616" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="1068" y="616" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="867" y="631" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="1068" y="631" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="867" y="646" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="1068" y="646" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<rect x="854" y="660" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="854" y="660" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="867" y="678" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="866" y1="684" x2="1068" y2="684" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="867" y="699" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="1068" y="699" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="867" y="714" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="1068" y="714" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="867" y="729" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="1068" y="729" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="867" y="744" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="1068" y="744" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<rect x="854" y="758" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="854" y="758" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="867" y="776" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="866" y1="782" x2="1068" y2="782" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="867" y="797" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="1068" y="797" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="867" y="812" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="1068" y="812" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="867" y="827" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="1068" y="827" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="867" y="842" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="1068" y="842" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<rect x="24" y="880" width="1072" height="366" rx="10" fill="#f8fafc" stroke="#dce4ee" stroke-width="1"/>
-<text x="42" y="908" font-size="15.5" font-weight="700" fill="#0f172a" text-anchor="start">Link forecast: contention-aware minus nominal</text>
-<rect x="830" y="891" width="248" height="24" rx="12" fill="#ffffff" stroke="#dce4ee" stroke-width="1"/>
-<text x="954.0" y="907" font-size="11.5" font-weight="600" fill="#475569" text-anchor="middle">held fixed: longest / serial</text>
-<text x="264" y="934" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">0.5 GiB/s</text>
-<text x="42" y="986" font-size="12.5" font-weight="700" fill="#334155" text-anchor="start">no-injection</text>
-<text x="42" y="1002" font-size="11" font-weight="400" fill="#64748b" text-anchor="start">idle link</text>
-<rect x="152" y="944" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="152" y="944" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="165" y="962" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/0l → B/0l</text>
-<line x1="164" y1="968" x2="366" y2="968" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="165" y="983" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="366" y="983" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="165" y="998" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="366" y="998" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="165" y="1013" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="366" y="1013" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="165" y="1028" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="366" y="1028" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<text x="42" y="1084" font-size="12.5" font-weight="700" fill="#334155" text-anchor="start">independent</text>
-<text x="42" y="1100" font-size="11" font-weight="400" fill="#64748b" text-anchor="start">competing copy</text>
-<rect x="152" y="1042" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="152" y="1042" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="165" y="1060" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/0l → B/0l</text>
-<line x1="164" y1="1066" x2="366" y2="1066" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="165" y="1081" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="366" y="1081" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="165" y="1096" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="366" y="1096" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="165" y="1111" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="366" y="1111" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="165" y="1126" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="366" y="1126" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<text x="42" y="1182" font-size="12.5" font-weight="700" fill="#334155" text-anchor="start">joinable</text>
-<text x="42" y="1198" font-size="11" font-weight="400" fill="#64748b" text-anchor="start">shared prefix</text>
-<rect x="152" y="1140" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="152" y="1140" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="165" y="1158" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/0l → B/0l</text>
-<line x1="164" y1="1164" x2="366" y2="1164" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="165" y="1179" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="366" y="1179" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="165" y="1194" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="366" y="1194" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="165" y="1209" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="366" y="1209" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="165" y="1224" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="366" y="1224" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<text x="498" y="934" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">1 GiB/s</text>
-<rect x="386" y="944" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="386" y="944" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="399" y="962" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="398" y1="968" x2="600" y2="968" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="399" y="983" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="600" y="983" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="399" y="998" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="600" y="998" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="399" y="1013" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="600" y="1013" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="399" y="1028" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="600" y="1028" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<rect x="386" y="1042" width="224" height="90" rx="7" fill="#fff7ed" stroke="#fdba74" stroke-width="1.1"/>
-<rect x="386" y="1042" width="4.5" height="90" rx="2.25" fill="#c2410c"/>
-<text x="399" y="1060" font-size="11.5" font-weight="700" fill="#c2410c" text-anchor="start">Probe: B/12x → B/0l</text>
-<line x1="398" y1="1066" x2="600" y2="1066" stroke="#fdba74" stroke-width="0.8"/>
-<text x="399" y="1081" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="600" y="1081" font-size="11" font-weight="700" fill="#c2410c" text-anchor="end">-0.33 req/s</text>
-<text x="399" y="1096" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="600" y="1096" font-size="11" font-weight="500" fill="#334155" text-anchor="end">+216 ms</text>
-<text x="399" y="1111" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="600" y="1111" font-size="11" font-weight="500" fill="#334155" text-anchor="end">-1 ms</text>
-<text x="399" y="1126" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="600" y="1126" font-size="11" font-weight="500" fill="#334155" text-anchor="end">-768 MiB</text>
-<rect x="386" y="1140" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="386" y="1140" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="399" y="1158" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="398" y1="1164" x2="600" y2="1164" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="399" y="1179" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="600" y="1179" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="399" y="1194" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="600" y="1194" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="399" y="1209" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="600" y="1209" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="399" y="1224" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="600" y="1224" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<text x="732" y="934" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">2 GiB/s</text>
-<rect x="620" y="944" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="620" y="944" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="633" y="962" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="632" y1="968" x2="834" y2="968" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="633" y="983" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="834" y="983" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="633" y="998" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="834" y="998" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="633" y="1013" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="834" y="1013" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="633" y="1028" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="834" y="1028" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<rect x="620" y="1042" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="620" y="1042" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="633" y="1060" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="632" y1="1066" x2="834" y2="1066" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="633" y="1081" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="834" y="1081" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="633" y="1096" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="834" y="1096" font-size="11" font-weight="500" fill="#334155" text-anchor="end">-11 ms</text>
-<text x="633" y="1111" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="834" y="1111" font-size="11" font-weight="500" fill="#334155" text-anchor="end">-1 ms</text>
-<text x="633" y="1126" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="834" y="1126" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<rect x="620" y="1140" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="620" y="1140" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="633" y="1158" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="632" y1="1164" x2="834" y2="1164" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="633" y="1179" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="834" y="1179" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="633" y="1194" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="834" y="1194" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="633" y="1209" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="834" y="1209" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="633" y="1224" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="834" y="1224" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<text x="966" y="934" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">12.5 GiB/s</text>
-<rect x="854" y="944" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="854" y="944" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="867" y="962" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="866" y1="968" x2="1068" y2="968" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="867" y="983" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="1068" y="983" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="867" y="998" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="1068" y="998" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="867" y="1013" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="1068" y="1013" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="867" y="1028" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="1068" y="1028" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<rect x="854" y="1042" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="854" y="1042" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="867" y="1060" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="866" y1="1066" x2="1068" y2="1066" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="867" y="1081" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="1068" y="1081" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="867" y="1096" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="1068" y="1096" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="867" y="1111" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="1068" y="1111" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="867" y="1126" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="1068" y="1126" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
-<rect x="854" y="1140" width="224" height="90" rx="7" fill="#ffffff" stroke="#dce4ee" stroke-width="1.1"/>
-<rect x="854" y="1140" width="4.5" height="90" rx="2.25" fill="#94a3b8"/>
-<text x="867" y="1158" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Probe: B/12x → B/12x</text>
-<line x1="866" y1="1164" x2="1068" y2="1164" stroke="#dce4ee" stroke-width="0.8"/>
-<text x="867" y="1179" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Goodput Δ</text>
-<text x="1068" y="1179" font-size="11" font-weight="500" fill="#475569" text-anchor="end">0.00 req/s</text>
-<text x="867" y="1194" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Med. TTFT Δ</text>
-<text x="1068" y="1194" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="867" y="1209" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Max nbr gap Δ</text>
-<text x="1068" y="1209" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 ms</text>
-<text x="867" y="1224" font-size="11" font-weight="500" fill="#64748b" text-anchor="start">Routed Δ</text>
-<text x="1068" y="1224" font-size="11" font-weight="500" fill="#334155" text-anchor="end">0 MiB</text>
+<rect width="1120" height="1280" fill="#fff"/>
+<path d="M0 2H1120" stroke="#161812" stroke-width="4"/>
+<path d="M0 2H104" stroke="#d2f344" stroke-width="4"/>
+<g font-family="Arial, Helvetica, sans-serif" font-variant-numeric="tabular-nums">
+<text x="28" y="38" font-size="21" font-weight="700" fill="#161812" text-anchor="start">Designed workload: observed changes on the registered A100 model</text>
+<text x="28" y="60" font-size="12.5" font-weight="500" fill="#50594b" text-anchor="start">Synthetic A100 designed workload (not Mooncake) · 9 offered arrivals/run · 3 s window · seeds 11 / 23 / 47</text>
+<text x="28" y="93" font-size="12" font-weight="600" fill="#50594b" text-anchor="start">Goodput outcome:</text>
+<rect x="140" y="78" width="64" height="22" fill="#f0f5e5" stroke="#436014" stroke-width="1.2"/>
+<circle cx="153" cy="89" r="4" fill="#436014"/>
+<text x="163" y="93" font-size="11.5" font-weight="600" fill="#436014" text-anchor="start">Gain</text>
+<rect x="214" y="78" width="64" height="22" fill="#f5f6f1" stroke="#919789" stroke-width="1.2"/>
+<circle cx="227" cy="89" r="4" fill="#919789"/>
+<text x="237" y="93" font-size="11.5" font-weight="600" fill="#50594b" text-anchor="start">Tie</text>
+<rect x="288" y="78" width="64" height="22" fill="#faf0e9" stroke="#a23c13" stroke-width="1.2"/>
+<circle cx="301" cy="89" r="4" fill="#a23c13"/>
+<text x="311" y="93" font-size="11.5" font-weight="600" fill="#a23c13" text-anchor="start">Loss</text>
+<rect x="362" y="78" width="70" height="22" fill="#f2eef3" stroke="#66546e" stroke-width="1.2"/>
+<circle cx="375" cy="89" r="4" fill="#66546e"/>
+<text x="385" y="93" font-size="11.5" font-weight="600" fill="#66546e" text-anchor="start">Mixed</text>
+<text x="1092" y="93" font-size="12" font-weight="500" fill="#555d50" text-anchor="end">Probe cut: worker/blocks (x = transfer, l = local)</text>
+<rect x="24" y="116" width="1072" height="366" fill="#f5f6f1" stroke="#cbd0c3" stroke-width="1"/>
+<text x="42" y="144" font-size="15.5" font-weight="700" fill="#161812" text-anchor="start">Menu contrast: budgeted minus longest</text>
+<rect x="830" y="127" width="248" height="24" fill="#ffffff" stroke="#cbd0c3" stroke-width="1"/>
+<text x="954.0" y="143" font-size="11.5" font-weight="600" fill="#50594b" text-anchor="middle">held fixed: scheduler-aware / aware</text>
+<text x="264" y="170" font-size="13" font-weight="700" fill="#343930" text-anchor="middle">0.5 GiB/s</text>
+<text x="42" y="222" font-size="12.5" font-weight="700" fill="#343930" text-anchor="start">no-injection</text>
+<text x="42" y="238" font-size="11" font-weight="400" fill="#555d50" text-anchor="start">idle link</text>
+<rect x="152" y="180" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="152" y="180" width="4.5" height="90" fill="#919789"/>
+<text x="165" y="198" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/0l → B/0l</text>
+<line x1="164" y1="204" x2="366" y2="204" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="165" y="219" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="366" y="219" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="165" y="234" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="366" y="234" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="165" y="249" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="366" y="249" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="165" y="264" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="366" y="264" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<text x="42" y="320" font-size="12.5" font-weight="700" fill="#343930" text-anchor="start">independent</text>
+<text x="42" y="336" font-size="11" font-weight="400" fill="#555d50" text-anchor="start">competing copy</text>
+<rect x="152" y="278" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="152" y="278" width="4.5" height="90" fill="#919789"/>
+<text x="165" y="296" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/0l → B/0l</text>
+<line x1="164" y1="302" x2="366" y2="302" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="165" y="317" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="366" y="317" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="165" y="332" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="366" y="332" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="165" y="347" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="366" y="347" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="165" y="362" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="366" y="362" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<text x="42" y="418" font-size="12.5" font-weight="700" fill="#343930" text-anchor="start">joinable</text>
+<text x="42" y="434" font-size="11" font-weight="400" fill="#555d50" text-anchor="start">shared prefix</text>
+<rect x="152" y="376" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="152" y="376" width="4.5" height="90" fill="#919789"/>
+<text x="165" y="394" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/0l → B/0l</text>
+<line x1="164" y1="400" x2="366" y2="400" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="165" y="415" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="366" y="415" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="165" y="430" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="366" y="430" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="165" y="445" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="366" y="445" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="165" y="460" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="366" y="460" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<text x="498" y="170" font-size="13" font-weight="700" fill="#343930" text-anchor="middle">1 GiB/s</text>
+<rect x="386" y="180" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="386" y="180" width="4.5" height="90" fill="#919789"/>
+<text x="399" y="198" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="398" y1="204" x2="600" y2="204" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="399" y="219" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="600" y="219" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="399" y="234" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="600" y="234" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="399" y="249" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="600" y="249" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="399" y="264" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="600" y="264" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<rect x="386" y="278" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="386" y="278" width="4.5" height="90" fill="#919789"/>
+<text x="399" y="296" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/0l → B/0l</text>
+<line x1="398" y1="302" x2="600" y2="302" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="399" y="317" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="600" y="317" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="399" y="332" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="600" y="332" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="399" y="347" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="600" y="347" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="399" y="362" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="600" y="362" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<rect x="386" y="376" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="386" y="376" width="4.5" height="90" fill="#919789"/>
+<text x="399" y="394" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="398" y1="400" x2="600" y2="400" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="399" y="415" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="600" y="415" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="399" y="430" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="600" y="430" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="399" y="445" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="600" y="445" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="399" y="460" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="600" y="460" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<text x="732" y="170" font-size="13" font-weight="700" fill="#343930" text-anchor="middle">2 GiB/s</text>
+<rect x="620" y="180" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="620" y="180" width="4.5" height="90" fill="#919789"/>
+<text x="633" y="198" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="632" y1="204" x2="834" y2="204" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="633" y="219" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="834" y="219" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="633" y="234" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="834" y="234" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="633" y="249" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="834" y="249" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="633" y="264" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="834" y="264" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<rect x="620" y="278" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="620" y="278" width="4.5" height="90" fill="#919789"/>
+<text x="633" y="296" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="632" y1="302" x2="834" y2="302" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="633" y="317" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="834" y="317" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="633" y="332" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="834" y="332" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="633" y="347" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="834" y="347" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="633" y="362" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="834" y="362" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<rect x="620" y="376" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="620" y="376" width="4.5" height="90" fill="#919789"/>
+<text x="633" y="394" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="632" y1="400" x2="834" y2="400" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="633" y="415" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="834" y="415" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="633" y="430" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="834" y="430" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="633" y="445" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="834" y="445" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="633" y="460" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="834" y="460" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<text x="966" y="170" font-size="13" font-weight="700" fill="#343930" text-anchor="middle">12.5 GiB/s</text>
+<rect x="854" y="180" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="854" y="180" width="4.5" height="90" fill="#919789"/>
+<text x="867" y="198" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="866" y1="204" x2="1068" y2="204" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="867" y="219" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="1068" y="219" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="867" y="234" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="1068" y="234" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="867" y="249" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="1068" y="249" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="867" y="264" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="1068" y="264" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<rect x="854" y="278" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="854" y="278" width="4.5" height="90" fill="#919789"/>
+<text x="867" y="296" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="866" y1="302" x2="1068" y2="302" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="867" y="317" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="1068" y="317" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="867" y="332" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="1068" y="332" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="867" y="347" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="1068" y="347" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="867" y="362" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="1068" y="362" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<rect x="854" y="376" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="854" y="376" width="4.5" height="90" fill="#919789"/>
+<text x="867" y="394" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="866" y1="400" x2="1068" y2="400" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="867" y="415" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="1068" y="415" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="867" y="430" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="1068" y="430" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="867" y="445" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="1068" y="445" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="867" y="460" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="1068" y="460" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<rect x="24" y="498" width="1072" height="366" fill="#f5f6f1" stroke="#cbd0c3" stroke-width="1"/>
+<text x="42" y="526" font-size="15.5" font-weight="700" fill="#161812" text-anchor="start">Compute forecast: scheduler-aware minus serial</text>
+<rect x="830" y="509" width="248" height="24" fill="#ffffff" stroke="#cbd0c3" stroke-width="1"/>
+<text x="954.0" y="525" font-size="11.5" font-weight="600" fill="#50594b" text-anchor="middle">held fixed: longest / aware</text>
+<text x="264" y="552" font-size="13" font-weight="700" fill="#343930" text-anchor="middle">0.5 GiB/s</text>
+<text x="42" y="604" font-size="12.5" font-weight="700" fill="#343930" text-anchor="start">no-injection</text>
+<text x="42" y="620" font-size="11" font-weight="400" fill="#555d50" text-anchor="start">idle link</text>
+<rect x="152" y="562" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="152" y="562" width="4.5" height="90" fill="#919789"/>
+<text x="165" y="580" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/0l → B/0l</text>
+<line x1="164" y1="586" x2="366" y2="586" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="165" y="601" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="366" y="601" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="165" y="616" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="366" y="616" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="165" y="631" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="366" y="631" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="165" y="646" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="366" y="646" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<text x="42" y="702" font-size="12.5" font-weight="700" fill="#343930" text-anchor="start">independent</text>
+<text x="42" y="718" font-size="11" font-weight="400" fill="#555d50" text-anchor="start">competing copy</text>
+<rect x="152" y="660" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="152" y="660" width="4.5" height="90" fill="#919789"/>
+<text x="165" y="678" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/0l → B/0l</text>
+<line x1="164" y1="684" x2="366" y2="684" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="165" y="699" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="366" y="699" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="165" y="714" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="366" y="714" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="165" y="729" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="366" y="729" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="165" y="744" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="366" y="744" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<text x="42" y="800" font-size="12.5" font-weight="700" fill="#343930" text-anchor="start">joinable</text>
+<text x="42" y="816" font-size="11" font-weight="400" fill="#555d50" text-anchor="start">shared prefix</text>
+<rect x="152" y="758" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="152" y="758" width="4.5" height="90" fill="#919789"/>
+<text x="165" y="776" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/0l → B/0l</text>
+<line x1="164" y1="782" x2="366" y2="782" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="165" y="797" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="366" y="797" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="165" y="812" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="366" y="812" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="165" y="827" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="366" y="827" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="165" y="842" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="366" y="842" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<text x="498" y="552" font-size="13" font-weight="700" fill="#343930" text-anchor="middle">1 GiB/s</text>
+<rect x="386" y="562" width="224" height="90" fill="#faf0e9" stroke="#d5a387" stroke-width="1.1"/>
+<rect x="386" y="562" width="4.5" height="90" fill="#a23c13"/>
+<text x="399" y="580" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="398" y1="586" x2="600" y2="586" stroke="#d5a387" stroke-width="0.8"/>
+<text x="399" y="601" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="600" y="601" font-size="11" font-weight="700" fill="#a23c13" text-anchor="end">-0.67 req/s</text>
+<text x="399" y="616" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="600" y="616" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="399" y="631" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="600" y="631" font-size="11" font-weight="500" fill="#343930" text-anchor="end">+1 ms</text>
+<text x="399" y="646" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="600" y="646" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<rect x="386" y="660" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="386" y="660" width="4.5" height="90" fill="#919789"/>
+<text x="399" y="678" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/0l → B/0l</text>
+<line x1="398" y1="684" x2="600" y2="684" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="399" y="699" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="600" y="699" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="399" y="714" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="600" y="714" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="399" y="729" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="600" y="729" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="399" y="744" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="600" y="744" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<rect x="386" y="758" width="224" height="90" fill="#faf0e9" stroke="#d5a387" stroke-width="1.1"/>
+<rect x="386" y="758" width="4.5" height="90" fill="#a23c13"/>
+<text x="399" y="776" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="398" y1="782" x2="600" y2="782" stroke="#d5a387" stroke-width="0.8"/>
+<text x="399" y="797" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="600" y="797" font-size="11" font-weight="700" fill="#a23c13" text-anchor="end">-0.67 req/s</text>
+<text x="399" y="812" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="600" y="812" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="399" y="827" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="600" y="827" font-size="11" font-weight="500" fill="#343930" text-anchor="end">+1 ms</text>
+<text x="399" y="842" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="600" y="842" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<text x="732" y="552" font-size="13" font-weight="700" fill="#343930" text-anchor="middle">2 GiB/s</text>
+<rect x="620" y="562" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="620" y="562" width="4.5" height="90" fill="#919789"/>
+<text x="633" y="580" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="632" y1="586" x2="834" y2="586" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="633" y="601" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="834" y="601" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="633" y="616" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="834" y="616" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="633" y="631" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="834" y="631" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="633" y="646" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="834" y="646" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<rect x="620" y="660" width="224" height="90" fill="#faf0e9" stroke="#d5a387" stroke-width="1.1"/>
+<rect x="620" y="660" width="4.5" height="90" fill="#a23c13"/>
+<text x="633" y="678" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="632" y1="684" x2="834" y2="684" stroke="#d5a387" stroke-width="0.8"/>
+<text x="633" y="699" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="834" y="699" font-size="11" font-weight="700" fill="#a23c13" text-anchor="end">-0.33 req/s</text>
+<text x="633" y="714" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="834" y="714" font-size="11" font-weight="500" fill="#343930" text-anchor="end">+124 ms</text>
+<text x="633" y="729" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="834" y="729" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="633" y="744" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="834" y="744" font-size="11" font-weight="500" fill="#343930" text-anchor="end">-768 MiB</text>
+<rect x="620" y="758" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="620" y="758" width="4.5" height="90" fill="#919789"/>
+<text x="633" y="776" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="632" y1="782" x2="834" y2="782" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="633" y="797" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="834" y="797" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="633" y="812" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="834" y="812" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="633" y="827" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="834" y="827" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="633" y="842" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="834" y="842" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<text x="966" y="552" font-size="13" font-weight="700" fill="#343930" text-anchor="middle">12.5 GiB/s</text>
+<rect x="854" y="562" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="854" y="562" width="4.5" height="90" fill="#919789"/>
+<text x="867" y="580" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="866" y1="586" x2="1068" y2="586" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="867" y="601" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="1068" y="601" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="867" y="616" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="1068" y="616" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="867" y="631" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="1068" y="631" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="867" y="646" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="1068" y="646" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<rect x="854" y="660" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="854" y="660" width="4.5" height="90" fill="#919789"/>
+<text x="867" y="678" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="866" y1="684" x2="1068" y2="684" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="867" y="699" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="1068" y="699" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="867" y="714" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="1068" y="714" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="867" y="729" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="1068" y="729" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="867" y="744" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="1068" y="744" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<rect x="854" y="758" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="854" y="758" width="4.5" height="90" fill="#919789"/>
+<text x="867" y="776" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="866" y1="782" x2="1068" y2="782" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="867" y="797" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="1068" y="797" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="867" y="812" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="1068" y="812" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="867" y="827" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="1068" y="827" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="867" y="842" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="1068" y="842" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<rect x="24" y="880" width="1072" height="366" fill="#f5f6f1" stroke="#cbd0c3" stroke-width="1"/>
+<text x="42" y="908" font-size="15.5" font-weight="700" fill="#161812" text-anchor="start">Link forecast: contention-aware minus nominal</text>
+<rect x="830" y="891" width="248" height="24" fill="#ffffff" stroke="#cbd0c3" stroke-width="1"/>
+<text x="954.0" y="907" font-size="11.5" font-weight="600" fill="#50594b" text-anchor="middle">held fixed: longest / serial</text>
+<text x="264" y="934" font-size="13" font-weight="700" fill="#343930" text-anchor="middle">0.5 GiB/s</text>
+<text x="42" y="986" font-size="12.5" font-weight="700" fill="#343930" text-anchor="start">no-injection</text>
+<text x="42" y="1002" font-size="11" font-weight="400" fill="#555d50" text-anchor="start">idle link</text>
+<rect x="152" y="944" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="152" y="944" width="4.5" height="90" fill="#919789"/>
+<text x="165" y="962" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/0l → B/0l</text>
+<line x1="164" y1="968" x2="366" y2="968" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="165" y="983" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="366" y="983" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="165" y="998" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="366" y="998" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="165" y="1013" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="366" y="1013" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="165" y="1028" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="366" y="1028" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<text x="42" y="1084" font-size="12.5" font-weight="700" fill="#343930" text-anchor="start">independent</text>
+<text x="42" y="1100" font-size="11" font-weight="400" fill="#555d50" text-anchor="start">competing copy</text>
+<rect x="152" y="1042" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="152" y="1042" width="4.5" height="90" fill="#919789"/>
+<text x="165" y="1060" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/0l → B/0l</text>
+<line x1="164" y1="1066" x2="366" y2="1066" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="165" y="1081" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="366" y="1081" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="165" y="1096" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="366" y="1096" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="165" y="1111" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="366" y="1111" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="165" y="1126" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="366" y="1126" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<text x="42" y="1182" font-size="12.5" font-weight="700" fill="#343930" text-anchor="start">joinable</text>
+<text x="42" y="1198" font-size="11" font-weight="400" fill="#555d50" text-anchor="start">shared prefix</text>
+<rect x="152" y="1140" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="152" y="1140" width="4.5" height="90" fill="#919789"/>
+<text x="165" y="1158" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/0l → B/0l</text>
+<line x1="164" y1="1164" x2="366" y2="1164" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="165" y="1179" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="366" y="1179" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="165" y="1194" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="366" y="1194" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="165" y="1209" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="366" y="1209" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="165" y="1224" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="366" y="1224" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<text x="498" y="934" font-size="13" font-weight="700" fill="#343930" text-anchor="middle">1 GiB/s</text>
+<rect x="386" y="944" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="386" y="944" width="4.5" height="90" fill="#919789"/>
+<text x="399" y="962" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="398" y1="968" x2="600" y2="968" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="399" y="983" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="600" y="983" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="399" y="998" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="600" y="998" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="399" y="1013" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="600" y="1013" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="399" y="1028" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="600" y="1028" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<rect x="386" y="1042" width="224" height="90" fill="#faf0e9" stroke="#d5a387" stroke-width="1.1"/>
+<rect x="386" y="1042" width="4.5" height="90" fill="#a23c13"/>
+<text x="399" y="1060" font-size="11.5" font-weight="700" fill="#a23c13" text-anchor="start">Probe: B/12x → B/0l</text>
+<line x1="398" y1="1066" x2="600" y2="1066" stroke="#d5a387" stroke-width="0.8"/>
+<text x="399" y="1081" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="600" y="1081" font-size="11" font-weight="700" fill="#a23c13" text-anchor="end">-0.33 req/s</text>
+<text x="399" y="1096" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="600" y="1096" font-size="11" font-weight="500" fill="#343930" text-anchor="end">+216 ms</text>
+<text x="399" y="1111" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="600" y="1111" font-size="11" font-weight="500" fill="#343930" text-anchor="end">-1 ms</text>
+<text x="399" y="1126" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="600" y="1126" font-size="11" font-weight="500" fill="#343930" text-anchor="end">-768 MiB</text>
+<rect x="386" y="1140" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="386" y="1140" width="4.5" height="90" fill="#919789"/>
+<text x="399" y="1158" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="398" y1="1164" x2="600" y2="1164" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="399" y="1179" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="600" y="1179" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="399" y="1194" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="600" y="1194" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="399" y="1209" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="600" y="1209" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="399" y="1224" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="600" y="1224" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<text x="732" y="934" font-size="13" font-weight="700" fill="#343930" text-anchor="middle">2 GiB/s</text>
+<rect x="620" y="944" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="620" y="944" width="4.5" height="90" fill="#919789"/>
+<text x="633" y="962" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="632" y1="968" x2="834" y2="968" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="633" y="983" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="834" y="983" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="633" y="998" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="834" y="998" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="633" y="1013" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="834" y="1013" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="633" y="1028" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="834" y="1028" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<rect x="620" y="1042" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="620" y="1042" width="4.5" height="90" fill="#919789"/>
+<text x="633" y="1060" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="632" y1="1066" x2="834" y2="1066" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="633" y="1081" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="834" y="1081" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="633" y="1096" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="834" y="1096" font-size="11" font-weight="500" fill="#343930" text-anchor="end">-11 ms</text>
+<text x="633" y="1111" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="834" y="1111" font-size="11" font-weight="500" fill="#343930" text-anchor="end">-1 ms</text>
+<text x="633" y="1126" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="834" y="1126" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<rect x="620" y="1140" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="620" y="1140" width="4.5" height="90" fill="#919789"/>
+<text x="633" y="1158" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="632" y1="1164" x2="834" y2="1164" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="633" y="1179" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="834" y="1179" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="633" y="1194" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="834" y="1194" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="633" y="1209" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="834" y="1209" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="633" y="1224" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="834" y="1224" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<text x="966" y="934" font-size="13" font-weight="700" fill="#343930" text-anchor="middle">12.5 GiB/s</text>
+<rect x="854" y="944" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="854" y="944" width="4.5" height="90" fill="#919789"/>
+<text x="867" y="962" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="866" y1="968" x2="1068" y2="968" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="867" y="983" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="1068" y="983" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="867" y="998" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="1068" y="998" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="867" y="1013" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="1068" y="1013" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="867" y="1028" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="1068" y="1028" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<rect x="854" y="1042" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="854" y="1042" width="4.5" height="90" fill="#919789"/>
+<text x="867" y="1060" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="866" y1="1066" x2="1068" y2="1066" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="867" y="1081" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="1068" y="1081" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="867" y="1096" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="1068" y="1096" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="867" y="1111" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="1068" y="1111" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="867" y="1126" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="1068" y="1126" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
+<rect x="854" y="1140" width="224" height="90" fill="#ffffff" stroke="#cbd0c3" stroke-width="1.1"/>
+<rect x="854" y="1140" width="4.5" height="90" fill="#919789"/>
+<text x="867" y="1158" font-size="11.5" font-weight="700" fill="#161812" text-anchor="start">Probe: B/12x → B/12x</text>
+<line x1="866" y1="1164" x2="1068" y2="1164" stroke="#cbd0c3" stroke-width="0.8"/>
+<text x="867" y="1179" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Goodput Δ</text>
+<text x="1068" y="1179" font-size="11" font-weight="500" fill="#50594b" text-anchor="end">0.00 req/s</text>
+<text x="867" y="1194" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Med. TTFT Δ</text>
+<text x="1068" y="1194" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="867" y="1209" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Max nbr gap Δ</text>
+<text x="1068" y="1209" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 ms</text>
+<text x="867" y="1224" font-size="11" font-weight="500" fill="#555d50" text-anchor="start">Routed Δ</text>
+<text x="1068" y="1224" font-size="11" font-weight="500" fill="#343930" text-anchor="end">0 MiB</text>
 </g></svg>

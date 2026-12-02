@@ -20,8 +20,8 @@ Try the entire study offline in your browser with **no Rust install, GPU, or
 web server**:
 
 - **Open directly:** Download or open [`demo/index.html`](demo/index.html)
-  (`file://`). The single self-contained `~492 KiB` (`504,206`-byte) file
-  includes all six interactive views: the 768 MiB crossover map and A100
+  (`file://`). The self-contained HTML file
+  includes all six interactive sections on one scrolling page: the 768 MiB crossover map and A100
   sensitivity explorer, the predict-before-reveal partial-copy challenge, the
   Request 1076 counterfactual timeline zoom, Mooncake trace findings, the
   54-cell A100 overlap grid, and offline CSV/SVG exports (plus an automatic
@@ -31,7 +31,7 @@ web server**:
   workspace so `target/paper/` is untouched; add `--save-cache target/audit-cache`
   to save the complete verified audit cache for `~6 s` cached rebuilds and
   figure checks). See [`demo/README.md`](demo/README.md)
-  for the six-view tour and `1280x720` projector walkthrough.
+  for the six-section tour and `1280x720` projector walkthrough.
 
 ## Key Findings at a Glance
 

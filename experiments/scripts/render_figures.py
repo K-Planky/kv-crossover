@@ -19,53 +19,12 @@ if str(SCRIPT_DIR) not in sys.path:
 import replication  # noqa: E402
 import trace_matrix  # noqa: E402
 
-FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-
-# Unified Okabe-Ito-inspired colorblind-safe palette
-TEAL = "#0f766e"
-TEAL_LIGHT = "#ccfbf1"
-TEAL_SOFT = "#f0fdfa"
-TEAL_BORDER = "#99f6e4"
-
-SAPPHIRE = "#1d4ed8"
-SAPPHIRE_DARK = "#1e3a8a"
-SAPPHIRE_LIGHT = "#dbeafe"
-SAPPHIRE_SOFT = "#eff6ff"
-SAPPHIRE_BORDER = "#93c5fd"
-
-AMBER = "#c2410c"
-AMBER_DARK = "#9a3412"
-AMBER_LIGHT = "#ffedd5"
-AMBER_SOFT = "#fff7ed"
-AMBER_BORDER = "#fdba74"
-
-PLUM = "#6d28d9"
-PLUM_LIGHT = "#ede9fe"
-PLUM_SOFT = "#f5f3ff"
-PLUM_BORDER = "#c4b5fd"
-
-INK_TITLE = "#0f172a"
-INK_BODY = "#334155"
-INK_MUTED = "#64748b"
-SLATE = "#475569"
-SLATE_LIGHT = "#f1f5f9"
-SURFACE = "#f8fafc"
-BORDER = "#dce4ee"
-GRID = "#e2e8f0"
-AXIS = "#94a3b8"
-
-
-def svg_open(width: int, height: int, title: str, desc: str) -> list[str]:
-    return [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-        f'viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">',
-        f'<title id="title">{escape(title)}</title>',
-        f'<desc id="desc">{escape(desc)}</desc>',
-        f'<rect width="{width}" height="{height}" rx="12" fill="#ffffff"/>',
-        f'<rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="11.25" '
-        f'fill="none" stroke="{BORDER}" stroke-width="1.5"/>',
-        f'<g font-family="{FONT}">',
-    ]
+from figure_style import (
+    ACCENT, AMBER, AMBER_BORDER, AMBER_DARK, AMBER_LIGHT, AMBER_SOFT, AXIS,
+    BLUE, BLUE_BORDER, BLUE_DARK, BLUE_LIGHT, BORDER, GREEN,
+    GREEN_BORDER, GREEN_LIGHT, GREEN_SOFT, GRID, INK_BODY, INK_MUTED, INK_TITLE,
+    PLUM, PLUM_BORDER, PLUM_SOFT, SLATE, SLATE_LIGHT, SURFACE, svg_open,
+)
 
 
 def svg_close(parts: list[str]) -> str:
@@ -137,26 +96,26 @@ def render_overlap_forced_boundary(audit_cache: Path) -> str:
 
     # Top legend strip
     ly = 82
-    out.append(f'<line x1="28" y1="{ly - 4}" x2="54" y2="{ly - 4}" stroke="{TEAL}" stroke-width="2.6"/>')
-    out.append(f'<circle cx="41" cy="{ly - 4}" r="3.6" fill="{TEAL}"/>')
+    out.append(f'<line x1="28" y1="{ly - 4}" x2="54" y2="{ly - 4}" stroke="{GREEN}" stroke-width="2.6"/>')
+    out.append(f'<circle cx="41" cy="{ly - 4}" r="3.6" fill="{GREEN}"/>')
     out.append(txt(62, ly, "Forced B/k transfer curve (0 to 12 blocks)", 11.5, 500, INK_BODY))
     out.append(f'<line x1="316" y1="{ly - 4}" x2="342" y2="{ly - 4}" stroke="{PLUM}" stroke-width="2.2" stroke-dasharray="6 4"/>')
     out.append(txt(350, ly, f"Worker A local reuse (A/12 = {a12_ms:,.1f} ms)", 11.5, 500, PLUM))
-    out.append(f'<rect x="606" y="{ly - 12}" width="14" height="12" rx="2" fill="{TEAL_SOFT}" stroke="{TEAL_BORDER}" stroke-width="1"/>')
+    out.append(f'<rect x="606" y="{ly - 12}" width="14" height="12" fill="{GREEN_SOFT}" stroke="{GREEN_BORDER}" stroke-width="1"/>')
     out.append(txt(626, ly, f"Covered by B busy end (k = 1..{covered_max_k})", 11.5, 500, SLATE))
 
     # Plot card backdrop
     out.append(f'<rect x="{px0:.1f}" y="{py0:.1f}" width="{px1 - px0:.1f}" height="{py1 - py0:.1f}" '
-               f'rx="6" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
+               f'fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
 
     # Shaded covered-cut zone (k = 1..covered_max_k)
     if covered_max_k > 0:
         cx0 = sx(1) - 18
         cx1 = sx(covered_max_k) + 18
         out.append(f'<rect x="{cx0:.2f}" y="{py0 + 1:.2f}" width="{cx1 - cx0:.2f}" height="{py1 - py0 - 2:.2f}" '
-                   f'fill="{TEAL_LIGHT}" fill-opacity="0.38"/>')
-        out.append(txt((cx0 + cx1) / 2.0, sy(1265.0), "Covered", 10.5, 700, TEAL, "middle"))
-        out.append(txt((cx0 + cx1) / 2.0, sy(1232.0), f"(k = 1..{covered_max_k})", 9.5, 500, TEAL, "middle"))
+                   f'fill="{GREEN_LIGHT}" fill-opacity="0.38"/>')
+        out.append(txt((cx0 + cx1) / 2.0, sy(1265.0), "Covered", 10.5, 700, GREEN, "middle"))
+        out.append(txt((cx0 + cx1) / 2.0, sy(1232.0), f"(k = 1..{covered_max_k})", 9.5, 500, GREEN, "middle"))
 
     # Horizontal gridlines
     for tick in range(1100, 1851, 100):
@@ -169,32 +128,32 @@ def render_overlap_forced_boundary(audit_cache: Path) -> str:
         xx = sx(k)
         out.append(f'<line x1="{xx:.2f}" y1="{py1:.1f}" x2="{xx:.2f}" y2="{py1 + 6:.1f}" stroke="{AXIS}" stroke-width="1"/>')
         out.append(txt(xx, py1 + 22, str(k), 11.5, 700 if k in (0, best_k, 12) else 500,
-                       TEAL if k == best_k else INK_MUTED, "middle"))
+                       GREEN if k == best_k else INK_MUTED, "middle"))
 
     # A/12 horizontal dashed reference line
     ya = sy(a12_ms)
     out.append(f'<line x1="{px0:.1f}" y1="{ya:.2f}" x2="{px1:.1f}" y2="{ya:.2f}" '
                f'stroke="{PLUM}" stroke-width="2.2" stroke-dasharray="7 5"/>')
-    out.append(f'<rect x="{px1 - 196:.1f}" y="{ya - 26:.2f}" width="188" height="22" rx="11" '
+    out.append(f'<rect x="{px1 - 196:.1f}" y="{ya - 26:.2f}" width="188" height="22" '
                f'fill="{PLUM_SOFT}" stroke="{PLUM_BORDER}" stroke-width="1"/>')
     out.append(txt(px1 - 102, ya - 11.5, f"Local A/12: {a12_ms:,.1f} ms (0 MiB)", 11, 700, PLUM, "middle"))
 
     # Polyline for B/0..B/12
     pts = " ".join(f"{sx(k):.2f},{sy(ms):.2f}" for k, ms, _ in b_points)
-    out.append(f'<polyline points="{pts}" fill="none" stroke="{TEAL}" stroke-width="2.6" stroke-linejoin="round"/>')
+    out.append(f'<polyline points="{pts}" fill="none" stroke="{GREEN}" stroke-width="2.6" stroke-linejoin="round"/>')
 
     # Points
     for k, ms, _ in b_points:
         xx, yy = sx(k), sy(ms)
         if k == best_k:
-            out.append(f'<circle cx="{xx:.2f}" cy="{yy:.2f}" r="11" fill="{TEAL_LIGHT}" stroke="{TEAL}" stroke-width="1.2" stroke-opacity="0.7"/>')
+            out.append(f'<circle cx="{xx:.2f}" cy="{yy:.2f}" r="11" fill="{GREEN_LIGHT}" stroke="{GREEN}" stroke-width="1.2" stroke-opacity="0.7"/>')
             out.append(
-                f'<circle cx="{xx:.2f}" cy="{yy:.2f}" r="5.5" fill="{TEAL}" stroke="#ffffff" stroke-width="1.8">'
+                f'<circle cx="{xx:.2f}" cy="{yy:.2f}" r="5.5" fill="{GREEN}" stroke="#ffffff" stroke-width="1.8">'
                 f'<title>B/{k}: {ms:,.3f} ms (best on B)</title></circle>'
             )
         else:
             out.append(
-                f'<circle cx="{xx:.2f}" cy="{yy:.2f}" r="3.8" fill="{TEAL}" stroke="#ffffff" stroke-width="1.3">'
+                f'<circle cx="{xx:.2f}" cy="{yy:.2f}" r="3.8" fill="{GREEN}" stroke="#ffffff" stroke-width="1.3">'
                 f'<title>B/{k}: {ms:,.3f} ms</title></circle>'
             )
 
@@ -208,11 +167,11 @@ def render_overlap_forced_boundary(audit_cache: Path) -> str:
     bx, by = sx(best_k), sy(best_ms)
     box_x, box_y, box_w, box_h = 314.0, 240.0, 376.0, 68.0
     out.append(f'<path d="M{bx:.2f} {by + 11:.2f} L{bx + 18:.2f} {box_y + 20:.2f} H{box_x:.2f}" '
-               f'fill="none" stroke="{TEAL}" stroke-width="1.4" stroke-dasharray="3 2"/>')
-    out.append(f'<rect x="{box_x:.1f}" y="{box_y:.1f}" width="{box_w:.1f}" height="{box_h:.1f}" rx="8" '
-               f'fill="#ffffff" stroke="{TEAL_BORDER}" stroke-width="1.3"/>')
-    out.append(f'<rect x="{box_x:.1f}" y="{box_y:.1f}" width="4.5" height="{box_h:.1f}" rx="2.25" fill="{TEAL}"/>')
-    out.append(txt(box_x + 14, box_y + 19, f"Best on B: B/{best_k} = {best_ms:,.1f} ms ({best_k * 64} MiB)", 12, 700, TEAL))
+               f'fill="none" stroke="{GREEN}" stroke-width="1.4" stroke-dasharray="3 2"/>')
+    out.append(f'<rect x="{box_x:.1f}" y="{box_y:.1f}" width="{box_w:.1f}" height="{box_h:.1f}" '
+               f'fill="#ffffff" stroke="{GREEN_BORDER}" stroke-width="1.3"/>')
+    out.append(f'<rect x="{box_x:.1f}" y="{box_y:.1f}" width="4.5" height="{box_h:.1f}" fill="{GREEN}"/>')
+    out.append(txt(box_x + 14, box_y + 19, f"Best on B: B/{best_k} = {best_ms:,.1f} ms ({best_k * 64} MiB)", 12, 700, GREEN))
     out.append(txt(box_x + 14, box_y + 38, f"Beats B/0 by {gain_b0:.1f} ms and B/12 by {gain_b12:.1f} ms", 11.5, 500, INK_BODY))
     out.append(txt(box_x + 14, box_y + 56, f"Local A/12 is still {gap_a12:.1f} ms faster ({a12_ms:,.1f} ms)", 11.5, 600, PLUM))
 
@@ -263,12 +222,12 @@ def render_overlap_source_forced_boundary(audit_cache: Path) -> str:
 
     panels = [
         (1536, "B setup: 1,536 tokens", 38.0, [
-            (0.375, SAPPHIRE, "circle", 10.0),
+            (0.375, BLUE, "circle", 10.0),
             (0.5, AMBER, "square", -8.0),
         ]),
         (4096, "B setup: 4,096 tokens", 514.0, [
             (0.375, PLUM, "diamond", 0.0),
-            (0.5, TEAL, "triangle", 0.0),
+            (0.5, GREEN, "triangle", 0.0),
         ]),
     ]
 
@@ -277,7 +236,7 @@ def render_overlap_source_forced_boundary(audit_cache: Path) -> str:
         if shape == "circle":
             return f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="5" fill="{color}" stroke="#ffffff" stroke-width="1.5">{title_el}</circle>'
         if shape == "square":
-            return (f'<rect x="{cx - 4.5:.2f}" y="{cy - 4.5:.2f}" width="9" height="9" rx="1.5" '
+            return (f'<rect x="{cx - 4.5:.2f}" y="{cy - 4.5:.2f}" width="9" height="9" '
                     f'fill="{color}" stroke="#ffffff" stroke-width="1.5">{title_el}</rect>')
         if shape == "diamond":
             pts = f"{cx:.2f},{cy - 6:.2f} {cx + 6:.2f},{cy:.2f} {cx:.2f},{cy + 6:.2f} {cx - 6:.2f},{cy:.2f}"
@@ -288,7 +247,7 @@ def render_overlap_source_forced_boundary(audit_cache: Path) -> str:
     card_y, card_h, card_w = 78.0, 360.0, 454.0
     for tokens, panel_title, card_x, specs in panels:
         out.append(f'<rect x="{card_x:.1f}" y="{card_y:.1f}" width="{card_w:.1f}" height="{card_h:.1f}" '
-                   f'rx="10" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
+                   f'fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
         out.append(txt(card_x + 18, card_y + 26, panel_title, 14.5, 700, INK_TITLE))
 
         px0, px1 = card_x + 68.0, card_x + 318.0
@@ -307,8 +266,8 @@ def render_overlap_source_forced_boundary(audit_cache: Path) -> str:
         # Shaded practical region (>= +20 ms)
         y20 = sy(20.0)
         out.append(f'<rect x="{px0 + 1:.1f}" y="{py0 + 1:.1f}" width="{px1 - px0 - 2:.1f}" height="{y20 - py0 - 1:.2f}" '
-                   f'fill="{TEAL_LIGHT}" fill-opacity="0.34"/>')
-        out.append(txt(px0 + 8, py0 + 16, "Practical win (>= +20 ms)", 10.5, 600, TEAL))
+                   f'fill="{GREEN_LIGHT}" fill-opacity="0.34"/>')
+        out.append(txt(px0 + 8, py0 + 16, "Practical win (>= +20 ms)", 10.5, 600, GREEN))
 
         # Horizontal gridlines
         for tick in range(-600, 601, 200):
@@ -321,8 +280,8 @@ def render_overlap_source_forced_boundary(audit_cache: Path) -> str:
 
         # +20 ms dashed line
         out.append(f'<line x1="{px0:.1f}" y1="{y20:.2f}" x2="{px1 + 6:.1f}" y2="{y20:.2f}" '
-                   f'stroke="{TEAL}" stroke-width="1.5" stroke-dasharray="5 3"/>')
-        out.append(txt(px1 + 10, y20 + 3.5, "+20 ms", 10.5, 700, TEAL))
+                   f'stroke="{GREEN}" stroke-width="1.5" stroke-dasharray="5 3"/>')
+        out.append(txt(px1 + 10, y20 + 3.5, "+20 ms", 10.5, 700, GREEN))
 
         # Vertical guides and two-line x-axis ticks
         for lvl in level_order:
@@ -361,10 +320,10 @@ def render_overlap_source_forced_boundary(audit_cache: Path) -> str:
 
     # Bottom legend bar
     leg_items = [
-        (1536, 0.375, SAPPHIRE, "circle", "1,536 · 0.375 GiB/s → B/2"),
+        (1536, 0.375, BLUE, "circle", "1,536 · 0.375 GiB/s → B/2"),
         (1536, 0.5, AMBER, "square", "1,536 · 0.5 GiB/s → B/3"),
         (4096, 0.375, PLUM, "diamond", "4,096 · 0.375 GiB/s → B/5"),
-        (4096, 0.5, TEAL, "triangle", "4,096 · 0.5 GiB/s → B/7"),
+        (4096, 0.5, GREEN, "triangle", "4,096 · 0.5 GiB/s → B/7"),
     ]
     lx = 62.0
     ly = 492.0
@@ -430,9 +389,8 @@ def render_overlap_source_paired_tradeoffs(audit_cache: Path) -> str:
     # Main table/chart card
     card_x, card_y, card_w, card_h = 24.0, 78.0, 952.0, 354.0
     out.append(f'<rect x="{card_x:.1f}" y="{card_y:.1f}" width="{card_w:.1f}" height="{card_h:.1f}" '
-               f'rx="10" fill="#ffffff" stroke="{BORDER}" stroke-width="1"/>')
-    out.append(f'<path d="M34 {card_y:.1f} H966 Q976 {card_y:.1f} 976 {card_y + 10:.1f} V{card_y + 34:.1f} H24 '
-               f'V{card_y + 10:.1f} Q24 {card_y:.1f} 34 {card_y:.1f} Z" fill="{SURFACE}"/>')
+               f'fill="#ffffff" stroke="{BORDER}" stroke-width="1"/>')
+    out.append(f'<rect x="25" y="{card_y + 1:.1f}" width="950" height="33" fill="{SURFACE}"/>')
     out.append(f'<line x1="24" y1="{card_y + 34:.1f}" x2="976" y2="{card_y + 34:.1f}" stroke="{BORDER}" stroke-width="1"/>')
 
     # Column geometry
@@ -481,7 +439,7 @@ def render_overlap_source_paired_tradeoffs(audit_cache: Path) -> str:
         if g_idx > 0:
             y_cursor += 8.0
         out.append(f'<rect x="25" y="{y_cursor:.1f}" width="950" height="24" fill="{SURFACE}"/>')
-        out.append(txt(38, y_cursor + 16, g_title, 11.5, 700, SAPPHIRE_DARK if g_idx == 1 else TEAL))
+        out.append(txt(38, y_cursor + 16, g_title, 11.5, 700, BLUE_DARK if g_idx == 1 else GREEN))
         y_cursor += 28.0
 
         for r in rows:
@@ -491,28 +449,28 @@ def render_overlap_source_paired_tradeoffs(audit_cache: Path) -> str:
 
             # Cut transition badge
             trans = f"{r['longest_cut']} → {r['budgeted_cut']}"
-            pill_bg = AMBER_SOFT if r["drain_saved_mib"] < 0 else (SLATE_LIGHT if r["drain_saved_mib"] == 0 else TEAL_SOFT)
-            pill_bd = AMBER_BORDER if r["drain_saved_mib"] < 0 else (BORDER if r["drain_saved_mib"] == 0 else TEAL_BORDER)
-            pill_fg = AMBER if r["drain_saved_mib"] < 0 else (SLATE if r["drain_saved_mib"] == 0 else TEAL)
-            out.append(f'<rect x="212" y="{cy - 10:.1f}" width="98" height="21" rx="10.5" '
+            pill_bg = AMBER_SOFT if r["drain_saved_mib"] < 0 else (SLATE_LIGHT if r["drain_saved_mib"] == 0 else GREEN_SOFT)
+            pill_bd = AMBER_BORDER if r["drain_saved_mib"] < 0 else (BORDER if r["drain_saved_mib"] == 0 else GREEN_BORDER)
+            pill_fg = AMBER if r["drain_saved_mib"] < 0 else (SLATE if r["drain_saved_mib"] == 0 else GREEN)
+            out.append(f'<rect x="212" y="{cy - 10:.1f}" width="98" height="21" '
                        f'fill="{pill_bg}" stroke="{pill_bd}" stroke-width="1"/>')
             out.append(txt(261, cy + 4, trans, 11, 700, pill_fg, "middle"))
 
             # Left bar: Focal TTFT saved
             bw = sx_ttft(r["ttft_saved_ms"]) - ttft_x0
-            out.append(f'<rect x="{ttft_x0:.2f}" y="{cy - 9:.1f}" width="{bw:.2f}" height="18" rx="4" fill="{TEAL}"/>')
-            out.append(txt(ttft_x0 + bw + 7, cy + 4, f"+{r['ttft_saved_ms']:.1f}", 11.5, 700, TEAL))
+            out.append(f'<rect x="{ttft_x0:.2f}" y="{cy - 9:.1f}" width="{bw:.2f}" height="18" fill="{GREEN}"/>')
+            out.append(txt(ttft_x0 + bw + 7, cy + 4, f"+{r['ttft_saved_ms']:.1f}", 11.5, 700, GREEN))
 
             # Right bar: Drain traffic saved (diverging)
             mib = r["drain_saved_mib"]
             if mib > 0:
                 mw = sx_mib(mib) - mib_zero
-                out.append(f'<rect x="{mib_zero:.2f}" y="{cy - 9:.1f}" width="{mw:.2f}" height="18" rx="4" fill="{TEAL}"/>')
-                out.append(txt(mib_zero + mw + 7, cy + 4, f"+{mib:.0f}", 11.5, 700, TEAL))
+                out.append(f'<rect x="{mib_zero:.2f}" y="{cy - 9:.1f}" width="{mw:.2f}" height="18" fill="{GREEN}"/>')
+                out.append(txt(mib_zero + mw + 7, cy + 4, f"+{mib:.0f}", 11.5, 700, GREEN))
             elif mib < 0:
                 x_left = sx_mib(mib)
                 mw = mib_zero - x_left
-                out.append(f'<rect x="{x_left:.2f}" y="{cy - 9:.1f}" width="{mw:.2f}" height="18" rx="4" fill="{AMBER}"/>')
+                out.append(f'<rect x="{x_left:.2f}" y="{cy - 9:.1f}" width="{mw:.2f}" height="18" fill="{AMBER}"/>')
                 out.append(txt(x_left - 6, cy + 4, f"−{abs(mib):.0f}", 11.5, 700, AMBER, "end"))
             else:
                 out.append(f'<circle cx="{mib_zero:.2f}" cy="{cy:.1f}" r="4.2" fill="{SLATE}"/>')
@@ -522,8 +480,8 @@ def render_overlap_source_paired_tradeoffs(audit_cache: Path) -> str:
 
     # Footer summary banner
     fy = 444.0
-    out.append(f'<rect x="24" y="{fy:.1f}" width="952" height="40" rx="8" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
-    out.append(f'<rect x="24" y="{fy:.1f}" width="4.5" height="40" rx="2.25" fill="{TEAL}"/>')
+    out.append(f'<rect x="24" y="{fy:.1f}" width="952" height="40" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
+    out.append(f'<rect x="24" y="{fy:.1f}" width="4.5" height="40" fill="{GREEN}"/>')
     summary_line = (
         f"Primary 18-cell slice: {mean_ttft_ms:+.1f} ms mean TTFT, {mean_drain_mib:+.1f} MiB/cell; "
         f"{extra_on_time} extra on-time probes (all {over_target} > 1,000 ms)"
@@ -534,196 +492,53 @@ def render_overlap_source_paired_tradeoffs(audit_cache: Path) -> str:
 
 
 def render_kv_routing_overview() -> str:
-    width, height = 980, 540
     desc = (
-        "Conceptual architecture diagram of KV-prefix routing across two workers connected by a shared KV link. "
-        "An incoming prompt with 12 shared 512-token prefix blocks (768 MiB) and an uncached tail arrives at the "
-        "router, which chooses between waiting on warm Worker A, recomputing cold on Worker B, or copying k blocks "
-        "from A to B in parallel with B's busy phase."
+        "Conceptual architecture diagram of two identical single-A100 workers sharing one bidirectional link. "
+        "A holds twelve matching blocks. B starts cold. The router forecasts time to first token for local "
+        "reuse, cold recompute and contiguous prefix copies, using only the state at arrival."
     )
-    out = svg_open(width, height, "KV-prefix routing architecture overview", desc)
-
-    # Arrowhead definitions
+    out = svg_open(980, 478, "One prefix, three routes", desc)
     out.extend([
-        "<defs>",
-        f'<marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">'
-        f'<path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="{SLATE}"/></marker>',
-        f'<marker id="arr-sapphire" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">'
-        f'<path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="{SAPPHIRE}"/></marker>',
-        f'<marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">'
-        f'<path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="{AMBER}"/></marker>',
-        f'<marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">'
-        f'<path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="{TEAL}"/></marker>',
-        "</defs>",
+        txt(28, 51, "One prefix, three routes", 38, 700, INK_TITLE),
+        txt(950, 48, "LLAMA 3 8B  /  TWO A100 WORKERS", 12, 700, SLATE, "end"),
+        txt(30, 76, "Conceptual architecture diagram · one arriving prompt · transfers use a shared bidirectional KV link", 14, 400, SLATE),
+        f'<rect x="28" y="96" width="278" height="288" fill="{ACCENT}"/>',
+        txt(46, 127, "Prefix held on A", 20, 700, INK_TITLE),
+        txt(46, 153, "12 matching blocks", 14, 400, INK_TITLE),
     ])
-
-    out.append(txt(28, 36, "KV-prefix routing: compute queues, prefix locality, and shared link contention", 19.5, 700, INK_TITLE))
-    out.append(txt(28, 57, "Conceptual architecture diagram (not an audited replay trace) · two identical A100 workers sharing one KV link", 12, 500, SLATE))
-
-    # Top topology canvas
-    out.append(f'<rect x="24" y="72" width="932" height="240" rx="10" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
-
-    # 1. Incoming Prompt Card (left)
-    out.append(f'<rect x="42" y="106" width="212" height="170" rx="9" fill="#ffffff" stroke="{BORDER}" stroke-width="1.2"/>')
-    out.append(f'<rect x="42" y="106" width="212" height="28" rx="9" fill="{SLATE_LIGHT}"/>')
-    out.append(f'<rect x="42" y="124" width="212" height="10" fill="{SLATE_LIGHT}"/>')
-    out.append(txt(56, 125, "Incoming Request", 12.5, 700, INK_TITLE))
-
-    out.append(txt(56, 152, "12 shared prefix blocks", 11.5, 700, PLUM))
-    out.append(txt(56, 167, "12 x 512 tokens = 768 MiB", 11, 500, INK_MUTED))
-    # 12 mini prefix blocks (2 rows of 6)
-    for idx in range(12):
-        bx = 56 + (idx % 6) * 28
-        by = 176 + (idx // 6) * 20
-        out.append(f'<rect x="{bx}" y="{by}" width="24" height="15" rx="3" fill="{PLUM_LIGHT}" stroke="{PLUM}" stroke-width="0.9"/>')
-        out.append(txt(bx + 12, by + 11, str(idx + 1), 9, 700, PLUM, "middle"))
-    out.append(txt(56, 232, "Uncached prompt tail", 11.5, 600, INK_BODY))
-    out.append(f'<rect x="56" y="240" width="180" height="18" rx="4" fill="{SLATE_LIGHT}" stroke="{AXIS}" stroke-width="1"/>')
-    out.append(txt(146, 253, "new suffix tokens (must prefill)", 10, 500, SLATE, "middle"))
-
-    # Arrow: Request -> Router
-    out.append(f'<line x1="254" y1="190" x2="294" y2="190" stroke="{SLATE}" stroke-width="2" marker-end="url(#arr-slate)"/>')
-
-    # 2. KV-Prefix Router Card (center)
-    out.append(f'<rect x="298" y="114" width="184" height="154" rx="10" fill="{SAPPHIRE_SOFT}" stroke="{SAPPHIRE}" stroke-width="1.8"/>')
-    out.append(txt(390, 140, "KV-Prefix Router", 14, 700, SAPPHIRE_DARK, "middle"))
-    out.append(f'<line x1="314" y1="150" x2="466" y2="150" stroke="{SAPPHIRE_BORDER}" stroke-width="1"/>')
-    out.append(txt(314, 171, "Scores candidate cuts:", 11.5, 700, INK_TITLE))
-    out.append(txt(314, 191, "• Compute queue forecast", 11, 500, INK_BODY))
-    out.append(txt(314, 209, "• Shared link forecast", 11, 500, INK_BODY))
-    out.append(txt(314, 227, "• Picks min predicted TTFT", 11, 500, INK_BODY))
-    out.append(f'<rect x="312" y="238" width="156" height="20" rx="10" fill="#ffffff" stroke="{SAPPHIRE_BORDER}" stroke-width="1"/>')
-    out.append(txt(390, 251.5, "No future / output peek", 10, 600, SAPPHIRE, "middle"))
-
-    # Routing arrows from Router to Worker A and Worker B
-    # Path 1 -> Worker A
-    out.append(f'<path d="M482 152 C510 152, 510 128, 542 128" fill="none" stroke="{SAPPHIRE}" stroke-width="2.2" marker-end="url(#arr-sapphire)"/>')
-    out.append(f'<circle cx="512" cy="134" r="10" fill="{SAPPHIRE}"/>')
-    out.append(txt(512, 138, "1", 10.5, 700, "#ffffff", "middle"))
-
-    # Path 2 -> Worker B (recompute)
-    out.append(f'<path d="M482 222 C510 222, 510 242, 542 242" fill="none" stroke="{AMBER}" stroke-width="2.2" marker-end="url(#arr-amber)"/>')
-    out.append(f'<circle cx="512" cy="238" r="10" fill="{AMBER}"/>')
-    out.append(txt(512, 242, "2", 10.5, 700, "#ffffff", "middle"))
-
-    # Path 3 -> Worker B (transfer A -> B)
-    out.append(f'<path d="M482 244 C512 244, 512 272, 542 272" fill="none" stroke="{TEAL}" stroke-width="2.2" marker-end="url(#arr-teal)"/>')
-    out.append(f'<circle cx="512" cy="268" r="10" fill="{TEAL}"/>')
-    out.append(txt(512, 272, "3", 10.5, 700, "#ffffff", "middle"))
-
-    # 3. Worker A Card (top right)
-    out.append(f'<rect x="546" y="86" width="390" height="86" rx="9" fill="#ffffff" stroke="{PLUM_BORDER}" stroke-width="1.3"/>')
-    out.append(f'<rect x="546" y="86" width="5" height="86" rx="2.5" fill="{PLUM}"/>')
-    out.append(txt(562, 107, "Worker A", 13.5, 700, INK_TITLE))
-    out.append(f'<rect x="634" y="94" width="128" height="18" rx="9" fill="{PLUM_SOFT}" stroke="{PLUM_BORDER}" stroke-width="1"/>')
-    out.append(txt(698, 106.5, "Warm prefix holder", 10, 700, PLUM, "middle"))
-    # Cached blocks visual
-    out.append(txt(562, 128, "KV cache: 12 resident blocks", 11, 600, PLUM))
-    for idx in range(12):
-        out.append(f'<rect x="{562 + idx * 14}" y="136" width="11.5" height="22" rx="2" fill="{PLUM_LIGHT}" stroke="{PLUM}" stroke-width="0.9"/>')
-    # Queue visual on Worker A
-    out.append(txt(754, 128, "Compute queue: busy backlog", 11, 600, SAPPHIRE_DARK))
-    out.append(f'<rect x="754" y="136" width="166" height="22" rx="4" fill="{SAPPHIRE_LIGHT}" stroke="{SAPPHIRE}" stroke-width="1"/>')
-    for sep in (796, 838, 880):
-        out.append(f'<line x1="{sep}" y1="137" x2="{sep}" y2="157" stroke="{SAPPHIRE}" stroke-width="0.8" stroke-dasharray="2 2" stroke-opacity="0.32"/>')
-    out.append(txt(837, 151, "queued prefills / decodes", 10, 600, SAPPHIRE_DARK, "middle"))
-
-    # Shared Bidirectional KV Link between Worker A and Worker B
-    out.append(f'<line x1="630" y1="174" x2="630" y2="210" stroke="{TEAL}" stroke-width="2.4" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>')
-    out.append(f'<rect x="650" y="180" width="286" height="24" rx="12" fill="{TEAL_SOFT}" stroke="{TEAL_BORDER}" stroke-width="1"/>')
-    out.append(txt(793, 196, "Shared KV link (competing copies share BW)", 10.5, 600, TEAL, "middle"))
-
-    # 4. Worker B Card (bottom right)
-    out.append(f'<rect x="546" y="214" width="390" height="84" rx="9" fill="#ffffff" stroke="{TEAL_BORDER}" stroke-width="1.3"/>')
-    out.append(f'<rect x="546" y="214" width="5" height="84" rx="2.5" fill="{TEAL}"/>')
-    out.append(txt(562, 235, "Worker B", 13.5, 700, INK_TITLE))
-    out.append(f'<rect x="634" y="222" width="136" height="18" rx="9" fill="{TEAL_SOFT}" stroke="{TEAL_BORDER}" stroke-width="1"/>')
-    out.append(txt(702, 234.5, "Cold / lighter queue", 10, 700, TEAL, "middle"))
-    out.append(txt(562, 256, "KV cache: 0 blocks (or k copied)", 11, 600, TEAL))
-    for idx in range(12):
-        fill_b = TEAL_LIGHT if idx < 3 else "#ffffff"
-        stroke_b = TEAL if idx < 3 else BORDER
-        dash_b = "" if idx < 3 else ' stroke-dasharray="2 2"'
-        out.append(f'<rect x="{562 + idx * 14}" y="264" width="11.5" height="22" rx="2" fill="{fill_b}" stroke="{stroke_b}" stroke-width="0.9"{dash_b}/>')
-    out.append(txt(754, 256, "Compute: short busy phase", 11, 600, INK_BODY))
-    out.append(f'<rect x="754" y="264" width="76" height="22" rx="4" fill="{AMBER_LIGHT}" stroke="{AMBER}" stroke-width="1"/>')
-    out.append(txt(792, 279, "B busy", 10, 600, AMBER_DARK, "middle"))
-    out.append(f'<rect x="836" y="264" width="84" height="22" rx="4" fill="#ffffff" stroke="{BORDER}" stroke-width="1" stroke-dasharray="3 2"/>')
-    out.append(txt(878, 279, "ready earlier", 10, 500, INK_MUTED, "middle"))
-
-    # Bottom Three Action Cards
-    cards = [
-        (
-            "1", "Wait on Worker A", "Local reuse · A/12", SAPPHIRE, SAPPHIRE_SOFT, SAPPHIRE_BORDER,
-            "Reuse all 12 cached blocks locally on A.",
-            "Sends 0 bytes; pays A's compute queue wait, then prefills only the uncached tail.",
-            "wait",
-        ),
-        (
-            "2", "Recompute on Worker B", "Cold prefill · B/0", AMBER, AMBER_SOFT, AMBER_BORDER,
-            "Skip KV transfer; send 0 bytes to B.",
-            "Avoids A's queue and link contention; pays full cold prefill of prefix + tail on B.",
-            "recompute",
-        ),
-        (
-            "3", "Partial or Full Transfer A → B", "Prefix copy · B/k (1 <= k <= 12)", TEAL, TEAL_SOFT, TEAL_BORDER,
-            "Copy k blocks over the shared link to B.",
-            "Overlaps copy with B's busy phase; prefills only the remaining (12 - k) suffix + tail.",
-            "transfer",
-        ),
+    # Countable slabs depict the same twelve blocks as the opening demo plate.
+    for i in range(12):
+        y = 296 - 7 * i
+        out.append(
+            f'<path d="M76 {y}l96 -38 88 35 -96 38Z" fill="#f0ffac" stroke="{INK_TITLE}"/>'
+            f'<path d="M76 {y}l88 35v4l-88 -35Z" fill="{INK_TITLE}"/>'
+            f'<path d="M164 {y + 35}l96 -38v4l-96 38Z" fill="#bdce70" stroke="{INK_TITLE}"/>'
+        )
+    out.extend([
+        txt(46, 365, "768 MiB", 26, 700, INK_TITLE),
+        txt(286, 362, "6,144 tokens", 13, 600, INK_TITLE, "end"),
+        txt(334, 125, "Router forecast", 20, 700, INK_TITLE),
+        txt(334, 149, "Score legal placements from queue, cache and link state at arrival.", 14),
+    ])
+    routes = [
+        ("A/12", "Wait on the warm worker", "Wait for A, then prefill the local tail. No new copy.", BLUE),
+        ("B/0", "Recompute on B", "Prefill the entire prompt on B. No new copy.", AMBER),
+        ("B/k", "Copy 1 to 12 contiguous blocks from A to B", "Overlap the copy with B's work. Prefill the rest once B and the blocks are ready.", GREEN),
     ]
-    cy = 328.0
-    cw = 298.0
-    ch = 176.0
-    for idx, (num, title, badge, accent, soft_bg, bd_col, line1, line2, kind) in enumerate(cards):
-        cx = 24.0 + idx * (cw + 19.0)
-        out.append(f'<rect x="{cx:.1f}" y="{cy:.1f}" width="{cw:.1f}" height="{ch:.1f}" rx="10" fill="#ffffff" stroke="{bd_col}" stroke-width="1.2"/>')
-        out.append(f'<path d="M{cx + 10:.1f} {cy:.1f} H{cx + cw - 10:.1f} Q{cx + cw:.1f} {cy:.1f} {cx + cw:.1f} {cy + 6:.1f} '
-                   f'V{cy + 6:.1f} H{cx:.1f} V{cy + 6:.1f} Q{cx:.1f} {cy:.1f} {cx + 10:.1f} {cy:.1f} Z" fill="{accent}"/>')
-        out.append(f'<circle cx="{cx + 22:.1f}" cy="{cy + 28:.1f}" r="11" fill="{accent}"/>')
-        out.append(txt(cx + 22, cy + 32, num, 11.5, 700, "#ffffff", "middle"))
-        out.append(txt(cx + 40, cy + 32, title, 13.5, 700, INK_TITLE))
-        out.append(f'<rect x="{cx + 14:.1f}" y="{cy + 44:.1f}" width="{cw - 28:.1f}" height="21" rx="10.5" fill="{soft_bg}" stroke="{bd_col}" stroke-width="0.9"/>')
-        out.append(txt(cx + cw / 2.0, cy + 58, badge, 10.5, 700, accent, "middle"))
-        out.append(txt(cx + 14, cy + 82, line1, 11, 600, INK_BODY))
-        # Wrap line2 cleanly into two short lines
-        words = line2.split()
-        mid = len(words) // 2 + 1
-        out.append(txt(cx + 14, cy + 98, " ".join(words[:mid]), 10.5, 400, INK_MUTED))
-        out.append(txt(cx + 14, cy + 112, " ".join(words[mid:]), 10.5, 400, INK_MUTED))
-
-        # Mini timeline illustration
-        ty = cy + 126.0
-        tx0 = cx + 14.0
-        out.append(f'<rect x="{tx0:.1f}" y="{ty:.1f}" width="{cw - 28:.1f}" height="38" rx="6" fill="{SURFACE}" stroke="{BORDER}" stroke-width="0.8"/>')
-        if kind == "wait":
-            out.append(f'<rect x="{tx0 + 8:.1f}" y="{ty + 10:.1f}" width="136" height="18" rx="3" fill="{SAPPHIRE_LIGHT}" stroke="{SAPPHIRE}" stroke-width="1"/>')
-            out.append(txt(tx0 + 76, ty + 22.5, "A queue wait", 9.5, 600, SAPPHIRE_DARK, "middle"))
-            out.append(f'<rect x="{tx0 + 148:.1f}" y="{ty + 10:.1f}" width="46" height="18" rx="3" fill="{SAPPHIRE}" stroke="{SAPPHIRE}" stroke-width="1"/>')
-            out.append(txt(tx0 + 171, ty + 22.5, "tail", 9.5, 700, "#ffffff", "middle"))
-            out.append(txt(tx0 + 204, ty + 22.5, "→ TTFT", 10, 700, SAPPHIRE))
-        elif kind == "recompute":
-            out.append(f'<rect x="{tx0 + 8:.1f}" y="{ty + 10:.1f}" width="46" height="18" rx="3" fill="{SLATE_LIGHT}" stroke="{AXIS}" stroke-width="1"/>')
-            out.append(txt(tx0 + 31, ty + 22.5, "B busy", 9.5, 600, SLATE, "middle"))
-            out.append(f'<rect x="{tx0 + 58:.1f}" y="{ty + 10:.1f}" width="144" height="18" rx="3" fill="{AMBER_LIGHT}" stroke="{AMBER}" stroke-width="1"/>')
-            out.append(txt(tx0 + 130, ty + 22.5, "cold prefill (12 + tail)", 9.5, 600, AMBER_DARK, "middle"))
-            out.append(txt(tx0 + 208, ty + 22.5, "→ TTFT", 10, 700, AMBER))
-        else:
-            # Dual lane showing overlap of link copy and B busy phase
-            out.append(txt(tx0 + 7, ty + 14, "Link", 8.5, 600, TEAL))
-            out.append(f'<rect x="{tx0 + 32:.1f}" y="{ty + 4:.1f}" width="84" height="13" rx="3" fill="{TEAL_LIGHT}" stroke="{TEAL}" stroke-width="1"/>')
-            out.append(txt(tx0 + 74, ty + 13.5, "copy k blocks", 8.5, 700, TEAL, "middle"))
-            out.append(f'<line x1="{tx0 + 116:.1f}" y1="{ty + 17:.1f}" x2="{tx0 + 116:.1f}" y2="{ty + 21:.1f}" stroke="{TEAL}" stroke-width="1.2" stroke-dasharray="2 1"/>')
-            out.append(txt(tx0 + 7, ty + 31, "GPU", 8.5, 600, SLATE))
-            out.append(f'<rect x="{tx0 + 32:.1f}" y="{ty + 21:.1f}" width="64" height="13" rx="3" fill="{SLATE_LIGHT}" stroke="{AXIS}" stroke-width="1"/>')
-            out.append(txt(tx0 + 64, ty + 30.5, "B busy", 8.5, 600, SLATE, "middle"))
-            out.append(f'<rect x="{tx0 + 116:.1f}" y="{ty + 21:.1f}" width="92" height="13" rx="3" fill="{TEAL}" stroke="{TEAL}" stroke-width="1"/>')
-            out.append(txt(tx0 + 162, ty + 30.5, "(12-k) + tail", 8.5, 700, "#ffffff", "middle"))
-            out.append(txt(tx0 + 213, ty + 30.5, "→ TTFT", 9.5, 700, TEAL))
-
-    out.append(txt(28, 526, "Conceptual architecture diagram (not an audited replay trace). A100 Llama 3 8B KV block = 512 tokens = 64 MiB (12 blocks = 768 MiB).",
-                   11, 500, INK_MUTED))
-
+    for i, (cut, title, work, ink) in enumerate(routes):
+        y = 169 + i * 72
+        out.extend([
+            f'<path d="M334 {y}H952" stroke="{BORDER}"/>',
+            txt(334, y + 34, cut, 26, 700, ink),
+            txt(430, y + 28, title, 18, 700, INK_TITLE),
+            txt(430, y + 51, work, 14),
+        ])
+    out.extend([
+        f'<path d="M28 405H952" stroke="{INK_TITLE}"/>',
+        txt(28, 433, "512 tokens = 64 MiB per block", 15, 700, INK_TITLE),
+        txt(326, 433, "Pick the lowest predicted TTFT. Measure the first token on the event clock.", 15, 600),
+        txt(28, 460, "All routes compute the uncached tail. Recorded response lengths and future arrivals are unavailable to the router.", 13, 400, SLATE),
+    ])
     return svg_close(out)
 
 
@@ -822,17 +637,17 @@ def render_crossover_summary(audit_cache: Path) -> str:
     # Legend strip
     ly = 83.0
     swatches = [
-        (28.0, "W = Wait on A", SAPPHIRE_LIGHT, SAPPHIRE, SAPPHIRE_DARK, False),
+        (28.0, "W = Wait on A", BLUE_LIGHT, BLUE, BLUE_DARK, False),
         (140.0, "R = Recompute on B", AMBER_LIGHT, AMBER, AMBER_DARK, False),
-        (286.0, "T = Transfer A → B", TEAL_LIGHT, TEAL, TEAL, False),
+        (286.0, "T = Transfer A → B", GREEN_LIGHT, GREEN, GREEN, False),
         (426.0, "W/T, W/R = Exact tie (Wait tie-break)", "#ffffff", SLATE, SLATE, True),
     ]
     for lx, lbl, bg, bd, fg, dashed in swatches:
         dash = ' stroke-dasharray="3 2"' if dashed else ""
-        out.append(f'<rect x="{lx:.1f}" y="{ly - 12:.1f}" width="16" height="14" rx="3" fill="{bg}" stroke="{bd}" stroke-width="1.3"{dash}/>')
+        out.append(f'<rect x="{lx:.1f}" y="{ly - 12:.1f}" width="16" height="14" fill="{bg}" stroke="{bd}" stroke-width="1.3"{dash}/>')
         out.append(txt(lx + 22, ly - 1, lbl, 11, 600, fg))
     # Contested winner-change legend
-    out.append(f'<rect x="664" y="{ly - 12:.1f}" width="16" height="14" rx="3" fill="#ffffff" stroke="{INK_TITLE}" stroke-width="2.2"/>')
+    out.append(f'<rect x="664" y="{ly - 12:.1f}" width="16" height="14" fill="#ffffff" stroke="{INK_TITLE}" stroke-width="2.2"/>')
     out.append(txt(
         686, ly - 1,
         f"CSV winner changes ({len(winner_changes)}/{total_cells}: {len(outright_flips)} outright + {len(tie_shifts)} {plural(len(tie_shifts), 'tie', 'ties')})",
@@ -840,9 +655,9 @@ def render_crossover_summary(audit_cache: Path) -> str:
     ))
 
     styles = {
-        "wait": (SAPPHIRE_LIGHT, SAPPHIRE_BORDER, SAPPHIRE_DARK),
+        "wait": (BLUE_LIGHT, BLUE_BORDER, BLUE_DARK),
         "recompute": (AMBER_LIGHT, AMBER_BORDER, AMBER_DARK),
-        "transfer": (TEAL_LIGHT, TEAL_BORDER, TEAL),
+        "transfer": (GREEN_LIGHT, GREEN_BORDER, GREEN),
     }
 
     panels = [
@@ -861,7 +676,7 @@ def render_crossover_summary(audit_cache: Path) -> str:
 
     for comp, p_title, p_sub, card_x in panels:
         out.append(f'<rect x="{card_x:.1f}" y="{card_y:.1f}" width="{card_w:.1f}" height="{card_h:.1f}" '
-                   f'rx="10" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
+                   f'fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
         out.append(txt(card_x + 18, card_y + 25, p_title, 14, 700, INK_TITLE))
         out.append(txt(card_x + 18, card_y + 42, p_sub, 11, 500, INK_MUTED))
 
@@ -884,16 +699,16 @@ def render_crossover_summary(audit_cache: Path) -> str:
 
                 stroke_col = INK_TITLE if is_changed else bd
                 stroke_w = "2.1" if is_changed else "1"
-                out.append(f'<rect x="{cx:.1f}" y="{ry:.1f}" width="{cell_w:.1f}" height="{cell_h:.1f}" rx="5" '
+                out.append(f'<rect x="{cx:.1f}" y="{ry:.1f}" width="{cell_w:.1f}" height="{cell_h:.1f}" '
                            f'fill="{bg}" stroke="{stroke_col}" stroke-width="{stroke_w}">'
                            f'<title>{bw:,} MiB/s, {bl} ms backlog ({comp}): '
                            f'W={fmt_ms(info["W_ns"])} ms, R={fmt_ms(info["R_ns"])} ms, T={fmt_ms(info["T_ns"])} ms; '
                            f'winner={winner}</title></rect>')
                 if is_tie:
                     out.append(f'<rect x="{cx + 2.5:.1f}" y="{ry + 2.5:.1f}" width="{cell_w - 5:.1f}" height="{cell_h - 5:.1f}" '
-                               f'rx="3" fill="none" stroke="{fg}" stroke-width="0.9" stroke-dasharray="3 2" stroke-opacity="0.7"/>')
+                               f'fill="none" stroke="{fg}" stroke-width="0.9" stroke-dasharray="3 2" stroke-opacity="0.7"/>')
                 if is_headline:
-                    out.append(f'<circle cx="{cx + cell_w - 6:.1f}" cy="{ry + 6:.1f}" r="3.4" fill="{AMBER if comp == "true" else TEAL}" stroke="#ffffff" stroke-width="1"/>')
+                    out.append(f'<circle cx="{cx + cell_w - 6:.1f}" cy="{ry + 6:.1f}" r="3.4" fill="{AMBER if comp == "true" else GREEN}" stroke="#ffffff" stroke-width="1"/>')
 
                 out.append(txt(cx + cell_w / 2.0, ry + 14.5, code, 10.5 if is_tie else 11.5, 700, fg, "middle"))
                 out.append(txt(cx + cell_w / 2.0, ry + 25.5, f"{fmt_ms(info['min_ns'])}ms", 8.8, 500, fg, "middle"))
@@ -910,8 +725,8 @@ def render_crossover_summary(audit_cache: Path) -> str:
 
     # Bottom headline callout card
     fy = 448.0
-    out.append(f'<rect x="24" y="{fy:.1f}" width="952" height="66" rx="8" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
-    out.append(f'<rect x="24" y="{fy:.1f}" width="4.5" height="66" rx="2.25" fill="{AMBER}"/>')
+    out.append(f'<rect x="24" y="{fy:.1f}" width="952" height="66" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
+    out.append(f'<rect x="24" y="{fy:.1f}" width="4.5" height="66" fill="{AMBER}"/>')
     out.append(txt(40, fy + 21, "Headline point (12,800 MiB/s, 100 ms A backlog, marked with corner dot):", 12, 700, INK_TITLE))
     out.append(txt(40, fy + 39,
                    f"Transfer slows from {fmt_ms(hl_idle['T_ns'])} ms (idle) to {fmt_ms(hl_comp['T_ns'])} ms (competing copy), "
@@ -963,15 +778,15 @@ def render_trace_funnel_calibration(audit_cache: Path, repo_root: Path) -> str:
     # ==================== PANEL A: Held-Out Continuous Contention Funnel ====================
     pa_x, pa_y, pa_w, pa_h = 24.0, 76.0, 506.0, 392.0
     out.append(f'<rect x="{pa_x:.1f}" y="{pa_y:.1f}" width="{pa_w:.1f}" height="{pa_h:.1f}" '
-               f'rx="10" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
+               f'fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
     out.append(txt(pa_x + 18, pa_y + 26, "A. Held-out continuous contention funnel", 14.5, 700, INK_TITLE))
     out.append(txt(pa_x + 18, pa_y + 44, "Log10(count + 1) bar scale · exact counts and % of offered shown", 11, 500, INK_MUTED))
 
     # Legend inside Panel A
-    out.append(f'<circle cx="{pa_x + 24:.1f}" cy="{pa_y + 62:.1f}" r="4.5" fill="{SAPPHIRE}"/>')
-    out.append(txt(pa_x + 34, pa_y + 66, f"Conversation (n = {conv_f['offered']:,})", 11.5, 600, SAPPHIRE))
+    out.append(f'<circle cx="{pa_x + 24:.1f}" cy="{pa_y + 62:.1f}" r="4.5" fill="{BLUE}"/>')
+    out.append(txt(pa_x + 34, pa_y + 66, f"Upper: Conversation (n = {conv_f['offered']:,})", 11.5, 600, BLUE))
     out.append(f'<circle cx="{pa_x + 216:.1f}" cy="{pa_y + 62:.1f}" r="4.5" fill="{AMBER}"/>')
-    out.append(txt(pa_x + 226, pa_y + 66, f"Tool/agent (n = {tool_f['offered']:,})", 11.5, 600, AMBER))
+    out.append(txt(pa_x + 226, pa_y + 66, f"Lower: Tool/agent (n = {tool_f['offered']:,})", 11.5, 600, AMBER))
 
     fx0, fx1 = pa_x + 162.0, pa_x + 394.0
     fy_top, fy_bot = pa_y + 82.0, pa_y + 336.0
@@ -1004,30 +819,30 @@ def render_trace_funnel_calibration(audit_cache: Path, repo_root: Path) -> str:
                        f'x2="{pa_x + pa_w - 14:.1f}" y2="{fy_top + idx * step_y:.1f}" stroke="{GRID}" stroke-width="0.8"/>')
         out.append(txt(fx0 - 12, yc + 4, s_lbl, 11.5, 700 if c_val == 0 and t_val == 0 else 600, INK_BODY, "end"))
 
-        for dy, val, denom, col in ((-10.0, c_val, conv_f["offered"], SAPPHIRE), (7.0, t_val, tool_f["offered"], AMBER)):
+        for dy, val, denom, col in ((-10.0, c_val, conv_f["offered"], BLUE), (7.0, t_val, tool_f["offered"], AMBER)):
             if val > 0:
                 bw = sx_log(val) - fx0
-                out.append(f'<rect x="{fx0:.2f}" y="{yc + dy - 6:.2f}" width="{bw:.2f}" height="13" rx="3" fill="{col}"/>')
+                out.append(f'<rect x="{fx0:.2f}" y="{yc + dy - 6:.2f}" width="{bw:.2f}" height="13" fill="{col}"/>')
                 pct = f" ({100.0 * val / denom:.1f}%)" if show_pct else ""
                 out.append(txt(fx0 + bw + 6, yc + dy + 4, f"{val:,}{pct}", 10.5, 600, col))
             else:
                 out.append(f'<circle cx="{fx0:.2f}" cy="{yc + dy + 0.5:.2f}" r="3.4" fill="{col}"/>')
-                out.append(f'<rect x="{fx0 + 10:.1f}" y="{yc + dy - 7.5:.2f}" width="44" height="15" rx="7.5" '
+                out.append(f'<rect x="{fx0 + 10:.1f}" y="{yc + dy - 7.5:.2f}" width="44" height="15" '
                            f'fill="#ffffff" stroke="{BORDER}" stroke-width="0.9"/>')
                 out.append(txt(fx0 + 32, yc + dy + 3.5, "0 (0%)", 9.5, 700, col, "middle"))
 
     # ==================== PANEL B: Same-Action TTFT Calibration Error ====================
     pb_x, pb_y, pb_w, pb_h = 548.0, 76.0, 468.0, 392.0
     out.append(f'<rect x="{pb_x:.1f}" y="{pb_y:.1f}" width="{pb_w:.1f}" height="{pb_h:.1f}" '
-               f'rx="10" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
+               f'fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
     out.append(txt(pb_x + 18, pb_y + 26, "B. Same-action TTFT calibration error", 14.5, 700, INK_TITLE))
     out.append(txt(pb_x + 18, pb_y + 44, "Median absolute error on executed reference action (log10 ms)", 11, 500, INK_MUTED))
 
     # Legend inside Panel B (Slate vs Teal to stay distinct from Panel A trace colors)
-    out.append(f'<rect x="{pb_x + 18:.1f}" y="{pb_y + 55:.1f}" width="12" height="12" rx="2.5" fill="{SLATE}"/>')
+    out.append(f'<rect x="{pb_x + 18:.1f}" y="{pb_y + 55:.1f}" width="12" height="12" fill="{SLATE}"/>')
     out.append(txt(pb_x + 36, pb_y + 65, "Serial forecast", 11.5, 600, SLATE))
-    out.append(f'<rect x="{pb_x + 162:.1f}" y="{pb_y + 55:.1f}" width="12" height="12" rx="2.5" fill="{TEAL}"/>')
-    out.append(txt(pb_x + 180, pb_y + 65, "Scheduler-aware forecast", 11.5, 600, TEAL))
+    out.append(f'<rect x="{pb_x + 162:.1f}" y="{pb_y + 55:.1f}" width="12" height="12" fill="{GREEN}"/>')
+    out.append(txt(pb_x + 180, pb_y + 65, "Scheduler-aware forecast", 11.5, 600, GREEN))
 
     bx0, bx1 = pb_x + 74.0, pb_x + pb_w - 24.0
     by0, by1 = pb_y + 84.0, pb_y + 314.0
@@ -1048,7 +863,7 @@ def render_trace_funnel_calibration(audit_cache: Path, repo_root: Path) -> str:
                    f'transform="rotate(-90 {pb_x + 20:.1f} {(by0 + by1) / 2.0:.1f})"'))
 
     groups = [
-        ("Conversation", SAPPHIRE, conv_ser["absolute_error_median_ms"], conv_sch["absolute_error_median_ms"],
+        ("Conversation", BLUE, conv_ser["absolute_error_median_ms"], conv_sch["absolute_error_median_ms"],
          conv_ser["with_first_token"], conv_ser["without_first_token"]),
         ("Tool/agent", AMBER, tool_ser["absolute_error_median_ms"], tool_sch["absolute_error_median_ms"],
          tool_ser["with_first_token"], tool_ser["without_first_token"]),
@@ -1063,22 +878,22 @@ def render_trace_funnel_calibration(audit_cache: Path, repo_root: Path) -> str:
         y_ser = sy_cal(ser_ms)
         y_sch = sy_cal(sch_ms)
 
-        out.append(f'<rect x="{x_ser:.2f}" y="{y_ser:.2f}" width="{bar_w:.1f}" height="{by1 - y_ser:.2f}" rx="4" fill="{SLATE}"/>')
+        out.append(f'<rect x="{x_ser:.2f}" y="{y_ser:.2f}" width="{bar_w:.1f}" height="{by1 - y_ser:.2f}" fill="{SLATE}"/>')
         out.append(txt(x_ser + bar_w / 2.0, y_ser - 6, f"{ser_ms:,.1f} ms", 10.5, 700, SLATE, "middle"))
 
-        out.append(f'<rect x="{x_sch:.2f}" y="{y_sch:.2f}" width="{bar_w:.1f}" height="{by1 - y_sch:.2f}" rx="4" fill="{TEAL}"/>')
-        out.append(txt(x_sch + bar_w / 2.0, y_sch - 6, f"{sch_ms:,.1f} ms", 10.5, 700, TEAL, "middle"))
+        out.append(f'<rect x="{x_sch:.2f}" y="{y_sch:.2f}" width="{bar_w:.1f}" height="{by1 - y_sch:.2f}" fill="{GREEN}"/>')
+        out.append(txt(x_sch + bar_w / 2.0, y_sch - 6, f"{sch_ms:,.1f} ms", 10.5, 700, GREEN, "middle"))
 
         # Reduction factor pill cleanly above the shorter scheduler-aware bar
         ratio = ser_ms / sch_ms
         pill_y = y_sch - 44.0
-        out.append(f'<rect x="{x_sch - 4:.2f}" y="{pill_y:.2f}" width="{bar_w + 8:.1f}" height="20" rx="10" '
-                   f'fill="{TEAL_SOFT}" stroke="{TEAL_BORDER}" stroke-width="1"/>')
-        out.append(txt(x_sch + bar_w / 2.0, pill_y + 13.5, f"{ratio:.0f}x lower", 10, 700, TEAL, "middle"))
+        out.append(f'<rect x="{x_sch - 4:.2f}" y="{pill_y:.2f}" width="{bar_w + 8:.1f}" height="20" '
+                   f'fill="{GREEN_SOFT}" stroke="{GREEN_BORDER}" stroke-width="1"/>')
+        out.append(txt(x_sch + bar_w / 2.0, pill_y + 13.5, f"{ratio:.0f}x lower", 10, 700, GREEN, "middle"))
 
         # Group label with subtle trace color bar
         out.append(txt(cx, by1 + 20, g_name, 12, 700, INK_TITLE, "middle"))
-        out.append(f'<rect x="{cx - 28:.1f}" y="{by1 + 25:.1f}" width="56" height="3" rx="1.5" fill="{g_col}"/>')
+        out.append(f'<rect x="{cx - 28:.1f}" y="{by1 + 25:.1f}" width="56" height="3" fill="{g_col}"/>')
         sub_tok = f"n = {with_tok:,}" if absent_tok == 0 else f"n = {with_tok:,} ({absent_tok} absent)"
         out.append(txt(cx, by1 + 41, sub_tok, 10, 500, INK_MUTED, "middle"))
 
@@ -1162,17 +977,17 @@ def render_a100_qualification(repo_root: Path) -> str:
 
     # Legend strip
     ly = 83.0
-    out.append(f'<rect x="28" y="{ly - 11:.1f}" width="14" height="12" rx="3" fill="{SAPPHIRE}"/>')
-    out.append(txt(48, ly, "Requests retained", 11.5, 600, SAPPHIRE))
-    out.append(f'<rect x="200" y="{ly - 11:.1f}" width="14" height="12" rx="3" fill="{TEAL}"/>')
-    out.append(txt(220, ly, "Unlimited-history potential reusable prefix tokens retained", 11.5, 600, TEAL))
-    out.append(f'<rect x="614" y="{ly - 11:.1f}" width="14" height="12" rx="3" fill="{SLATE_LIGHT}" stroke="{BORDER}" stroke-width="1"/>')
+    out.append(f'<rect x="28" y="{ly - 11:.1f}" width="14" height="12" fill="{BLUE}"/>')
+    out.append(txt(48, ly, "Requests retained", 11.5, 600, BLUE))
+    out.append(f'<rect x="200" y="{ly - 11:.1f}" width="14" height="12" fill="{GREEN}"/>')
+    out.append(txt(220, ly, "Unlimited-history potential reusable prefix tokens retained", 11.5, 600, GREEN))
+    out.append(f'<rect x="614" y="{ly - 11:.1f}" width="14" height="12" fill="{SLATE_LIGHT}" stroke="{BORDER}" stroke-width="1"/>')
     out.append(txt(634, ly, "Excluded (> 8,192 tokens)", 11.5, 500, INK_MUTED))
 
     # Main chart card
     card_x, card_y, card_w, card_h = 24.0, 98.0, 892.0, 246.0
     out.append(f'<rect x="{card_x:.1f}" y="{card_y:.1f}" width="{card_w:.1f}" height="{card_h:.1f}" '
-               f'rx="10" fill="#ffffff" stroke="{BORDER}" stroke-width="1"/>')
+               f'fill="#ffffff" stroke="{BORDER}" stroke-width="1"/>')
 
     px0, px1 = 166.0, 666.0
     py_top, py_bot = card_y + 34.0, card_y + 204.0
@@ -1195,38 +1010,38 @@ def render_a100_qualification(repo_root: Path) -> str:
         if idx > 0:
             out.append(f'<line x1="38" y1="{y0 - 16:.1f}" x2="902" y2="{y0 - 16:.1f}" stroke="{GRID}" stroke-width="1"/>')
 
-        accent = SAPPHIRE if row["trace"] == "conversation" else AMBER
-        out.append(f'<rect x="38" y="{y0 + 2:.1f}" width="4" height="54" rx="2" fill="{accent}"/>')
+        accent = BLUE if row["trace"] == "conversation" else AMBER
+        out.append(f'<rect x="38" y="{y0 + 2:.1f}" width="4" height="54" fill="{accent}"/>')
         out.append(txt(50, y0 + 24, row["label"], 14, 700, INK_TITLE))
         out.append(txt(50, y0 + 42, f"{row['all_req']:,} total reqs", 11, 500, INK_MUTED))
 
         # Bar 1: Requests retained
         by1 = y0 + 2.0
-        out.append(f'<rect x="{px0:.1f}" y="{by1:.1f}" width="{px1 - px0:.1f}" height="22" rx="5" fill="{SLATE_LIGHT}"/>')
+        out.append(f'<rect x="{px0:.1f}" y="{by1:.1f}" width="{px1 - px0:.1f}" height="22" fill="{SLATE_LIGHT}"/>')
         bw1 = sx(row["req_pct"]) - px0
-        out.append(f'<rect x="{px0:.1f}" y="{by1:.1f}" width="{bw1:.2f}" height="22" rx="5" fill="{SAPPHIRE}"/>')
-        out.append(txt(682, by1 + 15, f"{row['req_pct']:.2f}%  ({row['qual_req']:,} / {row['all_req']:,})", 11.5, 700, SAPPHIRE))
+        out.append(f'<rect x="{px0:.1f}" y="{by1:.1f}" width="{bw1:.2f}" height="22" fill="{BLUE}"/>')
+        out.append(txt(682, by1 + 15, f"{row['req_pct']:.2f}%  ({row['qual_req']:,} / {row['all_req']:,})", 11.5, 700, BLUE))
 
         # Bar 2: Reusable prefix tokens retained
         by2 = y0 + 32.0
-        out.append(f'<rect x="{px0:.1f}" y="{by2:.1f}" width="{px1 - px0:.1f}" height="22" rx="5" fill="{SLATE_LIGHT}"/>')
+        out.append(f'<rect x="{px0:.1f}" y="{by2:.1f}" width="{px1 - px0:.1f}" height="22" fill="{SLATE_LIGHT}"/>')
         bw2 = sx(row["tok_pct"]) - px0
-        out.append(f'<rect x="{px0:.1f}" y="{by2:.1f}" width="{bw2:.2f}" height="22" rx="5" fill="{TEAL}"/>')
-        tok_txt = f"{row['tok_pct']:.2f}%  ({row['qual_tok'] / 1e6:.2f}M / {row['all_tok'] / 1e6:.2f}M)"
-        out.append(txt(682, by2 + 15, tok_txt, 11.5, 700, TEAL))
+        out.append(f'<rect x="{px0:.1f}" y="{by2:.1f}" width="{bw2:.2f}" height="22" fill="{GREEN}"/>')
+        tok_txt = f"{row['tok_pct']:.2f}%  ({row['qual_tok']:,} / {row['all_tok']:,})"
+        out.append(txt(682, by2 + 15, tok_txt, 11.5, 700, GREEN))
 
         # Callout inside excluded track for Conversation prefix drop
         if row["trace"] == "conversation":
             excl_pct = 100.0 - row["tok_pct"]
             cx_pill = px0 + bw2 + (px1 - px0 - bw2) / 2.0
-            out.append(f'<rect x="{cx_pill - 84:.1f}" y="{by2 + 2:.1f}" width="168" height="18" rx="9" '
+            out.append(f'<rect x="{cx_pill - 84:.1f}" y="{by2 + 2:.1f}" width="168" height="18" '
                        f'fill="{AMBER_SOFT}" stroke="{AMBER_BORDER}" stroke-width="1"/>')
             out.append(txt(cx_pill, by2 + 14.5, f"{excl_pct:.1f}% of reusable tokens excluded", 10, 700, AMBER, "middle"))
 
     # Methodological footer banner
     fy = 358.0
-    out.append(f'<rect x="24" y="{fy:.1f}" width="892" height="44" rx="8" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
-    out.append(f'<rect x="24" y="{fy:.1f}" width="4.5" height="44" rx="2.25" fill="{AMBER}"/>')
+    out.append(f'<rect x="24" y="{fy:.1f}" width="892" height="44" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
+    out.append(f'<rect x="24" y="{fy:.1f}" width="4.5" height="44" fill="{AMBER}"/>')
     out.append(txt(40, fy + 18, "Subset scope: qualified trace results apply only to requests with input + output <= 8,192 tokens, not full Mooncake releases.", 11.5, 600, INK_TITLE))
     out.append(txt(40, fy + 35, "Reusable prefix audit counts ordered full 512-token prefix blocks shared with any earlier request from empty history (excluded requests are neither donors nor consumers).", 10.5, 400, SLATE))
 

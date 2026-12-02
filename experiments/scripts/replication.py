@@ -9,6 +9,8 @@ import tempfile
 import tomllib
 from pathlib import Path
 
+import figure_style as plate
+
 NS_PER_MS = 1_000_000
 TRACES = ("conversation", "toolagent")
 POLICIES = ("nominal", "aware")
@@ -218,49 +220,43 @@ def collect(raw, config_path):
 def render(windows):
     from xml.sax.saxutils import escape
 
-    font = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
     width, height = 980, 464
     plot_left, plot_right = 226, 756
     step = (plot_right - plot_left) / 25.0
     limit = max(USEFUL_GAIN, *(abs(r["delta_goodput_rps"]) for r in windows))
     half_h = 20.0
 
-    out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-        f'viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">',
-        '<title id="title">Held-out replication block deltas: aware minus nominal goodput</title>',
-        '<desc id="desc">Paired aware minus nominal on-time goodput across 26 matched 60 s cohorts per series on the '
-        'qualified A100 trace subset at 1x speed for Conversation and Tool/agent under Reset and Continuous histories. '
-        'Dashed lines mark the plus or minus 0.1 requests/s useful-gain scale.</desc>',
-        f'<rect width="{width}" height="{height}" rx="12" fill="#ffffff"/>',
-        f'<rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="11.25" '
-        'fill="none" stroke="#dce4ee" stroke-width="1.5"/>',
-        f'<g font-family="{font}">',
-    ]
+    out = plate.svg_open(
+        width, height,
+        'Held-out replication block deltas: aware minus nominal goodput',
+        'Paired aware minus nominal on-time goodput across 26 matched 60 s cohorts per series on the '
+        'qualified A100 trace subset at 1x speed for Conversation and Tool/agent under Reset and '
+        'Continuous histories. Dashed lines mark the plus or minus 0.1 requests/s useful-gain scale.',
+    )
 
-    def text(x, y, s, size=12, weight=400, fill="#334155", anchor="start"):
+    def text(x, y, s, size=12, weight=400, fill="#343930", anchor="start"):
         out.append(
             f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" '
             f'fill="{fill}" text-anchor="{anchor}">{escape(s)}</text>'
         )
 
-    text(28, 36, "Held-out replication at 1x: aware minus nominal goodput (req/s)", 20, 700, "#0f172a")
+    text(28, 36, "Held-out replication at 1x: aware minus nominal goodput (req/s)", 20, 700, plate.INK_TITLE)
     text(28, 57, "Qualified A100 trace subset (serial / longest) · 26 matched 60 s cohorts/series · +/-0.1 req/s useful-gain scale",
-         12.5, 500, "#475569")
+         12.5, 500, plate.SLATE)
 
     # Compact top legend
     ly = 80
-    for cx, col, lbl in ((34, "#0f766e", "Gain (> 0)"), (122, "#475569", "Tie (= 0)"), (202, "#c2410c", "Loss (< 0)")):
+    for cx, col, lbl in ((34, plate.GREEN, "Gain (> 0)"), (122, plate.SLATE, "Tie (= 0)"), (202, plate.AMBER, "Loss (< 0)")):
         out.append(f'<circle cx="{cx}" cy="{ly - 4}" r="4.2" fill="{col}"/>')
-        text(cx + 10, ly, lbl, 11.5, 500, "#475569")
-    out.append(f'<line x1="292" y1="{ly - 4}" x2="318" y2="{ly - 4}" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="4 3" stroke-opacity="0.7"/>')
-    text(325, ly, "+/-0.1 req/s useful-gain scale", 11.5, 500, "#475569")
-    out.append(f'<line x1="518" y1="{ly - 4}" x2="544" y2="{ly - 4}" stroke="#64748b" stroke-width="1.4"/>')
-    text(551, ly, "Zero difference", 11.5, 500, "#475569")
+        text(cx + 10, ly, lbl, 11.5, 500, plate.SLATE)
+    out.append(f'<line x1="292" y1="{ly - 4}" x2="318" y2="{ly - 4}" stroke="{plate.AMBER}" stroke-width="1.5" stroke-dasharray="4 3" stroke-opacity="0.7"/>')
+    text(325, ly, "+/-0.1 req/s useful-gain scale", 11.5, 500, plate.SLATE)
+    out.append(f'<line x1="518" y1="{ly - 4}" x2="544" y2="{ly - 4}" stroke="{plate.INK_MUTED}" stroke-width="1.4"/>')
+    text(551, ly, "Zero difference", 11.5, 500, plate.SLATE)
 
     trace_meta = {
-        "conversation": ("Conversation", "#1d4ed8"),
-        "toolagent": ("Tool/agent", "#c2410c"),
+        "conversation": ("Conversation", plate.BLUE),
+        "toolagent": ("Tool/agent", plate.AMBER),
     }
     proto_meta = {
         "reset": "Reset history",
@@ -272,40 +268,40 @@ def render(windows):
         card_y = 94 + j * 80
         card_h = 70
         center = card_y + card_h / 2.0
-        t_name, t_accent = trace_meta.get(trace, (trace, "#334155"))
+        t_name, t_accent = trace_meta.get(trace, (trace, plate.INK_BODY))
         p_name = proto_meta.get(protocol, protocol)
 
-        out.append(f'<rect x="24" y="{card_y}" width="932" height="{card_h}" rx="8" fill="#f8fafc" stroke="#dce4ee" stroke-width="1"/>')
-        out.append(f'<rect x="24" y="{card_y}" width="4.5" height="{card_h}" rx="2.25" fill="{t_accent}"/>')
+        out.append(f'<rect x="24" y="{card_y}" width="932" height="{card_h}" fill="{plate.SURFACE}" stroke="{plate.BORDER}" stroke-width="1"/>')
+        out.append(f'<rect x="24" y="{card_y}" width="4.5" height="{card_h}" fill="{t_accent}"/>')
 
         # Left title block
-        text(40, center - 4, t_name, 13.5, 700, "#0f172a")
-        text(40, center + 14, p_name, 11.5, 500, "#64748b")
+        text(40, center - 4, t_name, 13.5, 700, plate.INK_TITLE)
+        text(40, center + 14, p_name, 11.5, 500, plate.INK_MUTED)
 
         # Vertical tick guides inside panel
         for n in (1, 5, 10, 15, 20, 26):
             gx = plot_left + (n - 1) * step
             out.append(f'<line x1="{gx:.2f}" y1="{card_y + 10}" x2="{gx:.2f}" y2="{card_y + card_h - 10}" '
-                       'stroke="#e2e8f0" stroke-width="1"/>')
+                       'stroke="#dce0d5" stroke-width="1"/>')
 
         # Horizontal reference lines (-0.1, 0, +0.1)
         for value in (-USEFUL_GAIN, 0, USEFUL_GAIN):
             y = center - value / limit * half_h
             if value == 0:
                 out.append(f'<line x1="{plot_left - 12}" y1="{y:.2f}" x2="{plot_right + 12}" y2="{y:.2f}" '
-                           'stroke="#64748b" stroke-width="1.4"/>')
-                text(plot_left - 18, y + 3.5, "0", 10.5, 600, "#475569", "end")
+                           'stroke="#555d50" stroke-width="1.4"/>')
+                text(plot_left - 18, y + 3.5, "0", 10.5, 600, plate.SLATE, "end")
             else:
                 out.append(f'<line x1="{plot_left - 12}" y1="{y:.2f}" x2="{plot_right + 12}" y2="{y:.2f}" '
-                           'stroke="#c2410c" stroke-width="1.2" stroke-dasharray="4 3" stroke-opacity="0.55"/>')
-                text(plot_left - 18, y + 3.5, f"{value:+.1f}", 10, 500, "#64748b", "end")
+                           'stroke="#a23c13" stroke-width="1.2" stroke-dasharray="4 3" stroke-opacity="0.55"/>')
+                text(plot_left - 18, y + 3.5, f"{value:+.1f}", 10, 500, plate.INK_MUTED, "end")
 
         rows = [r for r in windows if (r["trace"], r["protocol"]) == (trace, protocol)]
         for r in rows:
             x = plot_left + (r["block"] - 1) * step
             value = r["delta_goodput_rps"]
             y = center - value / limit * half_h
-            color = "#0f766e" if value > 0 else "#c2410c" if value < 0 else "#475569"
+            color = plate.GREEN if value > 0 else plate.AMBER if value < 0 else plate.SLATE
             out.append(
                 f'<circle cx="{x:.2f}" cy="{y:.2f}" r="4.2" fill="{color}" stroke="#ffffff" stroke-width="1.2">'
                 f'<title>{escape(t_name)} ({escape(p_name)}) block {r["block"]}: {value:+.6f} req/s; '
@@ -318,18 +314,18 @@ def render(windows):
         pooled_delta = sum(r["gained"] - r["lost"] for r in rows) / total_sec if total_sec else 0.0
         delta_txt = "0.000 delta" if flips == 0 and pooled_delta == 0 else f"{pooled_delta:+.3f} delta"
         callout = f"{flips}/{len(rows)} flips · {delta_txt}"
-        pill_col = "#475569" if flips == 0 else ("#0f766e" if pooled_delta > 0 else "#c2410c")
-        pill_bg = "#ffffff" if flips == 0 else ("#f0fdfa" if pooled_delta > 0 else "#fff7ed")
-        pill_bd = "#dce4ee" if flips == 0 else ("#99f6e4" if pooled_delta > 0 else "#fdba74")
-        out.append(f'<rect x="782" y="{center - 15:.2f}" width="160" height="30" rx="15" '
+        pill_col = plate.SLATE if flips == 0 else (plate.GREEN if pooled_delta > 0 else plate.AMBER)
+        pill_bg = "#ffffff" if flips == 0 else (plate.GREEN_SOFT if pooled_delta > 0 else plate.AMBER_SOFT)
+        pill_bd = plate.BORDER if flips == 0 else (plate.GREEN_BORDER if pooled_delta > 0 else plate.AMBER_BORDER)
+        out.append(f'<rect x="782" y="{center - 15:.2f}" width="160" height="30" '
                    f'fill="{pill_bg}" stroke="{pill_bd}" stroke-width="1"/>')
         text(862, center + 4, callout, 11.5, 600, pill_col, "middle")
 
     # Shared x-axis ticks and label
     for n in (1, 5, 10, 15, 20, 26):
         gx = plot_left + (n - 1) * step
-        text(gx, 426, str(n), 11.5, 500, "#64748b", "middle")
-    text((plot_left + plot_right) / 2.0, 448, "Registered 60 s cohort block (source-time order)", 12.5, 600, "#334155", "middle")
+        text(gx, 426, str(n), 11.5, 500, plate.INK_MUTED, "middle")
+    text((plot_left + plot_right) / 2.0, 448, "Registered 60 s cohort block (source-time order)", 12.5, 600, plate.INK_BODY, "middle")
     return "\n".join([*out, "</g></svg>", ""])
 
 

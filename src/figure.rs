@@ -13,10 +13,28 @@ pub struct Grid {
 const NAMES: [&str; 3] = ["wait", "recompute", "transfer"];
 const LABEL: [&str; 3] = ["W", "R", "T"];
 const COLORS: [RGBColor; 3] = [
-    RGBColor(184, 214, 240),
-    RGBColor(250, 202, 147),
-    RGBColor(156, 221, 184),
+    RGBColor(213, 232, 240),
+    RGBColor(245, 223, 206),
+    RGBColor(211, 232, 162),
 ];
+
+pub const INK: RGBColor = RGBColor(22, 24, 18);
+pub const GRID_LINE: RGBColor = RGBColor(220, 224, 213);
+pub const PLOT_BLUE: RGBColor = RGBColor(18, 92, 131);
+pub const LEAF: RGBColor = RGBColor(67, 96, 20);
+pub const ORANGE: RGBColor = RGBColor(162, 60, 19);
+
+pub fn paper<DB: DrawingBackend>(
+    area: &DrawingArea<DB, plotters::coord::Shift>,
+) -> Result<(), DrawingAreaErrorKind<DB::ErrorType>> {
+    let width = area.dim_in_pixel().0 as i32;
+    area.fill(&WHITE)?;
+    area.draw(&Rectangle::new([(0, 0), (width, 4)], INK.filled()))?;
+    area.draw(&Rectangle::new(
+        [(0, 0), (104, 4)],
+        RGBColor(210, 243, 68).filled(),
+    ))
+}
 
 pub fn run(grid: &Grid, dir: &Path) -> Result<(), String> {
     for (key, axis) in [
@@ -51,18 +69,23 @@ fn render(grid: &Grid, svg: &mut String, csv: &mut String) -> Result<(), String>
     let height = 216 + 30 * grid.bandwidth_mib_s.len() as i32;
     let canvas = SVGBackend::with_string(svg, (width as u32, height as u32)).into_drawing_area();
     let err = |e| format!("render crossover: {e}");
-    canvas.fill(&WHITE).map_err(err)?;
+    paper(&canvas).map_err(err)?;
     let label = |x, y, s: &str, size| {
         canvas
-            .draw(&Text::new(s, (x, y), ("sans-serif", size).into_font()))
+            .draw(&Text::new(
+                s,
+                (x, y),
+                ("Arial", size).into_font().color(&INK),
+            ))
             .map_err(err)
     };
-    label(
-        16,
-        8,
-        "Earliest observed first token · controlled 768 MiB prefix",
-        24,
-    )?;
+    canvas
+        .draw(&Text::new(
+            "Earliest observed first token · controlled 768 MiB prefix",
+            (16, 9),
+            ("Arial", 24).into_font().style(FontStyle::Bold).color(&INK),
+        ))
+        .map_err(err)?;
     label(
         16,
         41,

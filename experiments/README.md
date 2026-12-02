@@ -51,7 +51,7 @@ Synthetic A100-timed scenarios isolating link traffic, destination busy overlap,
 ### 4. Rehearsal, Figures, and Verification Scripts
 
 - [`rehearsal.md`](rehearsal.md): Full laptop rebuild sequence, byte-identity checks for all figures and the standalone interactive demo, verification test commands, historical timing notes, and the five-minute presentation walkthrough.
-- [`../demo/README.md`](../demo/README.md): Six-view offline interactive demo (`../demo/index.html`) synthesizing all studies above.
+- [`../demo/README.md`](../demo/README.md): Single-page offline interactive demo (`../demo/index.html`) synthesizing all studies above.
 
 ---
 
