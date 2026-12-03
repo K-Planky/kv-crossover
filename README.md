@@ -16,16 +16,18 @@ the shared link.*
 
 ## Explore the Interactive Demo
 
-Try the entire study offline in your browser with **no Rust install, GPU, or
-web server**:
+Try the entire study in your browser (online or offline, with **no Rust
+install or GPU**):
 
-- **Open directly:** Download or open [`demo/index.html`](demo/index.html)
-  (`file://`). The self-contained HTML file
-  includes all six interactive sections on one scrolling page: the 768 MiB crossover map and A100
-  sensitivity explorer, the predict-before-reveal partial-copy challenge, the
-  Request 1076 counterfactual timeline zoom, Mooncake trace findings, the
-  54-cell A100 overlap grid, and offline CSV/SVG exports (plus an automatic
-  static fallback if JavaScript is disabled).
+- **Try it live:** Visit **[kv.kplanky.dev](https://kv.kplanky.dev)** to open
+  the hosted standalone demo directly in your browser.
+- **Open offline:** Download or open [`demo/index.html`](demo/index.html)
+  (`file://`, no web server or network access required). The same self-contained
+  HTML file includes all six interactive sections on one scrolling page: the
+  768 MiB crossover map and A100 sensitivity explorer, the predict-before-reveal
+  partial-copy challenge, the Request 1076 counterfactual timeline zoom,
+  Mooncake trace findings, the 54-cell A100 overlap grid, and offline CSV/SVG
+  exports (plus an automatic static fallback if JavaScript is disabled).
 - **Rebuild and verify from source:** Run `python3 demo/build.py target/demo`
   (`~31 s` warm live build from locked Rust binaries, isolated in a temporary
   workspace so `target/paper/` is untouched; add `--save-cache target/audit-cache`
@@ -125,7 +127,7 @@ figure regeneration, and the five-minute presentation walkthrough, see
 
 | Path | Contents |
 | --- | --- |
-| [`demo/`](demo/README.md) | Standalone offline interactive demo ([`demo/index.html`](demo/index.html)), deterministic builder (`build.py`), and `36` verification tests. |
+| [`demo/`](demo/README.md) | Standalone interactive demo ([`demo/index.html`](demo/index.html), hosted at [kv.kplanky.dev](https://kv.kplanky.dev)), deterministic builder (`build.py`), and `36` verification tests. |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Event-clock simulator architecture: finite KV cache, nonpreemptive rounds, equal-sharing link, forecasting policies, and Mooncake audit rules. |
 | [`experiments/`](experiments/README.md) | Study map, immutable preregistration protocols, all `11` reports, `10` deterministic SVG figures, audit scripts, and the [release rehearsal guide](experiments/rehearsal.md). |
 | [`profiles/`](profiles/README.md) | Verified Vidur Llama 3 8B A100 timing table (`a100.csv`), CPU-only exporter, and [hardware qualification audit](profiles/qualification.md). |
